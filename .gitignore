@@ -24,3 +24,5 @@
 /assets/vendor/
 ###< symfony/asset-mapper ###
 /.idea
+/infra/nginx/logs/access.log
+/infra/nginx/logs/error.log
