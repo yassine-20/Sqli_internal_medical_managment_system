@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du rendez-vous{% endblock %}
+
+{% block body %}
+    <h1>🩺 Détails du rendez-vous</h1>
+
+    <ul>
+        <li><strong>Collaborateur:</strong> {{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</li>
+        <li><strong>Médecin:</strong> {{ appointment.doctorName }}</li>
+        <li><strong>Type de visite:</strong> {{ appointment.visitType }}</li>
+        <li><strong>Date et heure:</strong> {{ appointment.visitDateTime|date('d/m/Y H:i') }}</li>
+        <li><strong>Statut:</strong> {{ appointment.status }}</li>
+    </ul>
+
+    <a href="{{ path('hr_index') }}" class="btn btn-secondary">← Retour à la liste</a>
+{% endblock %}
