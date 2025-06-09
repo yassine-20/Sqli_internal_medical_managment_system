@@ -3,15 +3,34 @@
 {% block title %}Détails du rendez-vous{% endblock %}
 
 {% block body %}
-    <h1>🩺 Détails du rendez-vous</h1>
+    <div class="container my-5">
+        <h1 class="mb-4">🩺 Détails du rendez-vous</h1>
 
-    <ul>
-        <li><strong>Collaborateur:</strong> {{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</li>
-        <li><strong>Médecin:</strong> {{ appointment.doctorName }}</li>
-        <li><strong>Type de visite:</strong> {{ appointment.visitType }}</li>
-        <li><strong>Date et heure:</strong> {{ appointment.visitDateTime|date('d/m/Y H:i') }}</li>
-        <li><strong>Statut:</strong> {{ appointment.status }}</li>
-    </ul>
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Informations</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><strong>👤 Collaborateur:</strong> {{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</li>
+                    <li class="list-group-item"><strong>🧑‍⚕️ Médecin:</strong> {{ appointment.doctorName }}</li>
+                    <li class="list-group-item"><strong>📋 Type de visite:</strong> {{ appointment.visitType }}</li>
+                    <li class="list-group-item"><strong>🕒 Date et heure:</strong> {{ appointment.visitDateTime|date('d/m/Y H:i') }}</li>
+                    <li class="list-group-item">
+                        <strong>📌 Statut:</strong>
+                        {% set status = appointment.status|lower %}
+                        {% if status == 'planifié' or status == 'planned' %}
+                            <span class="badge bg-secondary text-uppercase">{{ appointment.status }}</span>
+                        {% elseif status == 'en cours' or status == 'in progress' %}
+                            <span class="badge bg-warning text-dark text-uppercase">{{ appointment.status }}</span>
+                        {% elseif status == 'terminé' or status == 'completed' %}
+                            <span class="badge bg-success text-uppercase">{{ appointment.status }}</span>
+                        {% else %}
+                            <span class="badge bg-info text-uppercase">{{ appointment.status }}</span>
+                        {% endif %}
+                    </li>
+                </ul>
 
-    <a href="{{ path('hr_index') }}" class="btn btn-secondary">← Retour à la liste</a>
+                <a href="{{ path('hr_index') }}" class="btn btn-outline-primary mt-4">← Retour à la liste</a>
+            </div>
+        </div>
+    </div>
 {% endblock %}
