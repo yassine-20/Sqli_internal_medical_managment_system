@@ -1,45 +1,260 @@
+{# templates/calendar/index.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Calendrier des rendez-vous{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet"/>
+    <!-- Google Font: Source Sans Pro -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- fullCalendar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/5.11.3/main.min.css">
+    <!-- AdminLTE Theme style -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">
 {% endblock %}
 
 {% block body %}
-    <h1>📅 Calendrier des rendez-vous</h1>
+    <div class="wrapper">
+        <!-- Include your navbar and sidebar here -->
+        {% include 'partials/_navbar.html.twig' %}
+        {% include 'partials/_sidebar.html.twig' %}
 
-    <div id="calendar"></div>
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <section class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1>Calendar</h1>
+                        </div>
+                        <div class="col-sm-6">
+                            <ol class="breadcrumb float-sm-right">
+                                <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Home</a></li>
+                                <li class="breadcrumb-item active">Calendar</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-    <a href="{{ path('hr_index') }}" class="btn btn-secondary mt-3">← Retour à la liste</a>
+            <!-- Main content -->
+            <section class="content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="sticky-top mb-3">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">Draggable Events</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- the events -->
+                                        <div id="external-events">
+                                            <div class="external-event bg-success">Lunch</div>
+                                            <div class="external-event bg-warning">Go home</div>
+                                            <div class="external-event bg-info">Do homework</div>
+                                            <div class="external-event bg-primary">Work on UI design</div>
+                                            <div class="external-event bg-danger">Sleep tight</div>
+                                            <div class="checkbox">
+                                                <label for="drop-remove">
+                                                    <input type="checkbox" id="drop-remove">
+                                                    remove after drop
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Create Event</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="btn-group" style="width: 100%; margin-bottom: 10px;">
+                                            <ul class="fc-color-picker" id="color-chooser">
+                                                <li><a class="text-primary" href="#"><i class="fas fa-square"></i></a></li>
+                                                <li><a class="text-warning" href="#"><i class="fas fa-square"></i></a></li>
+                                                <li><a class="text-success" href="#"><i class="fas fa-square"></i></a></li>
+                                                <li><a class="text-danger" href="#"><i class="fas fa-square"></i></a></li>
+                                                <li><a class="text-muted" href="#"><i class="fas fa-square"></i></a></li>
+                                            </ul>
+                                        </div>
+                                        <div class="input-group">
+                                            <input id="new-event" type="text" class="form-control" placeholder="Event Title">
+                                            <div class="input-group-append">
+                                                <button id="add-new-event" type="button" class="btn btn-primary">Add</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-9">
+                            <div class="card card-primary">
+                                <div class="card-body p-0">
+                                    <!-- THE CALENDAR -->
+                                    <div id="calendar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Include your footer here -->
+        {% include 'partials/_footer.html.twig' %}
+    </div>
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <!-- Bootstrap -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+    <!-- AdminLTE App -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+    <!-- fullCalendar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/5.11.3/main.min.js"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+
+            // Initialize external events
+            function initEvents(elements) {
+                elements.forEach(function(element) {
+                    var eventObject = {
+                        title: element.innerText.trim()
+                    };
+
+                    element.addEventListener('dragstart', function(e) {
+                        e.dataTransfer.setData('text/plain', '');
+                    });
+                });
+            }
+
+            initEvents(document.querySelectorAll('#external-events .external-event'));
+
+            // Initialize the calendar
             var calendarEl = document.getElementById('calendar');
+            var checkbox = document.getElementById('drop-remove');
+
             var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridWeek',
-                locale: 'fr',
-                events: {{ events|raw }},
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
-                    right: 'dayGridMonth,dayGridWeek,timeGridDay'
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
                 },
-                navLinks: true,
-                eventClick: function(info) {
-                    if (info.event.url) {
-                        info.jsEvent.preventDefault();
-                        window.open(info.event.url, '_blank');
+                initialView: 'dayGridMonth',
+                editable: true,
+                droppable: true,
+
+                // Load events from Symfony backend
+                events: '{{ path("app_calendar_events") }}',
+
+                // Handle event drops
+                drop: function(info) {
+                    if (checkbox.checked) {
+                        info.draggedEl.parentNode.removeChild(info.draggedEl);
                     }
                 },
+
+                // Handle event clicks
+                eventClick: function(info) {
+                    if (confirm('Delete this event?')) {
+                        fetch(`{{ path("app_calendar_delete_event", {id: "PLACEHOLDER"}) }}`.replace('PLACEHOLDER', info.event.id), {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.status === 'success') {
+                                    info.event.remove();
+                                }
+                            });
+                    }
+                },
+
+                // Handle event drag and drop
+                eventDrop: function(info) {
+                    var eventData = {
+                        start: info.event.start.toISOString(),
+                        end: info.event.end ? info.event.end.toISOString() : null
+                    };
+
+                    fetch(`{{ path("app_calendar_update_event", {id: "PLACEHOLDER"}) }}`.replace('PLACEHOLDER', info.event.id), {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify(eventData)
+                    });
+                },
+
+                // Handle external event drops
+                receive: function(info) {
+                    var eventData = {
+                        title: info.event.title,
+                        start: info.event.start.toISOString(),
+                        backgroundColor: info.event.backgroundColor,
+                        borderColor: info.event.borderColor
+                    };
+
+                    fetch('{{ path("app_calendar_add_event") }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify(eventData)
+                    });
+                }
             });
+
             calendar.render();
+
+            // Color chooser functionality
+            var currColor = '#3c8dbc';
+            document.querySelectorAll('#color-chooser a').forEach(function(colorLink) {
+                colorLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currColor = window.getComputedStyle(this).color;
+                    document.getElementById('add-new-event').style.backgroundColor = currColor;
+                    document.getElementById('add-new-event').style.borderColor = currColor;
+                });
+            });
+
+            // Add new event functionality
+            document.getElementById('add-new-event').addEventListener('click', function(e) {
+                e.preventDefault();
+                var input = document.getElementById('new-event');
+                var val = input.value.trim();
+
+                if (val.length === 0) {
+                    return;
+                }
+
+                var eventDiv = document.createElement('div');
+                eventDiv.className = 'external-event';
+                eventDiv.style.backgroundColor = currColor;
+                eventDiv.style.borderColor = currColor;
+                eventDiv.style.color = '#fff';
+                eventDiv.textContent = val;
+                eventDiv.draggable = true;
+
+                document.getElementById('external-events').prepend(eventDiv);
+                initEvents([eventDiv]);
+                input.value = '';
+            });
         });
     </script>
 {% endblock %}

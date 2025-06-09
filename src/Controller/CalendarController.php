@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Repository\AppointmentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -11,29 +10,51 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class CalendarController extends AbstractController
 {
-    #[Route('/calendar', name: 'calendar')]
-    public function index(AppointmentRepository $repo): Response
+    #[Route('/calendar', name: 'app_calendar')]
+    public function index(): Response
     {
-        $appointments = $repo->findAll();
-
-        $events = [];
-        foreach ($appointments as $app) {
-            $events[] = [
-                'title' => $app->getDoctorName() . ' - ' . $app->getVisitType(),
-                'start' => $app->getVisitDateTime()->format('Y-m-d\TH:i:s'),
-                'url' => $this->generateUrl('appointment_show', ['id' => $app->getId()]),
-                'color' => match (strtolower($app->getStatus())) {
-                    'planifié', 'planned' => 'gray',
-                    'en cours', 'in progress' => 'orange',
-                    'terminé', 'completed' => 'green',
-                    default => 'blue',
-                },
-            ];
-        }
-
         return $this->render('calendar/index.html.twig', [
-            'events' => json_encode($events),
+            'title' => 'Calendar',
         ]);
+    }
+
+    #[Route('/calendar/events', name: 'app_calendar_events', methods: ['GET'])]
+    public function getEvents(): JsonResponse
+    {
+        // Sample events - replace with your database logic
+        $events = [
+            [
+                'title' => 'All Day Event',
+                'start' => date('Y-m-01'),
+                'backgroundColor' => '#f56954',
+                'borderColor' => '#f56954',
+                'allDay' => true
+            ],
+            [
+                'title' => 'Long Event',
+                'start' => date('Y-m-d', strtotime('-5 days')),
+                'end' => date('Y-m-d', strtotime('-2 days')),
+                'backgroundColor' => '#f39c12',
+                'borderColor' => '#f39c12'
+            ],
+            [
+                'title' => 'Meeting',
+                'start' => date('Y-m-d') . 'T10:30:00',
+                'allDay' => false,
+                'backgroundColor' => '#0073b7',
+                'borderColor' => '#0073b7'
+            ],
+            [
+                'title' => 'Lunch',
+                'start' => date('Y-m-d') . 'T12:00:00',
+                'end' => date('Y-m-d') . 'T14:00:00',
+                'allDay' => false,
+                'backgroundColor' => '#00c0ef',
+                'borderColor' => '#00c0ef'
+            ]
+        ];
+
+        return new JsonResponse($events);
     }
 
     #[Route('/calendar/events', name: 'app_calendar_add_event', methods: ['POST'])]
@@ -41,6 +62,41 @@ class CalendarController extends AbstractController
     {
         $data = json_decode($request->getContent(), true);
 
-        return new JsonResponse(['success' => true, 'message' => 'Event added successfully']);
+        // Here you would typically save to database
+        // Example validation and saving logic:
+        /*
+        $event = new Event();
+        $event->setTitle($data['title']);
+        $event->setStart(new \DateTime($data['start']));
+        if (isset($data['end'])) {
+            $event->setEnd(new \DateTime($data['end']));
+        }
+        $event->setBackgroundColor($data['backgroundColor'] ?? '#3c8dbc');
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $entityManager->persist($event);
+        $entityManager->flush();
+        */
+
+        return new JsonResponse(['status' => 'success', 'message' => 'Event added successfully']);
+    }
+
+    #[Route('/calendar/events/{id}', name: 'app_calendar_update_event', methods: ['PUT'])]
+    public function updateEvent(Request $request, int $id): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+
+        // Here you would update the event in database
+        // Find event by ID and update properties
+
+        return new JsonResponse(['status' => 'success', 'message' => 'Event updated successfully']);
+    }
+
+    #[Route('/calendar/events/{id}', name: 'app_calendar_delete_event', methods: ['DELETE'])]
+    public function deleteEvent(int $id): JsonResponse
+    {
+        // Here you would delete the event from database
+
+        return new JsonResponse(['status' => 'success', 'message' => 'Event deleted successfully']);
     }
 }
