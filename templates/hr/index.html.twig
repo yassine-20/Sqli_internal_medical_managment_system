@@ -1,33 +1,26 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Détails du Rendez-vous{% endblock %}
+{% block title %}RH - Gestion des Ressources Humaines{% endblock %}
 
 {% block body %}
-    <h1>Détails du rendez-vous</h1>
+    <h1>📅 Rendez-vous de la semaine</h1>
 
-    <div class="card">
-        <div class="card-body">
-            <h5 class="card-title">
-                {{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}
-            </h5>
-            <p class="card-text"><strong>Médecin :</strong> {{ appointment.doctorName }}</p>
-            <p class="card-text"><strong>Type de visite :</strong> {{ appointment.visitType }}</p>
-            <p class="card-text"><strong>Date et heure :</strong> {{ appointment.visitDateTime|date('d/m/Y H:i') }}</p>
-            <p class="card-text">
-                <strong>Statut :</strong>
-                {% set status = appointment.status|lower %}
-                {% if status == 'planifié' or status == 'planned' %}
-                    <span class="badge bg-secondary text-uppercase">{{ appointment.status }}</span>
-                {% elseif status == 'en cours' or status == 'in progress' %}
-                    <span class="badge bg-warning text-dark text-uppercase">{{ appointment.status }}</span>
-                {% elseif status == 'terminé' or status == 'completed' %}
-                    <span class="badge bg-success text-uppercase">{{ appointment.status }}</span>
-                {% else %}
-                    <span class="badge bg-info text-uppercase">{{ appointment.status }}</span>
-                {% endif %}
-            </p>
-
-            <a href="{{ path('hr_index') }}" class="btn btn-primary mt-3">Retour à la liste</a>
-        </div>
-    </div>
+    {% if appointments is empty %}
+        <div class="alert alert-info">Aucun rendez-vous planifié cette semaine.</div>
+    {% else %}
+        {% for appointment in appointments %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</h5>
+                    <p class="card-text"><strong>Médecin :</strong> {{ appointment.doctorName }}</p>
+                    <p class="card-text"><strong>Type de visite :</strong> {{ appointment.visitType }}</p>
+                    <p class="card-text"><strong>Date et heure :</strong> {{ appointment.visitDateTime|date('d/m/Y H:i') }}</p>
+                    <p class="card-text"><strong>Statut :</strong> {{ appointment.status }}</p>
+                    <a href="{{ path('appointment_show', {id: appointment.id}) }}" class="btn btn-sm btn-primary">
+                        Voir détails
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
 {% endblock %}
