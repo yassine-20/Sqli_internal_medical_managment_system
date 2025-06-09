@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier des rendez-vous{% endblock %}
+
+{% block body %}
+    <h1>Calendrier des rendez-vous</h1>
+
+    <div id="calendar"></div>
+
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js'></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+
+            // On prépare les événements à partir de la variable Twig
+            var events = [
+                {% for appointment in appointments %}
+                {
+                    title: '{{ appointment.visitType }} - Dr. {{ appointment.doctorName }}',
+                    start: '{{ appointment.visitDateTime|date("Y-m-d\\TH:i:s") }}',
+                    // Optionnel : end, url, etc.
+                    url: '{{ path("appointment_show", {id: appointment.id}) }}'
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ];
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridWeek',
+                locale: 'fr',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,dayGridWeek,dayGridDay'
+                },
+                events: events
+            });
+
+            calendar.render();
+        });
+    </script>
+
+{% endblock %}
