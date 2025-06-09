@@ -17,18 +17,12 @@ class HRController extends AbstractController
         return $this->render('hr/index.html.twig');
     }
 
-    #[Route('/rh/calendar', name: 'hr_calendar')]
-    public function calendar(): Response
-    {
-        return $this->render('hr/calendar.html.twig');
-    }
-
     #[Route('/rh/add', name: 'hr_add_appointment')]
     public function addAppointment(Request $request): Response
     {
         // Placeholder data
-        $collaborators = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
-        $doctors = ['Abderrahmane El Amrani', 'Oussama Chafik', 'Anass Belkadi'];
+        $collaborators = ['Abderrahmane Salmi', 'Oussama El Amrani', 'Anass Aouissi', 'Yassine Tbibi', 'Issam Khadiri'];
+        $doctors = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
 
         if ($request->isMethod('POST')) {
             $collaborator = $request->request->get('collaborator');
@@ -36,11 +30,10 @@ class HRController extends AbstractController
             $datetime = $request->request->get('datetime');
             $visitType = $request->request->get('visit_type');
 
-            // Basic validation
+            // validation
             if (empty($collaborator) || empty($doctor) || empty($datetime) || empty($visitType)) {
                 $this->addFlash('error', 'Tous les champs sont obligatoires.');
             } else {
-                // Placeholder for database save
                 $this->addFlash('success', 'Rendez-vous ajouté avec succès pour ' . $collaborator . ' à ' . $datetime . '.');
                 return $this->redirectToRoute('hr_add_appointment');
             }
@@ -55,16 +48,16 @@ class HRController extends AbstractController
     #[Route('/rh/edit/{id}', name: 'hr_edit_appointment')]
     public function editAppointment(Request $request, int $id): Response
     {
-        // Placeholder data (replace with database fetch later)
-        $collaborators = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
-        $doctors = ['Abderrahmane El Amrani', 'Oussama Chafik', 'Anass Belkadi'];
+        // Placeholder data (will be replaced with LDAP fetched data)
+        $doctors = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
+        $collaborators = ['Abderrahmane Salmi', 'Oussama El Amrani', 'Anass Aouissi', 'Yassine Tbibi', 'Issam Khadiri'];
         $appointment = [
             'id' => $id,
-            'collaborator' => 'Amine Khaldi',
-            'doctor' => 'Abderrahmane El Amrani',
+            'collaborator' => 'Abderrahmane Salmi',
+            'doctor' => 'Amine Khaldi',
             'datetime' => '2025-06-10 10:00',
             'visit_type' => 'annual',
-            'status' => 'planned', // planned, in_progress, completed
+            'status' => 'planned', // (planned, in progress, completed)
         ];
 
         if ($request->isMethod('POST')) {
@@ -73,7 +66,7 @@ class HRController extends AbstractController
             $datetime = $request->request->get('datetime');
             $visitType = $request->request->get('visit_type');
 
-            // Basic validation and status check
+            // validation and status check
             if (empty($collaborator) || empty($doctor) || empty($datetime) || empty($visitType)) {
                 $this->addFlash('error', 'Tous les champs sont obligatoires.');
             } elseif (in_array($appointment['status'], ['in_progress', 'completed'])) {

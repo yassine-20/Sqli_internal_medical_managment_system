@@ -13,11 +13,7 @@ app.home_page:
 hr_index:
     path: /hr
     controller: App\Controller\HRController::index
-
-hr_calendar:
-    path: /hr/calendar
-    controller: App\Controller\HRController::calendar
-
+    
 hr_add_appointment:
     path: /hr/add
     controller: App\Controller\HRController::addAppointment

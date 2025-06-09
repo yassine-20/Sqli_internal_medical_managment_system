@@ -217,13 +217,19 @@
     <link rel="stylesheet" href="{{ asset('styles/adminlte.min.css') }}" />
     <style>
         .content-wrapper { background-color: #f4f6f9; }
-        .card { border-top: 3px solid #17a2b8; }
+        .card-success { border-top: 3px solid #28a745; }
+        .card-warning { border-top: 3px solid #ffc107; }
+        .card-header .text-primary { color: #007bff !important; }
         .card-header .text-success { color: #28a745 !important; }
         .card-header .text-warning { color: #ffc107 !important; }
-        .card-header .text-info { color: #17a2b8 !important; }
         .table-hover tbody tr:hover { background-color: #e9ecef; transition: background-color 0.3s; }
         .badge { font-size: 0.9em; padding: 0.25em 0.5em; }
-        .form-group label { font-weight: 600; }
-        .alert { margin-bottom: 1rem; }
+        .form-group label { font-weight: 600; margin-bottom: 0.2rem; }
+        .alert { margin-bottom: 1rem; animation: fadeIn 0.5s; }
+        .progress { margin-bottom: 1.5rem; }
+        .modal-content { border-radius: 0.5rem; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .was-validated .form-control:invalid { border-color: #dc3545; }
+        .was-validated .form-control:valid { border-color: #28a745; }
     </style>
 {% endblock %}
