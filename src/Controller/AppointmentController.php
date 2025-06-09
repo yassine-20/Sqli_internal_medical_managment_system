@@ -13,7 +13,7 @@ class AppointmentController extends AbstractController
     public function show(Appointment $appointment): Response
     {
         return $this->render('appointment/show.html.twig', [
-            'appointments' => $appointment,
+            'appointment' => $appointment,
         ]);
     }
 }
