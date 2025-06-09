@@ -1,422 +1,55 @@
-{% extends 'layout.html.twig' %}
+{% extends 'base.html.twig' %}
 
-{% block title %}RH - Calendrier des Rendez-vous{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('styles/hr/style.css') }}">
-{% endblock %}
+{% block title %}RH - Gestion des Ressources Humaines{% endblock %}
 
 {% block body %}
-    <div class="container-fluid px-4">
-        <!-- Page Header -->
-        <div class="page-header">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h1 class="page-title">
-                        <i class="fas fa-calendar-alt"></i>
-                        Calendrier des Rendez-vous
-                    </h1>
-                    <p class="page-subtitle">Vue d'ensemble des consultations médicales</p>
-                </div>
-                <div class="col-md-4 text-md-end">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newAppointmentModal">
-                        <i class="fas fa-plus me-2"></i>
-                        Nouveau rendez-vous
-                    </button>
-                </div>
-            </div>
-        </div>
+    <h1 class="mb-4">📅 Rendez-vous de la semaine</h1>
 
-        <!-- Statistics Cards -->
-        <div class="stats-cards">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-calendar-day"></i>
-                </div>
-                <div class="stat-number">{{ appointments|length }}</div>
-                <div class="stat-label">Total rendez-vous</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="stat-number">
-                    {% set confirmed = 0 %}
-                    {% for appointment in appointments %}
-                        {% if appointment.status == 'Confirmé' %}
-                            {% set confirmed = confirmed + 1 %}
-                        {% endif %}
-                    {% endfor %}
-                    {{ confirmed }}
-                </div>
-                <div class="stat-label">Confirmés</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="stat-number">
-                    {% set pending = 0 %}
-                    {% for appointment in appointments %}
-                        {% if appointment.status == 'En attente' %}
-                            {% set pending = pending + 1 %}
-                        {% endif %}
-                    {% endfor %}
-                    {{ pending }}
-                </div>
-                <div class="stat-label">En attente</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-user-md"></i>
-                </div>
-                <div class="stat-number">
-                    {% set doctors = [] %}
-                    {% for appointment in appointments %}
-                        {% if appointment.doctorName not in doctors %}
-                            {% set doctors = doctors|merge([appointment.doctorName]) %}
-                        {% endif %}
-                    {% endfor %}
-                    {{ doctors|length }}
-                </div>
-                <div class="stat-label">Médecins</div>
-            </div>
+    {% if appointments is empty %}
+        <div class="alert alert-info" role="alert">
+            Aucun rendez-vous planifié cette semaine.
         </div>
-
-        <!-- Filters Section -->
-        <div class="filters-section">
-            <div class="row">
-                <div class="col-md-8">
-                    <div class="filter-group">
-                        <span class="fw-semibold text-muted me-3">Filtrer par:</span>
-                        <button class="filter-btn active" data-filter="all">Tous</button>
-                        <button class="filter-btn" data-filter="confirmed">Confirmés</button>
-                        <button class="filter-btn" data-filter="pending">En attente</button>
-                        <button class="filter-btn" data-filter="cancelled">Annulés</button>
-                    </div>
-                </div>
-                <div class="col-md-4 text-md-end">
-                    <button class="btn btn-outline-primary btn-sm me-2" onclick="goToToday()">
-                        <i class="fas fa-home me-1"></i>
-                        Aujourd'hui
-                    </button>
-                </div>
-            </div>
-            <div class="legend">
-                <div class="legend-item">
-                    <div class="legend-color" style="background: var(--success-color);"></div>
-                    <span>Confirmé</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: var(--warning-color);"></div>
-                    <span>En attente</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: var(--danger-color);"></div>
-                    <span>Annulé</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: var(--primary-color);"></div>
-                    <span>Autres</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Calendar Container -->
-        <div class="calendar-container">
-            <div id="calendar"></div>
-        </div>
-    </div>
-
-    <!-- Appointment Detail Modal -->
-    <div class="modal fade" id="appointmentModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-calendar-check me-2"></i>
-                        Détails du rendez-vous
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" id="appointmentDetails">
-                    <!-- Appointment details will be loaded here -->
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                    <button type="button" class="btn btn-primary">Modifier</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- New Appointment Modal -->
-    <div class="modal fade" id="newAppointmentModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-plus me-2"></i>
-                        Nouveau rendez-vous
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Collaborateur</label>
-                                    <select class="form-select" required>
-                                        <option value="">Sélectionner un collaborateur</option>
-                                        <!-- Add collaborator options here -->
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Médecin</label>
-                                    <input type="text" class="form-control" required>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Type de visite</label>
-                                    <select class="form-select" required>
-                                        <option value="">Sélectionner le type</option>
-                                        <option value="Consultation générale">Consultation générale</option>
-                                        <option value="Visite spécialisée">Visite spécialisée</option>
-                                        <option value="Contrôle médical">Contrôle médical</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Statut</label>
-                                    <select class="form-select" required>
-                                        <option value="En attente">En attente</option>
-                                        <option value="Confirmé">Confirmé</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Date</label>
-                                    <input type="date" class="form-control" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Heure</label>
-                                    <input type="time" class="form-control" required>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-primary">Enregistrer</button>
-                </div>
-            </div>
-        </div>
-    </div>
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales/fr.global.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize appointments data from Twig
-            const appointments = [
-                {% if appointments is defined %}
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-primary">
+                <tr>
+                    <th>Collaborateur</th>
+                    <th>Médecin</th>
+                    <th>Type de visite</th>
+                    <th>Date et heure</th>
+                    <th>Statut</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
                 {% for appointment in appointments %}
-                {
-                    id: '{{ appointment.id }}',
-                    title: '{{ appointment.collaborator.firstName|e('js') }} {{ appointment.collaborator.lastName|e('js') }} - {{ appointment.visitType|e('js') }}',
-                    start: '{{ appointment.visitDateTime|date('c') }}',
-                    backgroundColor: getStatusColor('{{ appointment.status|e('js') }}'),
-                    borderColor: getStatusColor('{{ appointment.status|e('js') }}'),
-                    className: getStatusClass('{{ appointment.status|e('js') }}'),
-                    extendedProps: {
-                        collaborator: {
-                            firstName: '{{ appointment.collaborator.firstName|e('js') }}',
-                            lastName: '{{ appointment.collaborator.lastName|e('js') }}'
-                        },
-                        doctorName: '{{ appointment.doctorName|e('js') }}',
-                        visitType: '{{ appointment.visitType|e('js') }}',
-                        status: '{{ appointment.status|e('js') }}'
-                    }
-                }{% if not loop.last %},{% endif %}
+                    <tr>
+                        <td>{{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</td>
+                        <td>{{ appointment.doctorName }}</td>
+                        <td>{{ appointment.visitType }}</td>
+                        <td>{{ appointment.visitDateTime|date('d/m/Y H:i') }}</td>
+                        <td>
+                            {% set status = appointment.status|lower %}
+                            {% if status == 'planifié' or status == 'planned' %}
+                                <span class="badge bg-secondary text-uppercase">{{ appointment.status }}</span>
+                            {% elseif status == 'en cours' or status == 'in progress' %}
+                                <span class="badge bg-warning text-dark text-uppercase">{{ appointment.status }}</span>
+                            {% elseif status == 'terminé' or status == 'completed' %}
+                                <span class="badge bg-success text-uppercase">{{ appointment.status }}</span>
+                            {% else %}
+                                <span class="badge bg-info text-uppercase">{{ appointment.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ path('appointment_show', {id: appointment.id}) }}" class="btn btn-sm btn-primary">
+                                Voir détails
+                            </a>
+                        </td>
+                    </tr>
                 {% endfor %}
-                {% endif %}
-            ];
-
-            let calendar;
-            let currentFilter = 'all';
-
-            function getStatusColor(status) {
-                const colors = {
-                    'Confirmé': '#10b981',
-                    'En attente': '#f59e0b',
-                    'Annulé': '#ef4444'
-                };
-                return colors[status] || '#2563eb';
-            }
-
-            function getStatusClass(status) {
-                const classes = {
-                    'Confirmé': 'confirmed',
-                    'En attente': 'pending',
-                    'Annulé': 'cancelled'
-                };
-                return classes[status] || '';
-            }
-
-            function filterEvents() {
-                if (currentFilter === 'all') {
-                    return appointments;
-                }
-
-                const statusMap = {
-                    'confirmed': 'Confirmé',
-                    'pending': 'En attente',
-                    'cancelled': 'Annulé'
-                };
-
-                return appointments.filter(appointment =>
-                    appointment.extendedProps.status === statusMap[currentFilter]
-                );
-            }
-
-            function initializeCalendar() {
-                const calendarEl = document.getElementById('calendar');
-
-                calendar = new FullCalendar.Calendar(calendarEl, {
-                    initialView: 'dayGridMonth',
-                    locale: 'fr',
-                    headerToolbar: {
-                        left: 'prev,next today',
-                        center: 'title',
-                        right: 'dayGridMonth,timeGridWeek,timeGridDay'
-                    },
-                    buttonText: {
-                        today: 'Aujourd\'hui',
-                        month: 'Mois',
-                        week: 'Semaine',
-                        day: 'Jour'
-                    },
-                    height: 'auto',
-                    events: filterEvents(),
-                    eventClick: function(info) {
-                        showAppointmentDetails(info.event);
-                    },
-                    eventDidMount: function(info) {
-                        // Add tooltip
-                        info.el.setAttribute('title', info.event.title);
-                    }
-                });
-
-                calendar.render();
-            }
-
-            function showAppointmentDetails(event) {
-                const modal = new bootstrap.Modal(document.getElementById('appointmentModal'));
-                const detailsContainer = document.getElementById('appointmentDetails');
-
-                const props = event.extendedProps;
-                const statusBadge = {
-                    'Confirmé': '<span class="badge bg-success">Confirmé</span>',
-                    'En attente': '<span class="badge bg-warning">En attente</span>',
-                    'Annulé': '<span class="badge bg-danger">Annulé</span>'
-                }[props.status] || '<span class="badge bg-primary">Non défini</span>';
-
-                detailsContainer.innerHTML = `
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="appointment-detail">
-                                <div class="detail-label">Collaborateur</div>
-                                <div class="detail-value">
-                                    <i class="fas fa-user me-2"></i>
-                                    ${props.collaborator.firstName} ${props.collaborator.lastName}
-                                </div>
-                            </div>
-                            <div class="appointment-detail">
-                                <div class="detail-label">Médecin</div>
-                                <div class="detail-value">
-                                    <i class="fas fa-user-md me-2"></i>
-                                    ${props.doctorName}
-                                </div>
-                            </div>
-                            <div class="appointment-detail">
-                                <div class="detail-label">Type de visite</div>
-                                <div class="detail-value">
-                                    <i class="fas fa-stethoscope me-2"></i>
-                                    ${props.visitType}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="appointment-detail">
-                                <div class="detail-label">Date</div>
-                                <div class="detail-value">
-                                    <i class="fas fa-calendar me-2"></i>
-                                    ${event.start.toLocaleDateString('fr-FR')}
-                                </div>
-                            </div>
-                            <div class="appointment-detail">
-                                <div class="detail-label">Heure</div>
-                                <div class="detail-value">
-                                    <i class="fas fa-clock me-2"></i>
-                                    ${event.start.toLocaleTimeString('fr-FR', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                })}
-                                </div>
-                            </div>
-                            <div class="appointment-detail">
-                                <div class="detail-label">Statut</div>
-                                <div class="detail-value">
-                                    ${statusBadge}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-
-                modal.show();
-            }
-
-            function setupFilterButtons() {
-                document.querySelectorAll('.filter-btn').forEach(btn => {
-                    btn.addEventListener('click', function() {
-                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                        this.classList.add('active');
-                        currentFilter = this.dataset.filter;
-
-                        // Update calendar events
-                        calendar.removeAllEvents();
-                        calendar.addEventSource(filterEvents());
-                    });
-                });
-            }
-
-            // Global function for "Aujourd'hui" button
-            window.goToToday = function() {
-                calendar.today();
-            };
-
-            // Initialize everything
-            initializeCalendar();
-            setupFilterButtons();
-        });
-    </script>
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
 {% endblock %}
