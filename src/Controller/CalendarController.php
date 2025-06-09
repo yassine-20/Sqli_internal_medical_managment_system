@@ -11,76 +11,29 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class CalendarController extends AbstractController
 {
-    #[Route('/calendar', name: 'app_calendar')]
-    public function index(AppointmentRepository $appointmentRepository): Response
+    #[Route('/calendar', name: 'calendar')]
+    public function index(AppointmentRepository $repo): Response
     {
-        $currentYear = new \DateTime();
-        $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
-        $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
-
-        // Fetch appointments for current year
-        $appointments = $appointmentRepository->createQueryBuilder('a')
-            ->andWhere('a.visitDateTime BETWEEN :start AND :end')
-            ->setParameter('start', $startOfYear)
-            ->setParameter('end', $endOfYear)
-            ->orderBy('a.visitDateTime', 'ASC')
-            ->getQuery()
-            ->getResult();
-
-        return $this->render('hr/calendar/index.html.twig', [
-            'appointments' => $appointments,
-        ]);
-    }
-
-    #[Route('/calendar/events', name: 'app_calendar_events', methods: ['GET'])]
-    public function getEvents(AppointmentRepository $appointmentRepository): JsonResponse
-    {
-        $currentYear = new \DateTime();
-        $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
-        $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
-
-        $appointments = $appointmentRepository->createQueryBuilder('a')
-            ->andWhere('a.visitDateTime BETWEEN :start AND :end')
-            ->setParameter('start', $startOfYear)
-            ->setParameter('end', $endOfYear)
-            ->orderBy('a.visitDateTime', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $appointments = $repo->findAll();
 
         $events = [];
-        foreach ($appointments as $appointment) {
-
-            $color = '#6c757d';
-            switch ($appointment->getVisitType()) {
-                case 'Visite médicale périodique':
-                    $color = '#28a745';
-                    break;
-                case 'Visite de reprise':
-                    $color = '#ffc107';
-                    break;
-                case 'Visite d\'embauche':
-                    $color = '#007bff';
-                    break;
-            }
-
+        foreach ($appointments as $app) {
             $events[] = [
-                'id' => $appointment->getId(),
-                'title' => $appointment->getCollaborator()->getFirstName() . ' ' . $appointment->getCollaborator()->getLastName(),
-                'start' => $appointment->getVisitDateTime()->format('Y-m-d\TH:i:s'),
-                'backgroundColor' => $color,
-                'borderColor' => $color,
-                'textColor' => '#ffffff',
-                'extendedProps' => [
-                    'collaboratorName' => $appointment->getCollaborator()->getFirstName() . ' ' . $appointment->getCollaborator()->getLastName(),
-                    'doctorName' => $appointment->getDoctorName(),
-                    'visitType' => $appointment->getVisitType(),
-                    'status' => $appointment->getStatus(),
-                    'appointmentId' => $appointment->getId()
-                ]
+                'title' => $app->getDoctorName() . ' - ' . $app->getVisitType(),
+                'start' => $app->getVisitDateTime()->format('Y-m-d\TH:i:s'),
+                'url' => $this->generateUrl('appointment_show', ['id' => $app->getId()]),
+                'color' => match (strtolower($app->getStatus())) {
+                    'planifié', 'planned' => 'gray',
+                    'en cours', 'in progress' => 'orange',
+                    'terminé', 'completed' => 'green',
+                    default => 'blue',
+                },
             ];
         }
 
-        return new JsonResponse($events);
+        return $this->render('calendar/index.html.twig', [
+            'events' => json_encode($events),
+        ]);
     }
 
     #[Route('/calendar/events', name: 'app_calendar_add_event', methods: ['POST'])]
