@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Repository\AppointmentRepository;
@@ -9,13 +11,10 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class HRController extends AbstractController
 {
-    #[Route('/hr', name: 'hr_index')]
-    public function index(AppointmentRepository $appointmentRepository): Response
+    #[Route('/hr')]
+    public function index(): Response
     {
-        $appointments = $appointmentRepository->findCurrentWeekAppointments();
-        return $this->render('hr/calendar/index.html.twig', [
-            'appointments' => $appointments,
-        ]);
+        return $this->render('hr/index.html.twig');
     }
 
     #[Route('/hr/calendar', name: 'hr_calendar')]
