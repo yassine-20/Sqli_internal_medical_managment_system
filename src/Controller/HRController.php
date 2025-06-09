@@ -27,4 +27,14 @@ class HRController extends AbstractController
             'appointments' => $appointments,
         ]);
     }
+
+    #[Route('/hr/calendar', name: 'hr_calendar')]
+    public function calendar(AppointmentRepository $appointmentRepository): Response
+    {
+        $appointments = $appointmentRepository->findAll();
+
+        return $this->render('hr/calendar.html.twig', [
+            'appointments' => $appointments,
+        ]);
+    }
 }
