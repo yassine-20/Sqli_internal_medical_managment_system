@@ -65,6 +65,7 @@ RUN pecl install xdebug-3.3.1 && \
 # Additional security updates
 RUN echo "deb http://security.debian.org/debian-security bullseye-security main contrib non-free" > /etc/apt/sources.list && \
     apt-get update && apt-get upgrade -y
+RUN apt-get install -y git  libxslt-dev libldap2-dev libssl-dev
 
 # Verify LDAP installation (debug)
 RUN php -m | grep ldap || echo "LDAP extension missing!" >&2

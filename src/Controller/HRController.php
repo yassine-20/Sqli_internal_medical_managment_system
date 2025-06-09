@@ -12,47 +12,22 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class HRController extends AbstractController
 {
-    #[Route('/hr')]
-    public function index(): Response
+    #[Route('/hr', name: 'hr_index')]
+    public function index(AppointmentRepository $appointmentRepository): Response
     {
-        return $this->render('hr/index.html.twig');
-    }
+        $startOfWeek = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
+        $endOfWeek = (new \DateTimeImmutable('sunday this week'))->setTime(23, 59, 59);
 
-    #[Route('/hr/calendar', name: 'hr_calendar')]
-    public function calendar(AppointmentRepository $appointmentRepository): Response
-    {
-        $appointments = $appointmentRepository->findAllOrderedByDate();
-        return $this->render('hr/calendar/index.html.twig', [
+        $appointments = $appointmentRepository->createQueryBuilder('a')
+            ->where('a.visitDateTime BETWEEN :start AND :end')
+            ->setParameter('start', $startOfWeek)
+            ->setParameter('end', $endOfWeek)
+            ->orderBy('a.visitDateTime', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('hr/index.html.twig', [
             'appointments' => $appointments,
-        ]);
-    }
-
-    #[Route('/hr/add', name: 'hr_add_appointment')]
-    public function addAppointment(Request $request): Response
-    {
-        // Placeholder data
-        $collaborators = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
-        $doctors = ['Abderrahmane El Amrani', 'Oussama Chafik', 'Anass Belkadi'];
-
-        if ($request->isMethod('POST')) {
-            $collaborator = $request->request->get('collaborator');
-            $doctor = $request->request->get('doctor');
-            $datetime = $request->request->get('datetime');
-            $visitType = $request->request->get('visit_type');
-
-            // Basic validation
-            if (empty($collaborator) || empty($doctor) || empty($datetime) || empty($visitType)) {
-                $this->addFlash('error', 'Tous les champs sont obligatoires.');
-            } else {
-                // Placeholder for database save
-                $this->addFlash('success', 'Rendez-vous ajouté avec succès pour ' . $collaborator . ' à ' . $datetime . '.');
-                return $this->redirectToRoute('hr_add_appointment');
-            }
-        }
-
-        return $this->render('hr/add_appointment.html.twig', [
-            'collaborators' => $collaborators,
-            'doctors' => $doctors,
         ]);
     }
 

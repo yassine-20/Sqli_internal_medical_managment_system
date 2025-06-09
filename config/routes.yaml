@@ -8,22 +8,4 @@ app_home:
     path: /
     controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
     defaults:
-        template: /page/index.html.twig
-
-hr_index:
-    path: /hr
-    controller: App\Controller\HRController::index
-
-hr_calendar:
-    path: /hr/calendar
-    controller: App\Controller\HRController::calendar
-
-hr_add_appointment:
-    path: /hr/add
-    controller: App\Controller\HRController::addAppointment
-
-hr_edit_appointment:
-    path: /hr/edit/{id}
-    controller: App\Controller\HRController::editAppointment
-    requirements:
-        id: '\d+'
+        template: /hr/index.html.twig
