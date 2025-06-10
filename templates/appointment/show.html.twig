@@ -2,34 +2,660 @@
 
 {% block title %}Détails du rendez-vous{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --border-radius: 12px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .page-wrapper {
+            background: linear-gradient(135deg, var(--gray-50) 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 2rem 0;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .breadcrumb-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .breadcrumb {
+            margin: 0;
+            background: none;
+            padding: 0;
+        }
+
+        .breadcrumb-item {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--gray-900);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: "→";
+            color: var(--gray-400);
+        }
+
+        .page-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .title-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .main-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .main-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--gray-50), white);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-body {
+            padding: 0;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 0;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            transition: background-color 0.2s ease;
+        }
+
+        .info-item:hover {
+            background-color: var(--gray-50);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--gray-100);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            font-size: 1rem;
+            color: var(--primary-color);
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin: 0;
+        }
+
+        .sidebar-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .quick-actions {
+            padding: 1.5rem;
+        }
+
+        .quick-actions h6 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-50);
+            color: var(--gray-700);
+            border-color: var(--gray-400);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            margin-left: auto;
+        }
+
+        .status-planned {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--gray-700);
+        }
+
+        .status-confirmed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-in-progress {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .collaborator-card {
+            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
+            color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .collaborator-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(30px, -30px);
+        }
+
+        .collaborator-avatar {
+            width: 4rem;
+            height: 4rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .collaborator-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .collaborator-role {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .back-button {
+            background: white;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .back-button:hover {
+            background: var(--gray-50);
+            color: var(--gray-700);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .appointment-timeline {
+            background: var(--gray-50);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+        }
+
+        .timeline-dot {
+            width: 0.75rem;
+            height: 0.75rem;
+            background: var(--primary-color);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        @media (max-width: 992px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-wrapper {
+                padding: 1rem 0;
+            }
+
+            .page-title {
+                font-size: 1.75rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .title-icon {
+                width: 3rem;
+                height: 3rem;
+                font-size: 1.25rem;
+            }
+
+            .info-item {
+                flex-direction: column;
+                align-items: flex-start;
+                text-align: left;
+            }
+
+            .info-icon {
+                margin-right: 0;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+{% endblock %}
+
 {% block body %}
-    <div class="container my-5">
-        <h1 class="mb-4">🩺 Détails du rendez-vous</h1>
-
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <h5 class="card-title">Informations</h5>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item"><strong>👤 Collaborateur:</strong> {{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</li>
-                    <li class="list-group-item"><strong>🧑‍⚕️ Médecin:</strong> {{ appointment.doctorName }}</li>
-                    <li class="list-group-item"><strong>📋 Type de visite:</strong> {{ appointment.visitType }}</li>
-                    <li class="list-group-item"><strong>🕒 Date et heure:</strong> {{ appointment.visitDateTime|date('d/m/Y H:i') }}</li>
-                    <li class="list-group-item">
-                        <strong>📌 Statut:</strong>
-                        {% set status = appointment.status|lower %}
-                        {% if status == 'planifié' or status == 'planned' %}
-                            <span class="badge bg-secondary text-uppercase">{{ appointment.status }}</span>
-                        {% elseif status == 'en cours' or status == 'in progress' %}
-                            <span class="badge bg-warning text-dark text-uppercase">{{ appointment.status }}</span>
-                        {% elseif status == 'terminé' or status == 'completed' %}
-                            <span class="badge bg-success text-uppercase">{{ appointment.status }}</span>
-                        {% else %}
-                            <span class="badge bg-info text-uppercase">{{ appointment.status }}</span>
-                        {% endif %}
+    <div class="page-wrapper">
+        <div class="container">
+            <!-- Breadcrumb Navigation -->
+            <nav class="breadcrumb-nav">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('hr_index') }}" class="text-decoration-none">
+                            <i class="fas fa-home me-1"></i>Accueil
+                        </a>
                     </li>
-                </ul>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('hr_index') }}" class="text-decoration-none">Rendez-vous</a>
+                    </li>
+                    <li class="breadcrumb-item active">Détails</li>
+                </ol>
+            </nav>
 
-                <a href="{{ path('hr_index') }}" class="btn btn-outline-primary mt-4">← Retour à la liste</a>
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">
+                    <div class="title-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <div>
+                        <div>Détails du rendez-vous</div>
+                        <small class="text-muted" style="font-size: 1rem; font-weight: 400;">
+                            {{ appointment.visitDateTime|date('d/m/Y à H:i') }}
+                        </small>
+                    </div>
+                </h1>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- Main Content -->
+                <div class="main-content">
+                    <!-- Appointment Details Card -->
+                    <div class="main-card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-info-circle text-primary"></i>
+                                Informations détaillées
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Collaborateur</div>
+                                        <div class="info-value">{{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Médecin traitant</div>
+                                        <div class="info-value">{{ appointment.doctorName }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Type de consultation</div>
+                                        <div class="info-value">{{ appointment.visitType }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Date de rendez-vous</div>
+                                        <div class="info-value">{{ appointment.visitDateTime|date('l d F Y') }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Heure</div>
+                                        <div class="info-value">{{ appointment.visitDateTime|date('H:i') }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-item">
+                                    <div class="info-icon">
+                                        <i class="fas fa-flag"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <div class="info-label">Statut</div>
+                                        <div class="info-value">
+                                            {% set status = appointment.status|lower %}
+                                            <span class="status-badge
+                                                {% if status == 'planifié' or status == 'planned' %}status-planned
+                                                {% elseif status == 'confirmé' or status == 'confirmed' %}status-confirmed
+                                                {% elseif status == 'en cours' or status == 'in progress' %}status-in-progress
+                                                {% elseif status == 'terminé' or status == 'completed' %}status-completed
+                                                {% elseif status == 'annulé' or status == 'cancelled' %}status-cancelled
+                                                {% else %}status-planned
+                                                {% endif %}">
+                                                <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>
+                                                {{ appointment.status }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <!-- Collaborator Profile Card -->
+                    <div class="collaborator-card">
+                        <div class="collaborator-avatar">
+                            {{ appointment.collaborator.firstName|first }}{{ appointment.collaborator.lastName|first }}
+                        </div>
+                        <div class="collaborator-name">
+                            {{ appointment.collaborator.firstName }} {{ appointment.collaborator.lastName }}
+                        </div>
+                        <div class="collaborator-role">Collaborateur</div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="sidebar-card">
+                        <div class="quick-actions">
+                            <h6>
+                                <i class="fas fa-bolt"></i>
+                                Actions rapides
+                            </h6>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-success">
+                                    <i class="fas fa-check"></i>
+                                    Confirmer RDV
+                                </button>
+                                <button class="btn-action btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                    Modifier
+                                </button>
+                                <button class="btn-action btn-primary">
+                                    <i class="fas fa-calendar-plus"></i>
+                                    Reprogrammer
+                                </button>
+                                <button class="btn-action btn-outline">
+                                    <i class="fas fa-print"></i>
+                                    Imprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="sidebar-card">
+                        <div class="quick-actions">
+                            <h6>
+                                <i class="fas fa-history"></i>
+                                Historique
+                            </h6>
+                            <div class="appointment-timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="fw-bold">Rendez-vous créé</div>
+                                        <small class="text-muted">Il y a 2 jours</small>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot" style="background: var(--success-color);"></div>
+                                    <div class="timeline-content">
+                                        <div class="fw-bold">Confirmé par le médecin</div>
+                                        <small class="text-muted">Il y a 1 jour</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="mt-4">
+                <a href="{{ path('hr_index') }}" class="back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour à la liste
+                </a>
             </div>
         </div>
     </div>
