@@ -13,6 +13,7 @@ security:
                 default_roles: [ 'ROLE_COLLAB' ]
                 uid_key: cn
 #                extra_fields: [ 'displayName' ]
+
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -26,7 +27,7 @@ security:
                 check_path: app.security.login
                 enable_csrf: true
                 dn_string: '%env(DN_STRING)%'
-                default_target_path: app_profile
+                default_target_path: /
             logout:
                 path: /logout
                 target: app.security.login

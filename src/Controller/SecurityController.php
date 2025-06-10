@@ -15,7 +15,7 @@ final class SecurityController extends AbstractController
         name:'app.security.login',
         methods: ['GET','POST']
     )]
-       public function login(AuthenticationUtils $authenticationUtils):Response
+    public function login(AuthenticationUtils $authenticationUtils):Response
     {
 
            $error = $authenticationUtils->getLastAuthenticationError();

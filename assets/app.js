@@ -1,4 +1,7 @@
 import './bootstrap.js';
+import 'admin-lte';
+import 'icheck-bootstrap';
+import '@fortawesome/fontawesome-free/css/all.css';
 /*
  * Welcome to your app's main JavaScript file!
  *
