@@ -70,7 +70,7 @@ class HRController extends AbstractController
             'doctor' => 'Amine Khaldi',
             'datetime' => '2025-06-10 10:00',
             'visit_type' => 'annual',
-            'status' => 'planned', // (planned, in progress, completed)
+            'status' => 'planned', // (planned, in_progress, completed)
         ];
 
         if ($request->isMethod('POST')) {
