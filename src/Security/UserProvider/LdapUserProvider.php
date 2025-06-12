@@ -14,10 +14,18 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 final class LdapUserProvider implements UserProviderInterface
 {
+
+
     public function __construct(
         private readonly Ldap $ldap,
-        #[Autowire(env: 'LDAP_BASE_DN')] private readonly string $baseDn,
+
+        #[Autowire(env: 'LDAP_BASE_DN')]
+        private readonly string $baseDn,
+
         private readonly LdapEntryProviderInterface $ldapEntryFetcher,
+
+        #[Autowire('%app.security.role_mapping%')]
+        private readonly array $roleMapping
     ) {
     }
 
@@ -56,16 +64,21 @@ final class LdapUserProvider implements UserProviderInterface
     {
         $query = \sprintf('(member=cn=%s,ou=users,%s)', $identifier, $this->baseDn);
         $search = $this->ldap->query(\sprintf('ou=groups,%s', $this->baseDn), $query);
-
         $entries = $search->execute()->toArray();
 
         $roles = [];
 
         foreach ($entries as $entry) {
-            $groupCommonName = $entry->getAttribute('cn')[0];
-            $roles[] = 'ROLE_'.\strtoupper($groupCommonName);
+            $groupName = $entry->getAttribute('cn')[0];
+
+            foreach ($this->roleMapping as $mapping) {
+                if ($mapping['group_name'] === $groupName) {
+                    $roles = array_merge($roles, $mapping['equivalent_roles']);
+                }
+            }
         }
 
-        return $roles;
+        $roles[] = 'ROLE_USER';
+        return array_unique($roles);
     }
 }

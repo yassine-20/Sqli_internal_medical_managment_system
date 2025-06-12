@@ -20,4 +20,4 @@ dn: cn=TLRH,ou=groups,dc=ldaplocal,dc=com
 objectClass: groupOfNames
 cn: TLRH
 member: cn=ikhadiri,ou=users,dc=ldaplocal,dc=com
-member: cn=iboukhari,ou=users,dc=ldaplocal,dc=com
+member: cn=iboukhari,ou=users,dc=ldaplocal,dc=comz
