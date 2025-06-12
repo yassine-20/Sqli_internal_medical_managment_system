@@ -4,16 +4,17 @@ namespace App\Controller;
 
 use App\Repository\AppointmentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
 
 class CalendarController extends AbstractController
 {
     #[Route('/calendar', name: 'app_calendar')]
     public function index(AppointmentRepository $appointmentRepository): Response
     {
+
         $currentYear = new \DateTime();
         $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
         $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
@@ -87,7 +88,6 @@ class CalendarController extends AbstractController
     public function addEvent(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-
         return new JsonResponse(['success' => true, 'message' => 'Event added successfully']);
     }
 }
