@@ -12,7 +12,7 @@ class AppointmentController extends AbstractController
     #[Route('/appointment/{id}', name: 'appointment_show')]
     public function show(Appointment $appointment): Response
     {
-        return $this->render('appointment/show.html.twig', [
+        return $this->render('hr/appointment/show.html.twig', [
             'appointment' => $appointment,
         ]);
     }
