@@ -27,3 +27,4 @@
 /data/
 /infra/nginx/logs/access.log
 /infra/nginx/logs/error.log
+/data
