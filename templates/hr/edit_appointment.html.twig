@@ -1,0 +1,178 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Gestion RH - Éditer un rendez-vous{% endblock %}
+
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0 text-primary"><i class="fas fa-edit mr-2"></i>Éditer un Rendez-vous</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ path('app.home_page') }}">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="{{ path('hr_index') }}">Tableau de bord</a></li>
+                        <li class="breadcrumb-item active">Éditer</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-warning">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-edit mr-2"></i>
+                        Modifier pour {{ appointment.collaborator }}
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Réduire">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="maximize" title="Agrandir">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {# <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 33.33%;" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">Étape 1/3</div>
+                    </div> #}
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                    <form method="post" action="{{ path('hr_edit_appointment', {'id': appointment.id}) }}" id="editForm">
+                        <div class="form-group">
+                            <label for="collaborator" data-toggle="tooltip" title="Modifiez le collaborateur concerné">Collaborateur *</label>
+                            <select class="form-control" id="collaborator" name="collaborator" required>
+                                <option value="">Sélectionner un collaborateur</option>
+                                {% for collaborator in collaborators %}
+                                    <option value="{{ collaborator }}" {% if collaborator == appointment.collaborator %}selected{% endif %}>{{ collaborator }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Champ obligatoire.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="doctor" data-toggle="tooltip" title="Modifiez le médecin assigné">Médecin *</label>
+                            <select class="form-control" id="doctor" name="doctor" required>
+                                <option value="">Sélectionner un médecin</option>
+                                {% for doctor in doctors %}
+                                    <option value="{{ doctor }}" {% if doctor == appointment.doctor %}selected{% endif %}>{{ doctor }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Champ obligatoire.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="datetime" data-toggle="tooltip" title="Modifiez la date et l'heure">Date & Heure *</label>
+                            <input type="datetime-local" class="form-control" id="datetime" name="datetime" value="{{ appointment.datetime|date('Y-m-d\\TH:i') }}" required>
+                            <small class="form-text text-muted">Champ obligatoire (format: AAAA-MM-JJ HH:MM).</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="visit_type" data-toggle="tooltip" title="Modifiez le type de visite">Type de Visite *</label>
+                            <select class="form-control" id="visit_type" name="visit_type" required>
+                                <option value="">Sélectionner un type</option>
+                                <option value="annual" {% if appointment.visit_type == 'annual' %}selected{% endif %}>Visite annuelle</option>
+                                <option value="spontaneous" {% if appointment.visit_type == 'spontaneous' %}selected{% endif %}>Visite spontanée</option>
+                                <option value="hiring" {% if appointment.visit_type == 'hiring' %}selected{% endif %}>Visite d'embauche</option>
+                                <option value="prolonged_absence" {% if appointment.visit_type == 'prolonged_absence' %}selected{% endif %}>Visite suite à une absence prolongée pour cause de maladie</option>
+                                <option value="maternity" {% if appointment.visit_type == 'maternity' %}selected{% endif %}>Visite suite à un congé de maternité ou de prolongation</option>
+                                <option value="work_accident" {% if appointment.visit_type == 'work_accident' %}selected{% endif %}>Visite suite à un accident du travail ou de trajet</option>
+                            </select>
+                            <small class="form-text text-muted">Champ obligatoire.</small>
+                        </div>
+                        <button type="submit" class="btn btn-warning" id="submitButton">
+                            <i class="fas fa-edit mr-1"></i> Mettre à jour <span id="loadingSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confirmation-->
+    <div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="confirmModalLabel">Confirmer la modification</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir modifier ce rendez-vous ?</p>
+                    <p><strong>Collaborateur :</strong> <span id="modalCollaborator"></span></p>
+                    <p><strong>Médecin :</strong> <span id="modalDoctor"></span></p>
+                    <p><strong>Date & Heure :</strong> <span id="modalDatetime"></span></p>
+                    <p><strong>Type :</strong> <span id="modalVisitType"></span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-warning" id="confirmSubmit">Confirmer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block custom_javascripts %}
+    <script>
+        $(document).ready(function() {
+            $('[data-toggle="tooltip"]').tooltip();
+
+            // Real-time validation and confirmation
+            $('#editForm').on('submit', function(e) {
+                e.preventDefault();
+                var $form = $(this);
+                var $button = $('#submitButton');
+                var $spinner = $('#loadingSpinner');
+
+                if ($form[0].checkValidity() === false) {
+                    e.stopPropagation();
+                    $form.addClass('was-validated');
+                } else {
+                    $('#modalCollaborator').text($form.find('#collaborator').val() || '{{ appointment.collaborator }}');
+                    $('#modalDoctor').text($form.find('#doctor').val() || '{{ appointment.doctor }}');
+                    $('#modalDatetime').text($form.find('#datetime').val() || '{{ appointment.datetime|date('Y-m-d H:i') }}');
+                    $('#modalVisitType').text($form.find('#visit_type option:selected').text() || '{{ appointment.visit_type }}');
+                    $('#confirmModal').modal('show');
+                }
+            });
+
+            $('#confirmSubmit').on('click', function() {
+                $('#confirmModal').modal('hide');
+                var $form = $('#editForm');
+                var $button = $('#submitButton');
+                var $spinner = $('#loadingSpinner');
+
+                $button.prop('disabled', true);
+                $spinner.removeClass('d-none');
+                // Should be removed later
+                setTimeout(function() {
+                    $form.unbind('submit').submit(); // Submit the form
+                }, 2000);
+            });
+
+            // Validate on change
+            $('#editForm input, #editForm select').on('change', function() {
+                $('#editForm').addClass('was-validated');
+            });
+        });
+    </script>
+{% endblock %}
