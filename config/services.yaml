@@ -5,9 +5,11 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.security.role_mapping:
-        - { group_name: 'groupA', equivalent_roles: [ 'ROLE_HR' ] }
-        - { group_name: 'ADMIN', equivalent_roles: [ 'ROLE_ADMIN', 'ROLE_MANAGER' ] }
-        - { group_name: 'groupC', equivalent_roles: [ 'ROLE_USER' ] }
+        - { group_name: 'USER', equivalent_roles: 'ROLE_USER'     }
+        - { group_name: 'ADMIN',  equivalent_roles:  'ROLE_ADMIN'  }
+        - { group_name: 'TLRH', equivalent_roles: 'ROLE_USER'   }
+
+
 
 services:
     # default configuration for services in *this* file

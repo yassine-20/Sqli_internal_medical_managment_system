@@ -73,7 +73,7 @@ final class LdapUserProvider implements UserProviderInterface
 
             foreach ($this->roleMapping as $mapping) {
                 if ($mapping['group_name'] === $groupName) {
-                    $roles = array_merge($roles, $mapping['equivalent_roles']);
+                    $roles[] = $mapping['equivalent_roles'];
                 }
             }
         }
