@@ -15,17 +15,7 @@ class HRController extends AbstractController
     #[Route('/hr', name: 'hr_index')]
     public function index(AppointmentRepository $appointmentRepository): Response
     {
-        $startOfWeek = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
-        $endOfWeek = (new \DateTimeImmutable('sunday this week'))->setTime(23, 59, 59);
-
-        $appointments = $appointmentRepository->createQueryBuilder('a')
-            ->where('a.visitDateTime BETWEEN :start AND :end')
-            ->setParameter('start', $startOfWeek)
-            ->setParameter('end', $endOfWeek)
-            ->orderBy('a.visitDateTime', 'ASC')
-            ->getQuery()
-            ->getResult();
-
+        $appointments = $appointmentRepository->findCurrentWeekAppointments();
         return $this->render('hr/calendar/index.html.twig', [
             'appointments' => $appointments,
         ]);
@@ -34,8 +24,7 @@ class HRController extends AbstractController
     #[Route('/hr/calendar', name: 'hr_calendar')]
     public function calendar(AppointmentRepository $appointmentRepository): Response
     {
-        $appointments = $appointmentRepository->findAll();
-
+        $appointments = $appointmentRepository->findAllOrderedByDate();
         return $this->render('calendar/index.html.twig', [
             'appointments' => $appointments,
         ]);
