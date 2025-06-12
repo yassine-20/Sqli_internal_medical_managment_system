@@ -8,6 +8,6 @@ import '@fortawesome/fontawesome-free/css/all.css';
  * This file will be included onto the hr via the importmap() Twig function,
  * which should already be in your base.html.twig.
  */
-import './styles/app.css';
+import '../public/AdminLTE3/styles/app.css';
 
 console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
