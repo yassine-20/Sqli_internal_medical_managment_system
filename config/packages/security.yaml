@@ -6,15 +6,7 @@ security:
     providers:
         custom_ldap_user_provider:
             id: App\Security\UserProvider\LdapUserProvider
-#        ldap_provider:
-#            ldap:
-#                service: Symfony\Component\Ldap\Ldap
-#                base_dn: '%env(LDAP_BASE_DN)%'
-#                search_dn: '%env(SEARCH_DN)%'
-#                search_password: '%env(LDAP_ADMIN_PASSWORD)%'
-#                default_roles: [ 'ROLE_COLLAB' ]
-#                uid_key: cn
-##                extra_fields: [ 'displayName' ]
+
 
     firewalls:
         dev:
