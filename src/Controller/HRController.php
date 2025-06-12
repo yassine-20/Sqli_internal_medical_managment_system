@@ -22,7 +22,7 @@ class HRController extends AbstractController
     public function calendar(AppointmentRepository $appointmentRepository): Response
     {
         $appointments = $appointmentRepository->findAllOrderedByDate();
-        return $this->render('calendar/index.html.twig', [
+        return $this->render('hr/calendar/index.html.twig', [
             'appointments' => $appointments,
         ]);
     }
