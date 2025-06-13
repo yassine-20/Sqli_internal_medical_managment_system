@@ -9,31 +9,15 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 final class SecurityController extends AbstractController
 {
-
-    #[
-        Route('/login',
-        name:'app.security.login',
-        methods: ['GET','POST']
-    )]
-    public function login(AuthenticationUtils $authenticationUtils):Response
+    #[Route('/login', name: 'app.security.login', methods: ['GET', 'POST'])]
+    public function login(AuthenticationUtils $authenticationUtils): Response
     {
+        $error = $authenticationUtils->getLastAuthenticationError();
+        $lastUsername = $authenticationUtils->getLastUsername();
 
-           $error = $authenticationUtils->getLastAuthenticationError();
-           $lastUsername =$authenticationUtils->getLastUsername();
-
-           return  $this->render('security/login.html.twig',[
-               'last_username' => $lastUsername,
-               'error' => $error,
-           ]);
+        return $this->render('security/login.html.twig', [
+            'last_username' => $lastUsername,
+            'error' => $error,
+        ]);
     }
-
-
-    #[
-        Route('/logout',
-        name:'app.security.logout'
-    )]
-       public function logout(): void
-       {
-
-       }
 }

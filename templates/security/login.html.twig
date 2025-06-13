@@ -4,21 +4,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <style>
-        .login-page {
-
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .login-box {
-            width: 100%;
-            max-width: 400px;
-        }
-
-    </style>
+    <link rel="stylesheet" href="{{ asset('styles/login.css') }}" />
 {% endblock %}
 
 {% block body %}
@@ -26,7 +12,7 @@
         <div class="login-box">
             <div class="card card-outline card-primary">
                 <div class="card-header text-center">
-                    <a href="" class="h1"><b>Admin</b>LTE</a>
+                    <img src="{{ asset('img/logo.jpg') }}" width="100px" />
                 </div>
                 <div class="card-body">
                     <p class="login-box-msg">Sign in to start your session</p>
@@ -44,10 +30,13 @@
                                    placeholder="Username"
                                    value="{{ last_username }}"
                                    required
-                                   autocomplete="username">
+                                   autocomplete="username"
+                            />
                             <div class="input-group-append">
                                 <div class="input-group-text">
-                                    <span class="fas fa-user"></span>
+                                    <span>
+                                        <i class="fa-solid fa-user"></i>
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -59,10 +48,12 @@
                                    class="form-control"
                                    placeholder="Password"
                                    required
-                                   autocomplete="current-password">
+                                   autocomplete="current-password" />
                             <div class="input-group-append">
                                 <div class="input-group-text">
-                                    <span class="fas fa-lock"></span>
+                                    <span>
+                                        <i class="fa-solid fa-lock"></i>
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -70,17 +61,7 @@
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('security') }}"/>
 
                         <div class="row">
-                            <div class="col-8">
-                                <div class="icheck-primary">
-                                    <input type="checkbox" id="remember" name="_remember_me">
-                                    <label for="remember">
-                                        Remember Me
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-4">
-                                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
-                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
                         </div>
                     </form>
 

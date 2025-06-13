@@ -72,6 +72,7 @@ services:
             - ./data/certificates:/container/service/slapd/assets/certs
             - ./data/slapd/database:/var/lib/ldap
             - ./data/slapd/config:/etc/ldap/slapd.d
+            - ./infra/ldap/slapd/config:/var/container/config
         networks:
             - internal_network
         environment:

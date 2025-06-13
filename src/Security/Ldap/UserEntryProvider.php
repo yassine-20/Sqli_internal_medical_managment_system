@@ -9,13 +9,13 @@ use Symfony\Component\Ldap\Entry;
 use Symfony\Component\Ldap\Ldap;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 
-class UserEntryProvider implements LdapEntryProviderInterface
+final readonly class UserEntryProvider implements LdapEntryProviderInterface
 {
     public function __construct(
         private readonly Ldap $ldap,
-        #[Autowire(env: 'SEARCH_DN')] private readonly string $searchDn,
-        #[Autowire(env: 'LDAP_ADMIN_PASSWORD')] private readonly string $searchPassword,
-        #[Autowire(env: 'LDAP_BASE_DN')] private readonly string $baseDn,
+        #[Autowire(env: 'SEARCH_DN')] private string $searchDn,
+        #[Autowire(env: 'LDAP_ADMIN_PASSWORD')] private string $searchPassword,
+        #[Autowire(env: 'LDAP_BASE_DN')] private string $baseDn,
     ) {
     }
 
