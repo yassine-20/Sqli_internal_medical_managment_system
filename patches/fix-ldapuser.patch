@@ -1,0 +1,20 @@
+--- Security/LdapUser.php	2025-06-12 12:42:20.193225406 +0000
++++ Security/LdapUser.php	2025-06-12 12:41:17.084878313 +0000
+@@ -47,7 +47,7 @@
+
+     public function getPassword(): ?string
+     {
+-        return $this->password;
++        return $this->password ?? null;
+     }
+
+     public function getSalt(): ?string
+@@ -89,7 +89,7 @@
+             return false;
+         }
+
+-        if ($this->getPassword() !== $user->getPassword()) {
++        if (($this->getPassword() ?? $user->getPassword()) !== $user->getPassword()) {
+             return false;
+         }
+
