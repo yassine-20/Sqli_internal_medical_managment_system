@@ -49,14 +49,17 @@ final class LdapUserProvider implements UserProviderInterface
 
         $username = $entry->getAttribute('cn')[0];
         $password = $entry->getAttribute('userPassword')[0];
-
+        $displayName = $entry->getAttribute('displayName')[0] ?? $username;
         $roles = $this->fetchRoles($username);
+
+
 
         return new LdapUser(
             entry: $entry,
             identifier: $username,
             password: $password,
             roles: $roles,
+            extraFields:['displayName' => $displayName]
         );
     }
 

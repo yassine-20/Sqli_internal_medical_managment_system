@@ -10,6 +10,8 @@ cn: ikhadiri
 sn: ikhadiri
 userPassword: 123456
 mail: ikhadiri@sqli.com
+displayName: Issam KHADIRI
+
 
 # User: Issam BOUKHARI
 dn: cn=iboukhari,ou=users,dc=ldaplocal,dc=com
@@ -18,3 +20,5 @@ cn: iboukhari
 sn: iboukhari
 userPassword: 123456
 mail: iboukhari@sqli.com
+displayName: Issam BOUKHARI
+
