@@ -37,19 +37,26 @@ install-packages: ## Install PHP composer packages
 
 import-ldap: ## Import LDAP roles and users from LDIF files
 	@echo "Loading roles.ldif ..."
-	$(COMPOSE) exec openldap ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -f $(LDIF_DIR)/roles.ldif 
+	$(COMPOSE) exec openldap ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -f $(LDIF_DIR)/roles.ldif
 	@echo "Done successfully"
 	@echo "Loading users.ldif ..."
-	$(COMPOSE) exec openldap ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -f $(LDIF_DIR)/users.ldif 
+	$(COMPOSE) exec openldap ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -f $(LDIF_DIR)/users.ldif
 	@echo "Done successfully"
 
 clean-ldap: ## Purge existing LDAP roles and users
 	@echo "Purging existing roles ..."
-	$(COMPOSE) exec openldap ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -r "ou=groups,dc=ldaplocal,dc=com" || true 
+	$(COMPOSE) exec openldap ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -r "ou=groups,dc=ldaplocal,dc=com" || true
 	@echo "Done successfully"
 	@echo "Purging existing users ..."
-	$(COMPOSE) exec openldap ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -r "ou=users,dc=ldaplocal,dc=com" || true 
+	$(COMPOSE) exec openldap ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -r "ou=users,dc=ldaplocal,dc=com" || true
 	@echo "Done successfully"
+
+import-ldap:
+	@docker exec -i internal_medical_managment_system-openldap-1 sh -c "ldapadd -c -x -D 'cn=admin,dc=ldaplocal,dc=com' -w admin_pass -f /var/container/config/roles.ldif" || true
+	@docker exec -i internal_medical_managment_system-openldap-1 sh -c "ldapadd -c -x -D 'cn=admin,dc=ldaplocal,dc=com' -w admin_pass -f /var/container/config/users.ldif" || true
+
+update-schema:
+	docker-compose exec server php bin/console doctrine:schema:update --force
 
 install: install-packages clean-ldap import-ldap install-database ## Full installation process
 
