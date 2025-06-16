@@ -193,6 +193,7 @@
     <script src="{{ asset('js/adminlte.min.js') }}"></script>
     {% block costum_javascripts %}{% endblock %}
 {% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet"
@@ -205,18 +206,9 @@
           referrerpolicy="no-referrer"
     />
     <link rel="stylesheet" href="{{ asset('styles/adminlte.min.css') }}" />
-    <style>
-        .content-wrapper { background-color: #f4f6f9; }
-        .card { border-top: 3px solid #17a2b8; }
-        .card-header .text-success { color: #28a745 !important; }
-        .card-header .text-warning { color: #ffc107 !important; }
-        .card-header .text-info { color: #17a2b8 !important; }
-        .table-hover tbody tr:hover { background-color: #e9ecef; transition: background-color 0.3s; }
-        .badge { font-size: 0.9em; padding: 0.25em 0.5em; }
-        .form-group label { font-weight: 600; }
-        .alert { margin-bottom: 1rem; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('styles/custom/layout-custom.css') }}" />
 {% endblock %}
+
 {% block navbar %}
     <nav class="main-header navbar navbar-expand navbar-white navbar-light">
         <ul class="navbar-nav">

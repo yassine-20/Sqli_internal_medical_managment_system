@@ -6,31 +6,8 @@
     {{ parent() }}
     <!-- FullCalendar -->
     <link rel="stylesheet" href="{{ asset('plugins/fullcalendar/main.css') }}">
-    <!-- Custom styles for appointment popup -->
-    <style>
-        .appointment-popup {
-            max-width: 400px;
-        }
-        .appointment-details {
-            margin: 10px 0;
-        }
-        .appointment-details strong {
-            display: inline-block;
-            width: 120px;
-        }
-        .fc-event-title {
-            font-weight: bold;
-        }
-        .fc-event-time {
-            font-size: 0.85em;
-        }
-        .medical-appointment {
-            cursor: pointer;
-        }
-        .medical-appointment:hover {
-            opacity: 0.8;
-        }
-    </style>
+    <!-- Calendar custom styles -->
+    <link rel="stylesheet" href="{{ asset('styles/calendar/calendar.css') }}">
 {% endblock %}
 
 {% block content %}
