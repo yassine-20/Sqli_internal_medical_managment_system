@@ -12,7 +12,7 @@
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ path('app.home_page') }}">Accueil</a></li>
-                        <li class="breadcrumb-item"><a href="{{ path('hr_index') }}">Tableau de bord</a></li>
+{#                        <li class="breadcrumb-item"><a href="{{ path('hr_index') }}">Tableau de bord</a></li>#}
                         <li class="breadcrumb-item active">Ajouter</li>
                     </ol>
                 </div>
@@ -57,7 +57,7 @@
                             </button>
                         </div>
                     {% endfor %}
-                    <form method="post" action="{{ path('hr_add_appointment') }}" id="appointmentForm">
+                    <form method="post" action="{{ path('app.hr.add') }}" id="appointmentForm">
                         <div class="form-group">
                             <label for="collaborator" data-toggle="tooltip" title="Sélectionnez le collaborateur concerné">Collaborateur *</label>
                             <select class="form-control" id="collaborator" name="collaborator" required>

@@ -9,9 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 
+#[Route('/hr', name: 'app.hr.')]
 class HRController extends AbstractController
 {
-    #[Route('/hr', name: 'hr_index')]
+    #[Route('/', name: 'index')]
     public function index(AppointmentRepository $appointmentRepository): Response
     {
         $appointments = $appointmentRepository->findCurrentWeekAppointments();
@@ -20,45 +21,45 @@ class HRController extends AbstractController
         ]);
     }
 
-    #[Route('/rh/add', name: 'hr_add_appointment')]
-    public function addAppointment(Request $request): Response
-    {
-        // Placeholder data
-        $collaborators = ['Abderrahmane Salmi', 'Oussama El Amrani', 'Anass Aouissi', 'Yassine Tbibi', 'Issam Khadiri'];
-        $doctors = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
+//    #[Route('/add', name: 'add')]
+//    public function addAppointment(Request $request): Response
+//    {
+//        // Placeholder data
+//        $collaborators = ['Abderrahmane Salmi', 'Oussama El Amrani', 'Anass Aouissi', 'Yassine Tbibi', 'Issam Khadiri'];
+//        $doctors = ['Amine Khaldi', 'Oussama Belkadi', 'Yassine Benali'];
+//
+//        if ($request->isMethod('POST')) {
+//            $collaborator = $request->request->get('collaborator');
+//            $doctor = $request->request->get('doctor');
+//            $datetime = $request->request->get('datetime');
+//            $visitType = $request->request->get('visit_type');
+//
+//            // validation
+//            if (empty($collaborator) || empty($doctor) || empty($datetime) || empty($visitType)) {
+//                $this->addFlash('error', 'Tous les champs sont obligatoires.');
+//            } else {
+//                $this->addFlash('success', 'Rendez-vous ajouté avec succès pour ' . $collaborator . ' à ' . $datetime . '.');
+//                return $this->redirectToRoute('hr_add_appointment');
+//            }
+//        }
+//
+//        return $this->render('hr/add_appointment.html.twig', [
+//            'collaborators' => $collaborators,
+//            'doctors' => $doctors,
+//        ]);
+//    }
 
-        if ($request->isMethod('POST')) {
-            $collaborator = $request->request->get('collaborator');
-            $doctor = $request->request->get('doctor');
-            $datetime = $request->request->get('datetime');
-            $visitType = $request->request->get('visit_type');
 
-            // validation
-            if (empty($collaborator) || empty($doctor) || empty($datetime) || empty($visitType)) {
-                $this->addFlash('error', 'Tous les champs sont obligatoires.');
-            } else {
-                $this->addFlash('success', 'Rendez-vous ajouté avec succès pour ' . $collaborator . ' à ' . $datetime . '.');
-                return $this->redirectToRoute('hr_add_appointment');
-            }
-        }
+//    #[Route('/hr/calendar', name: 'hr_calendar')]
+//    public function calendar(AppointmentRepository $appointmentRepository): Response
+//    {
+//        $appointments = $appointmentRepository->findAllOrderedByDate();
+//        return $this->render('hr/calendar/index.html.twig', [
+//            'appointments' => $appointments,hr_edit_appointment
+//        ]);
+//    }
 
-        return $this->render('hr/add_appointment.html.twig', [
-            'collaborators' => $collaborators,
-            'doctors' => $doctors,
-        ]);
-    }
-
-
-    #[Route('/hr/calendar', name: 'hr_calendar')]
-    public function calendar(AppointmentRepository $appointmentRepository): Response
-    {
-        $appointments = $appointmentRepository->findAllOrderedByDate();
-        return $this->render('hr/calendar/index.html.twig', [
-            'appointments' => $appointments,
-        ]);
-    }
-
-    #[Route('/rh/edit/{id}', name: 'hr_edit_appointment')]
+    #[Route('/edit/{id}', name: 'edit')]
     public function editAppointment(Request $request, int $id): Response
     {
         // Placeholder data (will be replaced with LDAP fetched data)
