@@ -28,6 +28,12 @@ install: install-packages install-database
 install-packages:
 	docker-compose exec server composer install
 
+import-ldap:
+	@docker exec -i internal_medical_managment_system-openldap-1 sh -c "ldapadd -c -x -D 'cn=admin,dc=ldaplocal,dc=com' -w admin_pass -f /var/container/config/roles.ldif" || true
+	@docker exec -i internal_medical_managment_system-openldap-1 sh -c "ldapadd -c -x -D 'cn=admin,dc=ldaplocal,dc=com' -w admin_pass -f /var/container/config/users.ldif" || true
+
+
+
 update-schema: 
 	docker-compose exec server php bin/console doctrine:schema:update --force
 
