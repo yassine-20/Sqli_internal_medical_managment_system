@@ -32,8 +32,7 @@ ps: ## List Docker container processes
 down:
 	$(COMPOSE) down
 
-install-packages: ## Install PHP composer packages
-	$(PHP_EXEC) composer install
+# install: install-packages install-database
 
 import-ldap: ## Import LDAP roles and users from LDIF files
 	@echo "Loading roles.ldif ..."
@@ -52,10 +51,32 @@ clean-ldap: ## Purge existing LDAP roles and users
 	@echo "Done successfully"
 
 import-ldap:
-	@docker exec -i internal_medical_managment_system-openldap-1 sh -c "ldapadd -c -x -D 'cn=admin,dc=ldaplocal,dc=com' -w admin_pass -f /var/container/config/roles.ldif" || true
-	@docker exec -i internal_medical_managment_system-openldap-1 sh -c "ldapadd -c -x -D 'cn=admin,dc=ldaplocal,dc=com' -w admin_pass -f /var/container/config/users.ldif" || true
+	@echo "Loading roles.ldif ..."
+	@docker exec -i $(LDAP_CONTAINER) \ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \-f $(LDIF_DIR)/roles.ldif
+	@echo "Done successfully"
+	@echo "Loading users.ldif ..."
+	@docker exec -i $(LDAP_CONTAINER) \ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \-f $(LDIF_DIR)/users.ldif
+	@echo "Done successfully"
 
-update-schema:
+
+
+clean-ldap:
+	@echo "Purging existing roles ..."
+	@docker exec -i $(LDAP_CONTAINER) \ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \-r "ou=groups,dc=ldaplocal,dc=com" || true
+	@echo "Done successfully"
+	@echo "Purging existing users ..."
+	@docker exec -i $(LDAP_CONTAINER) \ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \-r "ou=users,dc=ldaplocal,dc=com" || true
+	@echo "Done successfully"
+
+
+install:
+	composer install
+	$(MAKE) ensure-containers
+	$(MAKE) clean-ldap
+	$(MAKE) import-ldap
+
+
+update-schema: 
 	docker-compose exec server php bin/console doctrine:schema:update --force
 
 install: install-packages clean-ldap import-ldap install-database ## Full installation process
@@ -77,6 +98,17 @@ create-database: ## Create the database
 clean: stop down ## Stop and remove all Docker containers, networks, and volumes
 	docker network prune -f
 	docker system prune -f
+
+install-database: update-schema load-fixtures
+
+ensure-containers:
+	@echo "Ensuring Docker containers are running ..."
+	$(COMPOSE) up -d $(ALL_SERVICES)
+	@echo "Waiting for OpenLDAP to be healthy ..."
+	@until docker exec -i $(LDAP_CONTAINER) ldapwhoami -x -D "$(LDAP_BIND_DN)" -w $(LDAP_PASS) > /dev/null 2>&1; do \
+	  echo "waiting for LDAP ..."; \
+	  sleep 2; \
+	done
 
 stan:
 	$(PHP_EXEC) ./vendor/bin/phpstan analyze
