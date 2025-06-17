@@ -29,13 +29,14 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     && docker-php-ext-configure pdo_mysql --with-pdo-mysql=mysqlnd \
     && docker-php-ext-configure intl \
     && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
-    && docker-php-ext-install \
-    pdo_mysql \
-    sockets \
-    intl \
-    opcache \
-    zip \
-    ldap \
+   && docker-php-ext-install \
+       pdo_mysql \
+       mysqli \
+       sockets \
+       intl \
+       opcache \
+       zip \
+       ldap \
     && docker-php-ext-enable amqp \
     && rm -rf /tmp/* \
     && rm -rf /var/list/apt/* \

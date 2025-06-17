@@ -70,6 +70,7 @@ final readonly class LdapUserProvider implements UserProviderInterface
             foreach ($this->roleMapping as $mapping) {
                 if ($mapping['group_name'] === $groupName) {
                     $roles[] = $mapping['equivalent_roles'];
+
                 }
             }
         }
