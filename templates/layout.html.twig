@@ -278,8 +278,14 @@
                                 <p>Settings</p>
                             </a>
                         </li>
-
-
+                         #
+                        {% if is_granted('ROLE_hr') %}
+                            <li class="nav-item">
+                                <a href="{{ path('hr_index') }}" class="nav-link">
+                                    <i class="nav-icon fas fa-user-shield"></i>
+                                    <p>Espace Admin</p>
+                                </a>
+                            </li>
                         {% endif %}
 
                     </ul>

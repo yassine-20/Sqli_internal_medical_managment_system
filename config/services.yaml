@@ -7,7 +7,7 @@ parameters:
     app.security.role_mapping:
         - { group_name: 'USER', equivalent_roles: 'ROLE_USER' }
         - { group_name: 'ADMIN',  equivalent_roles: 'ROLE_ADMIN' }
-        - { group_name: 'TLRH', equivalent_roles: 'ROLE_USER' }
+        - { group_name: 'TLRH', equivalent_roles: 'ROLE_TLRH' }
 
 services:
     # default configuration for services in *this* file
