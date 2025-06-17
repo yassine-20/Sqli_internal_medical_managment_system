@@ -135,7 +135,7 @@
         </nav>
 
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <a href="" class="brand-link">
+            <a href="{{ path('app_home') }}" class="brand-link">
                 <img src="{{ asset('img/logo.jpg') }}"
                      alt="AdminLTE Logo"
                      class="brand-image img-circle elevation-3"
@@ -157,7 +157,6 @@
                             {{ app.user.extraFields.displayName }}
                         </a>
                     </div>
-
                 </div>
 
                 <div class="form-inline">
@@ -171,7 +170,120 @@
                         </div>
                     </div>
                 </div>
-                {{ include('partials/_navbar.html.twig') }}
+
+                <nav class="mt-2">
+                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+                        {# Dashboard #}
+                        <li class="nav-item">
+                            <a href="{{ path('app_dashboard') }}" class="nav-link {{ app.request.get('_route') == 'app_dashboard' ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-tachometer-alt"></i>
+                                <p>Dashboard</p>
+                            </a>
+                        </li>
+
+                        {# Appointments #}
+                        <li class="nav-item {{ app.request.get('_route') starts with 'appointment' or app.request.get('_route') starts with 'app_calendar' ? 'menu-open' : '' }}">
+                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'appointment' or app.request.get('_route') starts with 'app_calendar' ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-calendar-check"></i>
+                                <p>
+                                    Appointments
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Calendar</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>All Appointments</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {# HR Management #}
+                        <li class="nav-item {{ app.request.get('_route') starts with 'hr' ? 'menu-open' : '' }}">
+                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'hr' ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-users"></i>
+                                <p>
+                                    HR Management
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ path('hr_index') }}" class="nav-link {{ app.request.get('_route') == 'hr_index' ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Overview</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ path('hr_calendar') }}" class="nav-link {{ app.request.get('_route') == 'hr_calendar' ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>HR Calendar</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Employees</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {# Patients #}
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-user-injured"></i>
+                                <p>
+                                    Patients
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>All Patients</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Medical Records</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {# Reports #}
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-chart-bar"></i>
+                                <p>Reports</p>
+                            </a>
+                        </li>
+
+                        {# Settings #}
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-cog"></i>
+                                <p>Settings</p>
+                            </a>
+                        </li>
+
+
+                        {% endif %}
+
+                    </ul>
+                </nav>
             </div>
         </aside>
 
