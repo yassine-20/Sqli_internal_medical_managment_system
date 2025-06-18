@@ -16,33 +16,28 @@ class AppointmentRepository extends ServiceEntityRepository
         parent::__construct($registry, Appointment::class);
     }
 
-    /**
-     * Find all appointments ordered by visit date time
-     * @return Appointment[] Returns an array of Appointment objects
-     */
-    public function findAllOrderedByDate(): array
-    {
-        return $this->createQueryBuilder('a')
-            ->orderBy('a.visitDateTime', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
+    //    /**
+    //     * @return Appointment[] Returns an array of Appointment objects
+    //     */
+    //    public function findByExampleField($value): array
+    //    {
+    //        return $this->createQueryBuilder('a')
+    //            ->andWhere('a.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->orderBy('a.id', 'ASC')
+    //            ->setMaxResults(10)
+    //            ->getQuery()
+    //            ->getResult()
+    //        ;
+    //    }
 
-    /**
-     * Find appointments for current week
-     * @return Appointment[] Returns an array of Appointment objects
-     */
-    public function findCurrentWeekAppointments(): array
-    {
-        $startOfWeek = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
-        $endOfWeek = (new \DateTimeImmutable('sunday this week'))->setTime(23, 59, 59);
-
-        return $this->createQueryBuilder('a')
-            ->where('a.visitDateTime BETWEEN :start AND :end')
-            ->setParameter('start', $startOfWeek)
-            ->setParameter('end', $endOfWeek)
-            ->orderBy('a.visitDateTime', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
+    //    public function findOneBySomeField($value): ?Appointment
+    //    {
+    //        return $this->createQueryBuilder('a')
+    //            ->andWhere('a.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->getQuery()
+    //            ->getOneOrNullResult()
+    //        ;
+    //    }
 }

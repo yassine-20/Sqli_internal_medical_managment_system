@@ -8,6 +8,10 @@ dn: cn=USER,ou=groups,dc=ldaplocal,dc=com
 objectClass: groupOfNames
 cn: USER
 member: cn=ikhadiri,ou=users,dc=ldaplocal,dc=com
+member: cn=oelamrani,ou=users,dc=ldaplocal,dc=com
+member: cn=aaouissi,ou=users,dc=ldaplocal,dc=com
+member: cn=asalmi,ou=users,dc=ldaplocal,dc=com
+
 
 # Role: ROLE_ADMIN
 dn: cn=ADMIN,ou=groups,dc=ldaplocal,dc=com
@@ -15,9 +19,18 @@ objectClass: groupOfNames
 cn: ADMIN
 member: cn=iboukhari,ou=users,dc=ldaplocal,dc=com
 
+
 # Role: ROLE_TLRH
 dn: cn=TLRH,ou=groups,dc=ldaplocal,dc=com
 objectClass: groupOfNames
 cn: TLRH
 member: cn=ikhadiri,ou=users,dc=ldaplocal,dc=com
-member: cn=iboukhari,ou=users,dc=ldaplocal,dc=comz
+member: cn=iboukhari,ou=users,dc=ldaplocal,dc=com
+
+
+# Role: ROLE_DOCTOR
+dn: cn=DOCTOR,ou=groups,dc=ldaplocal,dc=com
+objectClass: groupOfNames
+cn: DOCTOR
+member: cn=ytbibi,ou=users,dc=ldaplocal,dc=com
+
