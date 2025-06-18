@@ -8,7 +8,9 @@ LDIF_DIR        = var/container/config
 # PHP container execution shortcut
 PHP_EXEC = $(COMPOSE) exec php
 
-.PHONY: all start stop build enter ps install-packages import-ldap clean-ldap install load-fixtures install-database ensure-containers migrations drop-database create-database clean
+.PHONY: start stop build enter ps init \
+		install-packages ensure-containers clean-ldap import-ldap install \
+		update-schema load-fixtures install-database fixtures-ldap
 
 all: install
 
@@ -32,7 +34,7 @@ ps: ## List Docker container processes
 down:
 	$(COMPOSE) down
 
-# install: install-packages install-database
+install: install-packages install-database
 
 import-ldap: ## Import LDAP roles and users from LDIF files
 	@echo "Loading roles.ldif ..."
@@ -58,8 +60,6 @@ import-ldap:
 	@docker exec -i $(LDAP_CONTAINER) \ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \-f $(LDIF_DIR)/users.ldif
 	@echo "Done successfully"
 
-
-
 clean-ldap:
 	@echo "Purging existing roles ..."
 	@docker exec -i $(LDAP_CONTAINER) \ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \-r "ou=groups,dc=ldaplocal,dc=com" || true
@@ -75,11 +75,14 @@ install:
 	$(MAKE) clean-ldap
 	$(MAKE) import-ldap
 
-
-update-schema: 
+update-schema:
 	docker-compose exec server php bin/console doctrine:schema:update --force
 
 install: install-packages clean-ldap import-ldap install-database ## Full installation process
+
+install-packages:
+	@echo "Installing PHP dependencies in server container ..."
+	$(COMPOSE) exec server composer install
 
 load-fixtures: ## Load Doctrine ORM fixtures
 	$(PHP_EXEC) php bin/console doctrine:fixtures:load --no-interaction
@@ -105,8 +108,8 @@ ensure-containers:
 	@echo "Ensuring Docker containers are running ..."
 	$(COMPOSE) up -d $(ALL_SERVICES)
 	@echo "Waiting for OpenLDAP to be healthy ..."
-	@until docker exec -i $(LDAP_CONTAINER) ldapwhoami -x -D "$(LDAP_BIND_DN)" -w $(LDAP_PASS) > /dev/null 2>&1; do \
-	  echo "waiting for LDAP ..."; \
+	@until $(COMPOSE) exec $(LDAP_SERVICE) ldapwhoami -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) > /dev/null 2>&1; do \
+	  echo "  waiting for LDAP ..."; \
 	  sleep 2; \
 	done
 
@@ -120,3 +123,9 @@ security:
 	$(PHP_EXEC) sh -c 'symfony check:security'
 
 qa: security cs-fixer stan
+
+install-database: drop-database create-database migrations load-fixtures ## Install and populate the database
+
+fixtures-ldap:
+	@echo "Purging & reloading LDAP from LDIF fixtures ..."
+    docker-compose exec php php bin/console app:load-ldap-fixtures \fixtures/ldap/roles.ldif \fixtures/ldap/users.ldif
