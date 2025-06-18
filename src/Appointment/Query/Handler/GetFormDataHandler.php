@@ -1,24 +1,21 @@
 <?php
 
-namespace App\service;
+namespace App\Appointment\Query\Handler;
 
 use App\DTO\User;
-use App\Entity\Appointment;
-use App\Interface\AppointmentServiceInterface;
+use App\Appointment\Query\GetFormDataQuery;
 use App\Security\Ldap\LdapEntryProviderInterface;
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 
-
-readonly class AppointmentService implements AppointmentServiceInterface
+#[AsMessageHandler(bus: 'query.bus')]
+class GetFormDataHandler
 {
-
     public function __construct(
-        private LdapEntryProviderInterface $ldapEntryProvider,
-         private EntityManagerInterface    $em,
+        private LdapEntryProviderInterface $ldapEntryProvider
     ) {}
 
-    public function prepareFormData(): array
+    public function __invoke(GetFormDataQuery $query): array
     {
         $collabEntries = $this->ldapEntryProvider->getUsersByGroup('USER');
         $doctorEntries = $this->ldapEntryProvider->getUsersByGroup('DOCTOR');
@@ -31,7 +28,7 @@ readonly class AppointmentService implements AppointmentServiceInterface
 
         $doctors = array_map(fn($e) => new User(
             $e->getAttribute('displayName')[0] ?? $e->getAttribute('cn')[0],
-            $e->getAttribute('mail')[0]        ?? '',
+            $e->getAttribute('mail')[0] ?? '',
             $e->getAttribute('cn')[0]
         ), $doctorEntries);
 
@@ -40,11 +37,4 @@ readonly class AppointmentService implements AppointmentServiceInterface
             'doctors' => $doctors,
         ];
     }
-
-    public function saveAppointment(Appointment $appointment): void
-    {
-        $this->em->persist($appointment);
-        $this->em->flush();
-    }
-
 }
