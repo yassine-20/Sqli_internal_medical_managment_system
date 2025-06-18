@@ -9,4 +9,6 @@ use Symfony\Component\Ldap\Entry;
 interface LdapEntryProviderInterface
 {
     public function getUserEntry(string $identifier): Entry;
+    public function getUsersByGroup(string $groupCn): array;
+
 }

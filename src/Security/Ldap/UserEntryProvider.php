@@ -34,4 +34,42 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
         /* @var Entry $entry */
         return \reset($entries);
     }
+
+
+    public function getUsersByGroup(string $groupCn): array
+    {
+
+        $this->ldap->bind(dn: $this->searchDn, password: $this->searchPassword);
+
+        $groupQuery = $this->ldap->query(
+            sprintf('ou=groups,%s', $this->baseDn),
+            sprintf('(cn=%s)', $groupCn)
+        );
+        $groups = $groupQuery->execute()->toArray();
+        if (empty($groups)) {
+            return [];
+        }
+
+
+        $membersDn = $groups[0]->getAttribute('member');
+        $entries = [];
+        foreach ($membersDn as $dn) {
+            preg_match('/cn=([^,]+)/i', $dn, $matches);
+            $cn = $matches[1] ?? null;
+            if ($cn) {
+                $userQuery = $this->ldap->query(
+                    sprintf('ou=users,%s', $this->baseDn),
+                    sprintf('(cn=%s)', $cn)
+                );
+                $result = $userQuery->execute()->toArray();
+                if (!empty($result)) {
+                    $entries[] = $result[0];
+                }
+            }
+        }
+
+
+
+        return $entries;
+    }
 }
