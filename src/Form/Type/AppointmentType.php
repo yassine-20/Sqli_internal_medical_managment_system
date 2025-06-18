@@ -2,8 +2,9 @@
 
 namespace App\Form\Type;
 
-use App\Entity\Appointment;
-use App\DTO\User;
+use App\DTO\AppointmentInput;
+use App\DTO\Collaborator;
+use App\DTO\Doctor;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -15,55 +16,57 @@ class AppointmentType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder
-            ->add('collaboratorCn', ChoiceType::class, [
-                'choices' => array_combine(
-                    array_map(fn(User $user) => $user->displayName  , $options['collaborators']),
-                    array_map(fn(User $user) => $user->cn, $options['collaborators'])
-                ),
-                'placeholder' => 'select a Collaborator',
-                'required' => true,
-                'label' => 'Collaborator *',
-            ])
 
+        $builder
+            ->add('collaborator', ChoiceType::class, [
+                'choices' => $options['collaborators'],
+                'choice_value' => 'cn',
+                'choice_label' => fn(?Collaborator $collaborator): string =>
+                $collaborator ? $collaborator->displayName : '',
+                'choice_attr'  => fn(?Collaborator $collaborator): array =>
+                $collaborator ? ['class' => 'collab-'.strtolower($collaborator->cn)] : [],
+                'placeholder'  => 'select an collab',
+                'required'     => true,
+                'label'        => 'Collaborator *',
+            ])
             ->add('doctor', ChoiceType::class, [
-                'choices' => array_combine(
-                    array_map(fn(User $user) => $user->cn, $options['doctors']),
-                    array_map(fn(User $user) => $user->displayName, $options['doctors'])
-                ),
-                'placeholder' => 'select a doctor',
-                'required' => true,
-                'label' => 'Doctor *',
+                'choices'      => $options['doctors'],
+                'choice_value' => 'cn',
+                'choice_label' => fn(?Doctor $doctor): string =>
+                $doctor ? $doctor->displayName : '',
+                'placeholder'  => 'select an doctor',
+                'required'     => true,
+                'label'        => 'Doctor *',
             ])
             ->add('visitDate', DateTimeType::class, [
                 'widget' => 'single_text',
-                'label' => 'Date & time *',
+                'label'  => 'Date & time *',
             ])
             ->add('visitType', ChoiceType::class, [
-                'choices' => [
-                    'Visite annuelle' => 'annual',
-                    'Visite spontanée' => 'spontaneous',
-                    'Visite d\'embauche' => 'hiring',
-                    'Absence prolongée' => 'prolonged_absence',
-                    'Congé maternité' => 'maternity',
+                'choices'  => [
+                    'Visite annuelle'     => 'annual',
+                    'Visite spontanée'    => 'spontaneous',
+                    'Visite dembauche'  => 'hiring',
+                    'Absence prolongée'   => 'prolonged_absence',
+                    'Congé maternité'     => 'maternity',
                     'Accident de travail' => 'work_accident',
                 ],
-                'placeholder' => 'Sélectionner un type',
-                'required' => true,
-                'label' => 'Type de Visite *',
+                'placeholder' => 'select an type',
+                'required'    => true,
+                'label'       => 'Type de visite *',
             ])
             ->add('save', SubmitType::class, [
-                'label' => 'Enregistrer',
-                'attr' => ['class' => 'btn btn-success d-none'],
+                'label' => 'save',
+                'attr'  => ['class' => 'btn btn-success d-none'],
             ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Appointment::class,
+            'data_class'    => AppointmentInput::class,
             'collaborators' => [],
-            'doctors' => [],
+            'doctors'       => [],
         ]);
     }
 }
