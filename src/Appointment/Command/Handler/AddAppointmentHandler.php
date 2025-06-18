@@ -8,7 +8,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 
 #[AsMessageHandler(bus: 'command.bus')]
-class AddAppointmentHandler
+readonly class AddAppointmentHandler
 {
     public function __construct(
         private EntityManagerInterface $em

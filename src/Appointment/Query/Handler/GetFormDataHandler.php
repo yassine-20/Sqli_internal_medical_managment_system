@@ -2,14 +2,15 @@
 
 namespace App\Appointment\Query\Handler;
 
-use App\DTO\User;
+use App\DTO\Collaborator;
+use App\DTO\Doctor;
 use App\Appointment\Query\GetFormDataQuery;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 
 #[AsMessageHandler(bus: 'query.bus')]
-class GetFormDataHandler
+readonly class GetFormDataHandler
 {
     public function __construct(
         private LdapEntryProviderInterface $ldapEntryProvider
@@ -20,13 +21,13 @@ class GetFormDataHandler
         $collabEntries = $this->ldapEntryProvider->getUsersByGroup('USER');
         $doctorEntries = $this->ldapEntryProvider->getUsersByGroup('DOCTOR');
 
-        $collaborators = array_map(fn($e) => new User(
+        $collaborators = array_map(fn($e) => new Collaborator(
             $e->getAttribute('displayName')[0] ?? $e->getAttribute('cn')[0],
             $e->getAttribute('mail')[0] ?? '',
             $e->getAttribute('cn')[0] ?? null
         ), $collabEntries);
 
-        $doctors = array_map(fn($e) => new User(
+        $doctors = array_map(fn($e) => new Doctor(
             $e->getAttribute('displayName')[0] ?? $e->getAttribute('cn')[0],
             $e->getAttribute('mail')[0] ?? '',
             $e->getAttribute('cn')[0]

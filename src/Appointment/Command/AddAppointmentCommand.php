@@ -4,9 +4,9 @@ namespace App\Appointment\Command;
 
 use App\Entity\Appointment;
 
-class AddAppointmentCommand
+readonly class AddAppointmentCommand
 {
     public function __construct(
-        public readonly Appointment $appointment
+        public Appointment $appointment
     ) {}
 }
