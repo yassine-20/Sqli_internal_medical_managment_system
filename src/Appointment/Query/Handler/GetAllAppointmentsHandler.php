@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Appointment\Query\Handler;
+
+use App\Appointment\Query\GetAllAppointmentsQuery;
+use App\Repository\AppointmentRepository;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+#[AsMessageHandler(bus: 'query.bus')]
+class GetAllAppointmentsHandler
+{
+    public function __construct(
+        private AppointmentRepository $repository
+    ) {}
+
+    public function __invoke(GetAllAppointmentsQuery $query): array
+    {
+        return $this->repository->findAll();
+    }
+}
