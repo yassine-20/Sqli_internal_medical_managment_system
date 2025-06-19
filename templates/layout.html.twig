@@ -217,18 +217,18 @@
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="{{ path('hr_index') }}" class="nav-link {{ app.request.get('_route') == 'hr_index' ? 'active' : '' }}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>Overview</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ path('hr_calendar') }}" class="nav-link {{ app.request.get('_route') == 'hr_calendar' ? 'active' : '' }}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>HR Calendar</p>
-                                    </a>
-                                </li>
+{#                                <li class="nav-item">#}
+{#                                    <a href="{{ path('hr_index') }}" class="nav-link {{ app.request.get('_route') == 'hr_index' ? 'active' : '' }}">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>Overview</p>#}
+{#                                    </a>#}
+{#                                </li>#}
+{#                                <li class="nav-item">#}
+{#                                    <a href="{{ path('hr_calendar') }}" class="nav-link {{ app.request.get('_route') == 'hr_calendar' ? 'active' : '' }}">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>HR Calendar</p>#}
+{#                                    </a>#}
+{#                                </li>#}
                                 <li class="nav-item">
                                     <a href="#" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
@@ -279,14 +279,14 @@
                             </a>
                         </li>
                          #
-                        {% if is_granted('ROLE_TLRH') %}
-                            <li class="nav-item">
-                                <a href="{{ path('hr_index') }}" class="nav-link">
-                                    <i class="nav-icon fas fa-user-shield"></i>
-                                    <p>Espace Admin</p>
-                                </a>
-                            </li>
-                        {% endif %}
+{#                        {% if is_granted('ROLE_TLRH') %}#}
+{#                            <li class="nav-item">#}
+{#                                <a href="{{ path('hr_index') }}" class="nav-link">#}
+{#                                    <i class="nav-icon fas fa-user-shield"></i>#}
+{#                                    <p>Espace Admin</p>#}
+{#                                </a>#}
+{#                            </li>#}
+{#                        {% endif %}#}
 
                     </ul>
                 </nav>
