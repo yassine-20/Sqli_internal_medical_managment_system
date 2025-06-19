@@ -1,0 +1,23 @@
+{
+  "roles": [
+    {
+      "group": "USER",
+      "members": [
+        "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com"
+      ]
+    },
+    {
+      "group": "ADMIN",
+      "members": [
+        "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
+      ]
+    },
+    {
+      "group": "TLRH",
+      "members": [
+        "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
+        "cn=iboukhari,ou=users,dc=ldaplocal,dc=comz"
+      ]
+    }
+  ]
+}

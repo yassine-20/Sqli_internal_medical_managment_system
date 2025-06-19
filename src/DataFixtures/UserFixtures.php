@@ -2,12 +2,11 @@
 namespace App\DataFixtures;
 
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Symfony\Component\Ldap\LdapInterface;
 use Symfony\Component\Ldap\Entry;
 use Doctrine\Persistence\ObjectManager;
-
 
 class UserFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
@@ -41,11 +40,11 @@ class UserFixtures extends Fixture implements DependentFixtureInterface, Fixture
             // already exists
         }
 
-        // Define users based on LDIF
-        $users = [
-            ['uid' => 'ikhadiri', 'cn' => 'ikhadiri', 'sn' => 'ikhadiri', 'mail' => 'ikhadiri@sqli.com', 'displayName' => 'Issam KHADIRI'],
-            ['uid' => 'iboukhari','cn' => 'iboukhari','sn' => 'iboukhari','mail' => 'iboukhari@sqli.com','displayName' => 'Issam BOUKHARI'],
-        ];
+        // Load users data from JSON
+        $projectDir = dirname(__DIR__, 2);
+        $jsonPath = $projectDir . '/fixtures/ldap/users.json';
+        $data = json_decode((string) file_get_contents($jsonPath), true);
+        $users = $data['users'] ?? [];
 
         foreach ($users as $u) {
             $dn = sprintf('cn=%s,%s', $u['cn'], $ouUsersDn);
@@ -54,12 +53,13 @@ class UserFixtures extends Fixture implements DependentFixtureInterface, Fixture
             } catch (\Throwable) {
                 // ignore
             }
+
             $entryManager->add(new Entry($dn, [
                 'objectClass'   => ['top', 'inetOrgPerson'],
                 'uid'           => [$u['uid']],
                 'cn'            => [$u['cn']],
                 'sn'            => [$u['sn']],
-                'userPassword'  => ['123456'],
+                'userPassword'  => [$u['userPassword'] ?? '123456'],
                 'mail'          => [$u['mail']],
                 'displayName'   => [$u['displayName']],
             ]));
