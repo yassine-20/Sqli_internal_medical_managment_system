@@ -74,4 +74,8 @@ RUN php -m | grep ldap || echo "LDAP extension missing!" >&2
 # Create LDAP config file explicitly (ensures it's loaded)
 RUN echo "extension=ldap.so" > /usr/local/etc/php/conf.d/docker-php-ext-ldap.ini
 
+# Install the Symfony CLI
+RUN curl -sS https://get.symfony.com/cli/installer | bash && \
+    mv /root/.symfony5/bin/symfony /usr/local/bin/symfony
+
 USER root
