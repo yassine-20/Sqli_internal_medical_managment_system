@@ -36,9 +36,11 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
     }
 
 
+    /**
+     * @return Entry[]
+     */
     public function getUsersByGroup(string $groupCn): array
     {
-
         $this->ldap->bind(dn: $this->searchDn, password: $this->searchPassword);
 
         $groupQuery = $this->ldap->query(
@@ -49,7 +51,6 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
         if (empty($groups)) {
             return [];
         }
-
 
         $membersDn = $groups[0]->getAttribute('member');
         $entries = [];
@@ -67,8 +68,6 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
                 }
             }
         }
-
-
 
         return $entries;
     }

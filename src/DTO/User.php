@@ -2,9 +2,6 @@
 
 namespace App\DTO;
 
-
-
-
 namespace App\DTO;
 
 class User

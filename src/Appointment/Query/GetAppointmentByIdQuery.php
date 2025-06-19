@@ -2,11 +2,10 @@
 
 namespace App\Appointment\Query;
 
- class GetAppointmentByIdQuery
+class GetAppointmentByIdQuery
 {
     public function __construct(
-        public int $id
-    )
-    {}
-
+        public int $id,
+    ) {
+    }
 }

@@ -7,6 +7,7 @@ use App\Entity\Appointment;
 readonly class AddAppointmentCommand
 {
     public function __construct(
-        public Appointment $appointment
-    ) {}
+        public Appointment $appointment,
+    ) {
+    }
 }

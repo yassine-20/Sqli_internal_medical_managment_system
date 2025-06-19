@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-
 use App\Appointment\Command\AddAppointmentCommand;
 use App\Appointment\Query\GetAllAppointmentsQuery;
 use App\Appointment\Query\GetAppointmentByIdQuery;
@@ -20,39 +19,43 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-
-#[Route('/appointment',name: 'app.appointment.')]
+#[Route('/appointment', name: 'app.appointment.')]
 class AppointmentController extends AbstractController
 {
     use HandleTrait;
+
     public function __construct(
         #[Autowire(service: 'command.bus')]
         private MessageBusInterface $commandBus,
 
         #[Autowire(service: 'query.bus')]
         private MessageBusInterface $messageBus,
-    ) {}
+    ) {
+    }
 
     #[Route('/list', name: 'list')]
     public function listAppointments(): Response
     {
         $appointments = $this->handle(new GetAllAppointmentsQuery());
+
         return $this->render('hr/appointment/list.html.twig', [
             'appointments' => $appointments,
         ]);
     }
 
-    #[Route('/{id}', name:'show', requirements: ['id' => '\d+'])]
-    public function show(int $id):Response
+    #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]
+    public function show(int $id): Response
     {
         $appointment = $this->handle(new GetAppointmentByIdQuery($id));
-        if(!$appointment){
-            throw $this->createNotFoundException("there is no appointment with this id");
+        if (!$appointment) {
+            throw $this->createNotFoundException('there is no appointment with this id');
         }
-        return $this->render('hr/appointment/show.html.twig',[
+
+        return $this->render('hr/appointment/show.html.twig', [
             'appointment' => $appointment,
         ]);
     }
+
     /**
      * @throws ExceptionInterface
      */
@@ -62,8 +65,8 @@ class AppointmentController extends AbstractController
         $dto = new AppointmentInput();
         $formData = $this->handle(new GetFormDataQuery());
         $form = $this->createForm(AppointmentType::class, $dto, [
-            'collaborators' => $formData["collaborators"],
-            'doctors' => $formData["doctors"],
+            'collaborators' => $formData['collaborators'],
+            'doctors' => $formData['doctors'],
         ]);
 
         $form->handleRequest($request);
@@ -71,6 +74,7 @@ class AppointmentController extends AbstractController
             $appointment = $mapper->map($dto, Appointment::class);
             $this->commandBus->dispatch(new AddAppointmentCommand($appointment));
             $this->addFlash('success', 'appointments successfully added');
+
             return $this->redirectToRoute('app.appointment.add');
         }
 
@@ -78,6 +82,4 @@ class AppointmentController extends AbstractController
             'form' => $form->createView(),
         ]);
     }
-
-
 }
