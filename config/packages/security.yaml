@@ -20,7 +20,7 @@ security:
                 check_path: app.security.login
                 enable_csrf: true
                 dn_string: '%env(DN_STRING)%'
-                default_target_path: /
+                default_target_path: /home
             logout:
                 path: /logout
                 target: app.security.login

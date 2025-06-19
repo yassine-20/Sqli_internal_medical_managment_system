@@ -1,23 +1,56 @@
-{
-  "roles": [
+[
     {
-      "group": "USER",
-      "members": [
-        "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com"
-      ]
+        "dn": "ou=groups,dc=ldaplocal,dc=com",
+        "attributes": {
+            "ou": [
+                "groups"
+            ],
+            "objectClass": [
+                "organizationalUnit"
+            ]
+        }
     },
     {
-      "group": "ADMIN",
-      "members": [
-        "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
-      ]
+        "dn": "cn=USER,ou=groups,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "USER"
+            ],
+            "objectClass": [
+                "groupOfNames"
+            ],
+            "member": [
+                "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com"
+            ]
+        }
     },
     {
-      "group": "TLRH",
-      "members": [
-        "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
-        "cn=iboukhari,ou=users,dc=ldaplocal,dc=comz"
-      ]
+        "dn": "cn=ADMIN,ou=groups,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "ADMIN"
+            ],
+            "objectClass": [
+                "groupOfNames"
+            ],
+            "member": [
+                "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
+            ]
+        }
+    },
+    {
+        "dn": "cn=TLRH,ou=groups,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "TLRH"
+            ],
+            "objectClass": [
+                "groupOfNames"
+            ],
+            "member": [
+                "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
+                "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
+            ]
+        }
     }
-  ]
-}
+]

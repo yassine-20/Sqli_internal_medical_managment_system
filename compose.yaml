@@ -70,6 +70,7 @@ services:
             - "389:389"
             - "636:636"
         volumes:
+            - ./data/certificates:/container/service/slapd/assets/certs
             - ./data/slapd/database:/var/lib/ldap
             - ./data/slapd/config:/etc/ldap/slapd.d
           #  - ./infra/ldap/slapd/config:/var/container/config
@@ -84,7 +85,7 @@ services:
             - LDAP_ADMIN_PASSWORD=admin_pass
             - LDAP_CONFIG_PASSWORD=config_pass
             - LDAP_BASE_DN=dc=ldaplocal,dc=com
-            - LDAP_TLS=false
+
 
 volumes:
     db_admin_data:

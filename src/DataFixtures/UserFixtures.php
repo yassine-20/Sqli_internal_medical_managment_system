@@ -1,74 +1,59 @@
 <?php
+
 namespace App\DataFixtures;
 
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
-use Symfony\Component\Ldap\LdapInterface;
-use Symfony\Component\Ldap\Entry;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Ldap\Entry;
+use Symfony\Component\Ldap\Ldap;
+use Symfony\Component\Ldap\Exception\LdapException;
+use Symfony\Component\Serializer\Encoder\DecoderInterface;
 
-class UserFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
+class UserFixtures extends Fixture implements FixtureGroupInterface
 {
-    private LdapInterface $ldap;
-    private string $baseDn = 'dc=ldaplocal,dc=com';
-
-    public function __construct(LdapInterface $ldap)
-    {
-        $this->ldap = $ldap;
-    }
+    public function __construct(
+        private Ldap $ldap,
+        private DecoderInterface $decoder,
+        #[Autowire(env: 'SEARCH_DN')] private readonly string $searchDn,
+        #[Autowire(env: 'LDAP_ADMIN_PASSWORD')] private readonly string $adminPassword,
+        #[Autowire(env: 'LDAP_BASE_DN')] private readonly string $baseDn
+    ) {}
 
     public function load(ObjectManager $manager): void
     {
-        // Bind as LDAP admin
-        $this->ldap->bind(
-            'cn=admin,' . $this->baseDn,
-            $_ENV['LDAP_ADMIN_PASSWORD']
-        );
-
+        $this->ldap->bind($this->searchDn, $this->adminPassword);
         $entryManager = $this->ldap->getEntryManager();
 
-        // Ensure 'ou=users' exists
-        $ouUsersDn = 'ou=users,' . $this->baseDn;
-        $ouUsersEntry = new Entry($ouUsersDn, [
-            'objectClass' => ['top', 'organizationalUnit'],
-            'ou'          => ['users'],
-        ]);
-        try {
-            $entryManager->add($ouUsersEntry);
-        } catch (\Throwable) {
-            // already exists
-        }
+        $path    = \dirname(__DIR__, 2) . '/fixtures/ldap/users.json';
+        $content = \file_get_contents($path);
+        $entries = $this->decoder->decode($content, 'json');
 
-        // Load users data from JSON
-        $projectDir = dirname(__DIR__, 2);
-        $jsonPath = $projectDir . '/fixtures/ldap/users.json';
-        $data = json_decode((string) file_get_contents($jsonPath), true);
-        $users = $data['users'] ?? [];
+        foreach ($entries as $item) {
+            $dn         = $item['dn'];
+            $attributes = $item['attributes'];
 
-        foreach ($users as $u) {
-            $dn = sprintf('cn=%s,%s', $u['cn'], $ouUsersDn);
-            try {
-                $entryManager->remove(new Entry($dn), true);
-            } catch (\Throwable) {
-                // ignore
+            if (in_array('organizationalUnit', $attributes['objectClass'], true)) {
+                $search = $this->ldap
+                    ->query($dn, '(objectClass=*)', ['scope' => 'base'])
+                    ->execute();
+                if ($search->count() > 0) {
+                    $entryManager->update(new Entry($dn, $attributes));
+                } else {
+                    $entryManager->add(new Entry($dn, $attributes));
+                }
+                continue;
             }
 
-            $entryManager->add(new Entry($dn, [
-                'objectClass'   => ['top', 'inetOrgPerson'],
-                'uid'           => [$u['uid']],
-                'cn'            => [$u['cn']],
-                'sn'            => [$u['sn']],
-                'userPassword'  => [$u['userPassword'] ?? '123456'],
-                'mail'          => [$u['mail']],
-                'displayName'   => [$u['displayName']],
-            ]));
-        }
-    }
+            try {
+                $entryManager->remove(new Entry($dn), true);
+            } catch (LdapException) {
+                // ignore “not found” or permission errors
+            }
 
-    public function getDependencies(): array
-    {
-        return [RoleFixtures::class];
+            $entryManager->add(new Entry($dn, $attributes));
+        }
     }
 
     public static function getGroups(): array

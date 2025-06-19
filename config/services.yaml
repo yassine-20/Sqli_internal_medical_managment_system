@@ -23,8 +23,6 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
-
-    Symfony\Component\Ldap\LdapInterface: '@Symfony\Component\Ldap\Ldap'
     
     Symfony\Component\Ldap\Ldap:
         arguments: [ '@Symfony\Component\Ldap\Adapter\ExtLdap\Adapter' ]

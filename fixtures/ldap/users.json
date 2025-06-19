@@ -1,20 +1,59 @@
-{
-  "users": [
+[
     {
-      "uid": "ikhadiri",
-      "cn": "ikhadiri",
-      "sn": "ikhadiri",
-      "userPassword": "123456",
-      "mail": "ikhadiri@sqli.com",
-      "displayName": "Issam KHADIRI"
+        "dn": "ou=users,dc=ldaplocal,dc=com",
+        "attributes": {
+            "objectClass": [
+                "organizationalUnit"
+            ],
+            "ou": [
+                "users"
+            ]
+        }
     },
     {
-      "uid": "iboukhari",
-      "cn": "iboukhari",
-      "sn": "iboukhari",
-      "userPassword": "123456",
-      "mail": "iboukhari@sqli.com",
-      "displayName": "Issam BOUKHARI"
+        "dn": "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "ikhadiri"
+            ],
+            "sn": [
+                "ikhadiri"
+            ],
+            "userPassword": [
+                "123456"
+            ],
+            "mail": [
+                "ikhadiri@sqli.com"
+            ],
+            "displayName": [
+                "Kakashi Hatake"
+            ],
+            "objectClass": [
+                "inetOrgPerson"
+            ]
+        }
+    },
+    {
+        "dn": "cn=iboukhari,ou=users,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "iboukhari"
+            ],
+            "sn": [
+                "iboukhari"
+            ],
+            "userPassword": [
+                "123456"
+            ],
+            "mail": [
+                "iboukhari@sqli.com"
+            ],
+            "displayName": [
+                "Issam BOUKHARI"
+            ],
+            "objectClass": [
+                "inetOrgPerson"
+            ]
+        }
     }
-  ]
-}
+]

@@ -3,68 +3,54 @@ namespace App\DataFixtures;
 
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
-use Symfony\Component\Ldap\LdapInterface;
-use Symfony\Component\Ldap\Entry;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Ldap\Entry;
+use Symfony\Component\Ldap\Ldap;
+use Symfony\Component\Ldap\Exception\LdapException;
+use Symfony\Component\Serializer\Encoder\DecoderInterface;
 
 class RoleFixtures extends Fixture implements FixtureGroupInterface
 {
-    protected static string $defaultName = 'app:load-ldap-fixtures';
-
-    private LdapInterface $ldap;
-    private string $baseDn = 'dc=ldaplocal,dc=com';
-
-    public function __construct(LdapInterface $ldap)
-    {
-        $this->ldap = $ldap;
-    }
+    public function __construct(
+        private Ldap $ldap,
+        private DecoderInterface $decoder,
+        #[Autowire(env: 'SEARCH_DN')] private readonly string $searchDn,
+        #[Autowire(env: 'LDAP_ADMIN_PASSWORD')] private readonly string $adminPassword,
+        #[Autowire(env: 'LDAP_BASE_DN')] private readonly string $baseDn
+    ) {}
 
     public function load(ObjectManager $manager): void
     {
-        // Bind as LDAP admin
-        $this->ldap->bind(
-            'cn=admin,' . $this->baseDn,
-            $_ENV['LDAP_ADMIN_PASSWORD']
-        );
-
+        $this->ldap->bind($this->searchDn, $this->adminPassword);
         $entryManager = $this->ldap->getEntryManager();
 
-        // Ensure 'ou=groups' exists
-        $ouGroupsDn = 'ou=groups,' . $this->baseDn;
-        $ouGroupsEntry = new Entry($ouGroupsDn, [
-            'objectClass' => ['top', 'organizationalUnit'],
-            'ou'          => ['groups'],
-        ]);
-        try {
-            $entryManager->add($ouGroupsEntry);
-        } catch (\Throwable) {
-            // already exists
-        }
+        $path    = \dirname(__DIR__, 2) . '/fixtures/ldap/roles.json';
+        $content = \file_get_contents($path);
+        $entries = $this->decoder->decode($content, 'json');
 
-        // Load roles data from JSON
-        $projectDir = dirname(__DIR__, 2);
-        $jsonPath = $projectDir . '/fixtures/ldap/roles.json';
-        $data = json_decode((string) file_get_contents($jsonPath), true);
-        $roles = $data['roles'] ?? [];
+        foreach ($entries as $item) {
+            $dn         = $item['dn'];
+            $attributes = $item['attributes'];
 
-        foreach ($roles as $role) {
-            $group = $role['group'];
-            $members = $role['members'];
-            $dn = sprintf('cn=%s,%s', $group, $ouGroupsDn);
+            if (in_array('organizationalUnit', $attributes['objectClass'], true)) {
+                $search = $this->ldap
+                    ->query($dn, '(objectClass=*)', ['scope' => 'base'])
+                    ->execute();
 
-            // Remove old entry if exists
-            try {
-                $entryManager->remove(new Entry($dn), true);
-            } catch (\Throwable) {
-                // ignore
+                if ($search->count() > 0) {
+                    $entryManager->update(new Entry($dn, $attributes));
+                } else {
+                    $entryManager->add(new Entry($dn, $attributes));
+                }
+            } else {
+                try {
+                    $entryManager->remove(new Entry($dn), true);
+                } catch (LdapException) {
+                    // ignore “not found” or permission errors
+                }
+                $entryManager->add(new Entry($dn, $attributes));
             }
-
-            // Add new entry
-            $entryManager->add(new Entry($dn, [
-                'objectClass' => ['top', 'groupOfNames'],
-                'cn'          => [$group],
-                'member'      => $members,
-            ]));
         }
     }
 
