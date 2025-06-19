@@ -27,6 +27,7 @@ services:
             - ./infra/php/php-fpm.d/www.conf:/usr/local/etc/php-fpm.d/www.conf
             - ./infra/php/config/php.ini:/usr/local/etc/php/php.ini
             - ./infra/php/xdebug/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
+            - ./fixtures/ldap:/var/www/html/fixtures/ldap
         depends_on:
             - database
         networks:
@@ -71,10 +72,12 @@ services:
         volumes:
             - ./data/slapd/database:/var/lib/ldap
             - ./data/slapd/config:/etc/ldap/slapd.d
-            - ./infra/ldap/slapd/config:/var/container/config
+          #  - ./infra/ldap/slapd/config:/var/container/config
         networks:
             - internal_network
         environment:
+            - KEEP_EXISTING_CONFIG=true
+            - LDAP_SKIP_BOOTSTRAP=true
             - LDAP_ORGANISATION=ldaplocal
             - LDAP_DOMAIN=ldaplocal.com
             - LDAP_ADMIN_USERNAME=admin

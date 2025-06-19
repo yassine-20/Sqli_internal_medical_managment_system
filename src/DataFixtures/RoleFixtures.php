@@ -1,5 +1,4 @@
 <?php
-// src/DataFixtures/RoleFixtures.php
 namespace App\DataFixtures;
 
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -7,7 +6,6 @@ use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Symfony\Component\Ldap\LdapInterface;
 use Symfony\Component\Ldap\Entry;
 use Doctrine\Persistence\ObjectManager;
-
 
 class RoleFixtures extends Fixture implements FixtureGroupInterface
 {
@@ -43,24 +41,25 @@ class RoleFixtures extends Fixture implements FixtureGroupInterface
             // already exists
         }
 
-        $usersOuDn = 'ou=users,' . $this->baseDn;
+        // Load roles data from JSON
+        $projectDir = dirname(__DIR__, 2);
+        $jsonPath = $projectDir . '/fixtures/ldap/roles.json';
+        $data = json_decode((string) file_get_contents($jsonPath), true);
+        $roles = $data['roles'] ?? [];
 
-        // Collect group membership data based on LDIF definitions
-        $memberships = [
-            'USER' => ['cn=ikhadiri,' . $usersOuDn],
-            'ADMIN' => ['cn=iboukhari,' . $usersOuDn],
-            'TLRH' => ['cn=ikhadiri,' . $usersOuDn, 'cn=iboukhari,' . $usersOuDn],
-        ];
-
-        foreach ($memberships as $group => $members) {
+        foreach ($roles as $role) {
+            $group = $role['group'];
+            $members = $role['members'];
             $dn = sprintf('cn=%s,%s', $group, $ouGroupsDn);
-            // Remove old entry
+
+            // Remove old entry if exists
             try {
                 $entryManager->remove(new Entry($dn), true);
             } catch (\Throwable) {
                 // ignore
             }
-            // Add with correct members
+
+            // Add new entry
             $entryManager->add(new Entry($dn, [
                 'objectClass' => ['top', 'groupOfNames'],
                 'cn'          => [$group],
