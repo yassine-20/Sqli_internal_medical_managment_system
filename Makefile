@@ -70,3 +70,14 @@ create-database: ## Create the database
 clean: stop down ## Stop and remove all Docker containers, networks, and volumes
 	docker network prune -f
 	docker system prune -f
+
+stan:
+	$(PHP_EXEC) ./vendor/bin/phpstan analyze
+
+cs-fixer:
+	$(PHP_EXEC) ./vendor/bin/php-cs-fixer fix src --diff
+
+security:
+	$(PHP_EXEC) sh -c 'symfony check:security'
+
+qa: security cs-fixer stan
