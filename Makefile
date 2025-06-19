@@ -1,85 +1,70 @@
-SYMFONY_VERSION   = 7.0.*
-SDIR              = source
+COMPOSE         = docker compose
+LDAP_CONTAINER  = internal_medical_managment_system-openldap-1
+LDAP_BIND_DN    = "cn=admin,dc=ldaplocal,dc=com"
+LDAP_PASS       = admin_pass
+LDIF_DIR        = var/container/config
 
-COMPOSE           = docker-compose
-
-LDAP_SERVICE      = openldap
-ALL_SERVICES      = openldap php phpmyadmin database nginx_webserver
-LDAP_BIND_DN      = "cn=admin,dc=ldaplocal,dc=com"
-LDAP_PASS         = admin_pass
-LDIF_DIR          = var/container/config
-BASE_DN           = dc=ldaplocal,dc=com
+# PHP container execution shortcut
+PHP_EXEC = $(COMPOSE) exec php
 
 .PHONY: start stop build enter ps init \
-        install-packages ensure-containers clean-ldap import-ldap install \
-        update-schema load-fixtures install-database fixtures-ldap
+		install-packages install \
+		update-schema load-fixtures install-database fixtures-ldap \
+		down drop-database create-database migrations clean stan cs-fixer security qa
 
-start:
+all: install
+
+start: ## Start all Docker services in detached mode
 	$(COMPOSE) up -d --no-recreate --remove-orphans
 
-stop:
-	@docker container stop $$(docker container ps -qa)
+stop: ## Stop all Docker services
+	$(COMPOSE) stop
 
-build:
+build: ## Build Docker images with --force-rm
 	$(COMPOSE) build --force-rm
 
-enter:
-	$(COMPOSE) exec server bash
+enter: ## Enter a running service container (e.g., make enter service=php)
+	@if [ -n "$(service)" ]; then \
+		$(COMPOSE) exec $(service) bash; \
+	fi
 
-ps:
+ps: ## List Docker container processes
 	$(COMPOSE) ps
 
-init: stop start
-	$(COMPOSE) exec server composer self-update
-	rm -Rf $(SDIR)
-	mkdir $(SDIR)
-	$(COMPOSE) exec server composer create-project symfony/skeleton:$(SYMFONY_VERSION) .
-	$(COMPOSE) exec server composer require webapp
+down: ## Stop and remove all Docker containers, networks, and volumes
+	$(COMPOSE) down
+
+install: install-packages install-database migrations load-fixtures ## Full installation process
 
 install-packages:
 	@echo "Installing PHP dependencies in server container ..."
-	$(COMPOSE) exec server composer install
+	$(PHP_EXEC) composer install
 
-ensure-containers:
-	@echo "Ensuring Docker containers are running ..."
-	$(COMPOSE) up -d $(ALL_SERVICES)
-	@echo "Waiting for OpenLDAP to be healthy ..."
-	@until $(COMPOSE) exec $(LDAP_SERVICE) ldapwhoami -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) > /dev/null 2>&1; do \
-	  echo "  waiting for LDAP ..."; \
-	  sleep 2; \
-	done
+load-fixtures: ## Load Doctrine ORM fixtures
+	$(PHP_EXEC) php bin/console doctrine:fixtures:load --no-interaction --append
 
-clean-ldap:
-	@echo "Purging ou=groups ..."
-	$(COMPOSE) exec $(LDAP_SERVICE) \
-	  ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \
-	  -r "ou=groups,$(BASE_DN)" || true
-	@echo "Purging ou=users ..."
-	$(COMPOSE) exec $(LDAP_SERVICE) \
-	  ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \
-	  -r "ou=users,$(BASE_DN)" || true
+install-database: drop-database create-database migrations load-fixtures ## Install and populate the database
 
-import-ldap:
-	@echo "Loading roles.ldif ..."
-	$(COMPOSE) exec $(LDAP_SERVICE) \
-	  ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \
-	  -f $(LDIF_DIR)/roles.ldif
-	@echo "Loading users.ldif ..."
-	$(COMPOSE) exec $(LDAP_SERVICE) \
-	  ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) \
-	  -f $(LDIF_DIR)/users.ldif
+migrations: ## Run Doctrine database migrations
+	$(PHP_EXEC) php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
-install: ensure-containers install-packages clean-ldap import-ldap
-	@echo "Install complete: PHP deps installed and OpenLDAP populated."
+drop-database: ## Drop the database
+	$(PHP_EXEC) bin/console doctrine:database:drop -f
 
-update-schema:
-	$(COMPOSE) exec server php bin/console doctrine:schema:update --force
+create-database: ## Create the database
+	$(PHP_EXEC) bin/console doctrine:database:create
 
-load-fixtures:
-	$(COMPOSE) exec php php bin/console doctrine:fixtures:load   --group=ldap   --no-interaction 
+clean: stop down ## Stop and remove all Docker containers, networks, and volumes
+	docker network prune -f
+	docker system prune -f
 
-install-database: update-schema load-fixtures
+stan:
+	$(PHP_EXEC) ./vendor/bin/phpstan analyze
 
-fixtures-ldap:
-	@echo "Purging & reloading LDAP from LDIF fixtures ..."
-    docker-compose exec php php bin/console app:load-ldap-fixtures \fixtures/ldap/roles.ldif \fixtures/ldap/users.ldif
+cs-fixer:
+	$(PHP_EXEC) ./vendor/bin/php-cs-fixer fix src --diff
+
+security:
+	$(PHP_EXEC) sh -c 'symfony check:security'
+
+qa: security cs-fixer stan

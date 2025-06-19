@@ -29,13 +29,14 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     && docker-php-ext-configure pdo_mysql --with-pdo-mysql=mysqlnd \
     && docker-php-ext-configure intl \
     && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
-    && docker-php-ext-install \
-    pdo_mysql \
-    sockets \
-    intl \
-    opcache \
-    zip \
-    ldap \
+   && docker-php-ext-install \
+       pdo_mysql \
+       mysqli \
+       sockets \
+       intl \
+       opcache \
+       zip \
+       ldap \
     && docker-php-ext-enable amqp \
     && rm -rf /tmp/* \
     && rm -rf /var/list/apt/* \
@@ -65,11 +66,16 @@ RUN pecl install xdebug-3.3.1 && \
 # Additional security updates
 RUN echo "deb http://security.debian.org/debian-security bullseye-security main contrib non-free" > /etc/apt/sources.list && \
     apt-get update && apt-get upgrade -y
+RUN apt-get install -y git  libxslt-dev libldap2-dev libssl-dev
 
 # Verify LDAP installation (debug)
 RUN php -m | grep ldap || echo "LDAP extension missing!" >&2
 
 # Create LDAP config file explicitly (ensures it's loaded)
 RUN echo "extension=ldap.so" > /usr/local/etc/php/conf.d/docker-php-ext-ldap.ini
+
+# Install the Symfony CLI
+RUN curl -sS https://get.symfony.com/cli/installer | bash && \
+    mv /root/.symfony5/bin/symfony /usr/local/bin/symfony
 
 USER root
