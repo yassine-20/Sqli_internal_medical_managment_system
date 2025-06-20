@@ -34,24 +34,28 @@ ps: ## List Docker container processes
 down: ## Stop and remove all Docker containers, networks, and volumes
 	$(COMPOSE) down
 
-install: install-packages install-database migrations load-fixtures ## Full installation process
+install: install-packages install-database ## Full installation process
 
 install-packages:
 	@echo "Installing PHP dependencies in server container ..."
 	$(PHP_EXEC) composer install
 
 load-fixtures: ## Load Doctrine ORM fixtures
+	@echo "Loading fixtures in the database ..."
 	$(PHP_EXEC) php bin/console doctrine:fixtures:load --no-interaction --append
 
 install-database: drop-database create-database migrations load-fixtures ## Install and populate the database
 
 migrations: ## Run Doctrine database migrations
+	@echo "Apply migrations ..."
 	$(PHP_EXEC) php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
 drop-database: ## Drop the database
+	@echo "Dropping the database ..."
 	$(PHP_EXEC) bin/console doctrine:database:drop -f
 
 create-database: ## Create the database
+	@echo "Creating new database instance ..."
 	$(PHP_EXEC) bin/console doctrine:database:create
 
 clean: stop down ## Stop and remove all Docker containers, networks, and volumes
