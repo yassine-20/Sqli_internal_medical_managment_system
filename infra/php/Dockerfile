@@ -73,4 +73,26 @@ RUN php -m | grep ldap || echo "LDAP extension missing!" >&2
 # Create LDAP config file explicitly (ensures it's loaded)
 RUN echo "extension=ldap.so" > /usr/local/etc/php/conf.d/docker-php-ext-ldap.ini
 
+# === CRON SUPPORT ===
+
+# Copy the crontab file
+COPY docker/crontab /etc/cron.d/symfony-cron
+
+# Set permissions and install cron job
+RUN chmod 0644 /etc/cron.d/symfony-cron \
+    && crontab /etc/cron.d/symfony-cron
+
+# Create log file
+RUN touch /var/log/cron.log
+
+# Copy the start script into container
+COPY php/start.sh /start.sh
+
+
+# Make it executable
+RUN chmod +x /start.sh
+
+# Use the start script as the container's CMD
+CMD ["/start.sh"]
+
 USER root
