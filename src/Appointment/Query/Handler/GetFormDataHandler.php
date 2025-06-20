@@ -8,7 +8,7 @@ use App\DTO\Doctor;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-#[AsMessageHandler(bus: 'query.bus')]
+
 readonly class GetFormDataHandler
 {
     public function __construct(
@@ -23,7 +23,7 @@ readonly class GetFormDataHandler
      *     doctors: Doctor[]
      * }
      */
-    public function __invoke(GetFormDataQuery $query): array
+    public function handle(GetFormDataQuery $query): array
     {
         $collabEntries = $this->ldapEntryProvider->getUsersByGroup('USER');
         $doctorEntries = $this->ldapEntryProvider->getUsersByGroup('DOCTOR');

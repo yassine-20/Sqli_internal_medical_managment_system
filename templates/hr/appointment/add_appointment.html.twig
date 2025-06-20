@@ -10,10 +10,6 @@
                     <h1 class="m-0 text-primary"><i class="fas fa-user-plus mr-2"></i>Add an appointment</h1>
                 </div>
                 <div class="col-sm-6">
-{#                    <ol class="breadcrumb float-sm-right">#}
-{#                        <li class="breadcrumb-item"><a href="{{ path('app.home_page') }}">Home</a></li>#}
-{#                        <li class="breadcrumb-item active">Add</li>#}
-{#                    </ol>#}
                 </div>
             </div>
         </div>
@@ -104,33 +100,5 @@
 {% endblock %}
 
 {% block custom_javascripts %}
-    <script>
-        $(document).ready(function() {
-            $('[data-toggle="tooltip"]').tooltip();
-
-            $('#appointmentForm').on('submit', function(e) {
-                e.preventDefault();
-                const $form = $(this);
-                const collaboratorText = $('#appointment_collaborator option:selected').text();
-                const doctorText = $('#appointment_doctor option:selected').text();
-                const dateVal = $('#appointment_visitDate').val();
-                const typeText = $('#appointment_visitType option:selected').text();
-
-                $('#modalCollaborator').text(collaboratorText);
-                $('#modalDoctor').text(doctorText);
-                $('#modalDatetime').text(dateVal);
-                $('#modalVisitType').text(typeText);
-
-                $('#confirmModal').modal('show');
-            });
-
-            $('#confirmSubmit').on('click', function() {
-                $('#confirmModal').modal('hide');
-                const $form = $('#appointmentForm');
-                $('#submitButton').prop('disabled', true);
-                $('#loadingSpinner').removeClass('d-none');
-                $form.off('submit').submit();
-            });
-        });
-    </script>
+    <script src="{{ asset('controllers/add-appointment.js') }}">
 {% endblock %}

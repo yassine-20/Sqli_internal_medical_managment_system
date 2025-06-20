@@ -1,6 +1,5 @@
 framework:
     messenger:
-        default_bus: command.bus
         failure_transport: failed
 
         transports:
@@ -15,14 +14,6 @@ framework:
                     multiplier: 2
             failed: 'doctrine://default?queue_name=failed'
             # sync: 'sync://'
-
-        buses:
-            command.bus:
-                middleware:
-                    - doctrine_transaction
-            query.bus:
-                default_middleware: allow_no_handlers
-
 
         routing:
             Symfony\Component\Mailer\Messenger\SendEmailMessage: async

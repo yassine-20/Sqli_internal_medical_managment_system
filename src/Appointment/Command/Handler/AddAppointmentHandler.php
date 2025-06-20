@@ -6,7 +6,7 @@ use App\Appointment\Command\AddAppointmentCommand;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-#[AsMessageHandler(bus: 'command.bus')]
+
 readonly class AddAppointmentHandler
 {
     public function __construct(
@@ -14,7 +14,7 @@ readonly class AddAppointmentHandler
     ) {
     }
 
-    public function __invoke(AddAppointmentCommand $command): void
+    public function handle(AddAppointmentCommand $command): void
     {
         $this->em->persist($command->appointment);
         $this->em->flush();

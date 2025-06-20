@@ -7,7 +7,7 @@ use App\Entity\Appointment;
 use App\Repository\AppointmentRepository;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-#[AsMessageHandler(bus: 'query.bus')]
+
 readonly class GetAllAppointmentsHandler
 {
     public function __construct(
@@ -18,8 +18,8 @@ readonly class GetAllAppointmentsHandler
     /**
      * @return Appointment[]
      */
-    public function __invoke(GetAllAppointmentsQuery $query): array
+    public function handle(GetAllAppointmentsQuery $query): array
     {
-        return $this->repository->findAll();
+        return $this->repository->findAllAppointments();
     }
 }
