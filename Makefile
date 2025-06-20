@@ -1,5 +1,4 @@
 COMPOSE         = docker compose
-ALL_SERVICES    = openldap php phpmyadmin database nginx_webserver
 LDAP_CONTAINER  = internal_medical_managment_system-openldap-1
 LDAP_BIND_DN    = "cn=admin,dc=ldaplocal,dc=com"
 LDAP_PASS       = admin_pass
@@ -8,7 +7,10 @@ LDIF_DIR        = var/container/config
 # PHP container execution shortcut
 PHP_EXEC = $(COMPOSE) exec php
 
-.PHONY: all start stop build enter ps install-packages import-ldap clean-ldap install load-fixtures install-database ensure-containers migrations drop-database create-database clean
+.PHONY: start stop build enter ps init \
+		install-packages install \
+		update-schema load-fixtures install-database fixtures-ldap \
+		down drop-database create-database migrations clean stan cs-fixer security qa
 
 all: install
 
@@ -29,42 +31,31 @@ enter: ## Enter a running service container (e.g., make enter service=php)
 ps: ## List Docker container processes
 	$(COMPOSE) ps
 
-down:
+down: ## Stop and remove all Docker containers, networks, and volumes
 	$(COMPOSE) down
 
-install-packages: ## Install PHP composer packages
+install: install-packages install-database ## Full installation process
+
+install-packages:
+	@echo "Installing PHP dependencies in server container ..."
 	$(PHP_EXEC) composer install
 
-import-ldap: ## Import LDAP roles and users from LDIF files
-	@echo "Loading roles.ldif ..."
-	$(COMPOSE) exec openldap ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -f $(LDIF_DIR)/roles.ldif 
-	@echo "Done successfully"
-	@echo "Loading users.ldif ..."
-	$(COMPOSE) exec openldap ldapadd -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -f $(LDIF_DIR)/users.ldif 
-	@echo "Done successfully"
-
-clean-ldap: ## Purge existing LDAP roles and users
-	@echo "Purging existing roles ..."
-	$(COMPOSE) exec openldap ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -r "ou=groups,dc=ldaplocal,dc=com" || true 
-	@echo "Done successfully"
-	@echo "Purging existing users ..."
-	$(COMPOSE) exec openldap ldapdelete -c -x -D $(LDAP_BIND_DN) -w $(LDAP_PASS) -r "ou=users,dc=ldaplocal,dc=com" || true 
-	@echo "Done successfully"
-
-install: install-packages clean-ldap import-ldap install-database ## Full installation process
-
 load-fixtures: ## Load Doctrine ORM fixtures
-	$(PHP_EXEC) php bin/console doctrine:fixtures:load --no-interaction
+	@echo "Loading fixtures in the database ..."
+	$(PHP_EXEC) php bin/console doctrine:fixtures:load --no-interaction --append
 
 install-database: drop-database create-database migrations load-fixtures ## Install and populate the database
 
 migrations: ## Run Doctrine database migrations
+	@echo "Apply migrations ..."
 	$(PHP_EXEC) php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
 drop-database: ## Drop the database
+	@echo "Dropping the database ..."
 	$(PHP_EXEC) bin/console doctrine:database:drop -f
 
 create-database: ## Create the database
+	@echo "Creating new database instance ..."
 	$(PHP_EXEC) bin/console doctrine:database:create
 
 clean: stop down ## Stop and remove all Docker containers, networks, and volumes
