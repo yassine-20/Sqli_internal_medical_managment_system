@@ -34,7 +34,7 @@ ps: ## List Docker container processes
 down: ## Stop and remove all Docker containers, networks, and volumes
 	$(COMPOSE) down
 
-install: install-packages install-database generate-files ## Full installation process
+install: install-packages install-database install-git-hooks generate-qa-files ## Full installation process
 
 install-packages:
 	@echo "Installing PHP dependencies in server container ..."
@@ -73,8 +73,10 @@ security:
 
 qa: security cs-fixer stan
 
-generate-files:
+generate-qa-files:
 	$(PHP_EXEC) cp .php-cs-fixer.dist.php .php-cs-fixer.php
 	$(PHP_EXEC) cp phpstan.dist.neon phpstan.neon
+
+install-git-hooks:
 	$(PHP_EXEC) cp ./git-hooks/pre-commit .git/hooks
 	$(PHP_EXEC) chmod +x .git/hooks/pre-commit
