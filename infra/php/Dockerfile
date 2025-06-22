@@ -66,7 +66,7 @@ RUN pecl install xdebug-3.3.1 && \
 # Additional security updates
 RUN echo "deb http://security.debian.org/debian-security bullseye-security main contrib non-free" > /etc/apt/sources.list && \
     apt-get update && apt-get upgrade -y
-
+RUN apt-get install -y git  libxslt-dev libldap2-dev libssl-dev
 # Verify LDAP installation (debug)
 RUN php -m | grep ldap || echo "LDAP extension missing!" >&2
 
@@ -76,7 +76,7 @@ RUN echo "extension=ldap.so" > /usr/local/etc/php/conf.d/docker-php-ext-ldap.ini
 # === CRON SUPPORT ===
 
 # Copy the crontab file
-COPY docker/crontab /etc/cron.d/symfony-cron
+COPY cron/crontab /etc/cron.d/symfony-cron
 
 # Set permissions and install cron job
 RUN chmod 0644 /etc/cron.d/symfony-cron \
@@ -85,14 +85,8 @@ RUN chmod 0644 /etc/cron.d/symfony-cron \
 # Create log file
 RUN touch /var/log/cron.log
 
-# Copy the start script into container
-COPY php/start.sh /start.sh
 
-
-# Make it executable
-RUN chmod +x /start.sh
-
-# Use the start script as the container's CMD
-CMD ["/start.sh"]
+# ✅ Use CMD directly
+CMD ["sh", "-c", "service cron start && php-fpm"]
 
 USER root

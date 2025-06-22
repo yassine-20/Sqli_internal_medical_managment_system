@@ -47,6 +47,7 @@ services:
             - "33068:3306"
         volumes:
             - mysql_user:/var/lib/mysql:delegated
+            - ./infra/mysql/mariadb/my.cnf:/etc/mysql/my.cnf
         networks:
             - internal_network
 
