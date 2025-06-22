@@ -7,7 +7,7 @@ LDIF_DIR        = var/container/config
 # PHP container execution shortcut
 PHP_EXEC = $(COMPOSE) exec php
 
-.PHONY: start stop build enter ps init \
+.PHONY: up init start stop build enter ps init \
 		install-packages install \
 		update-schema load-fixtures install-database fixtures-ldap \
 		down drop-database create-database migrations clean stan cs-fixer security qa
@@ -34,7 +34,7 @@ ps: ## List Docker container processes
 down: ## Stop and remove all Docker containers, networks, and volumes
 	$(COMPOSE) down
 
-install: install-packages install-database ## Full installation process
+install: install-packages install-database install-git-hooks generate-qa-files ## Full installation process
 
 install-packages:
 	@echo "Installing PHP dependencies in server container ..."
@@ -66,9 +66,22 @@ stan:
 	$(PHP_EXEC) ./vendor/bin/phpstan analyze
 
 cs-fixer:
-	$(PHP_EXEC) ./vendor/bin/php-cs-fixer fix src --diff
+	$(PHP_EXEC) sh -c "git diff --cached --name-only | xargs ./vendor/bin/php-cs-fixer fix --diff --config=.php-cs-fixer.php"
 
 security:
 	$(PHP_EXEC) sh -c 'symfony check:security'
 
 qa: security cs-fixer stan
+
+generate-qa-files:
+	$(PHP_EXEC) cp .php-cs-fixer.dist.php .php-cs-fixer.php
+	$(PHP_EXEC) cp phpstan.dist.neon phpstan.neon
+
+install-git-hooks:
+	$(PHP_EXEC) cp ./git-hooks/pre-commit .git/hooks
+	$(PHP_EXEC) chmod +x .git/hooks/pre-commit
+
+up:
+	$(COMPOSE) up -d --force-recreate --remove-orphans
+
+init: build up install ## Run this only the first time you install the project.
