@@ -49,7 +49,6 @@ class CalendarController extends AbstractController
 
         $events = [];
         foreach ($appointments as $appointment) {
-
             $color = '#6c757d';
             switch ($appointment->getVisitType()) {
                 case 'Visite médicale périodique':
@@ -65,18 +64,18 @@ class CalendarController extends AbstractController
 
             $events[] = [
                 'id' => $appointment->getId(),
-                'title' => $appointment->getCollaborator()->getFirstName() . ' ' . $appointment->getCollaborator()->getLastName(),
+                'title' => $appointment->getCollaborator()->getFirstName().' '.$appointment->getCollaborator()->getLastName(),
                 'start' => $appointment->getVisitDateTime()->format('Y-m-d\TH:i:s'),
                 'backgroundColor' => $color,
                 'borderColor' => $color,
                 'textColor' => '#ffffff',
                 'extendedProps' => [
-                    'collaboratorName' => $appointment->getCollaborator()->getFirstName() . ' ' . $appointment->getCollaborator()->getLastName(),
+                    'collaboratorName' => $appointment->getCollaborator()->getFirstName().' '.$appointment->getCollaborator()->getLastName(),
                     'doctorName' => $appointment->getDoctorName(),
                     'visitType' => $appointment->getVisitType(),
                     'status' => $appointment->getStatus(),
-                    'appointmentId' => $appointment->getId()
-                ]
+                    'appointmentId' => $appointment->getId(),
+                ],
             ];
         }
 

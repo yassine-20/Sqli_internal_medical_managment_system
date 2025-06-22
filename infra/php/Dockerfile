@@ -67,15 +67,26 @@ RUN pecl install xdebug-3.3.1 && \
 RUN echo "deb http://security.debian.org/debian-security bullseye-security main contrib non-free" > /etc/apt/sources.list && \
     apt-get update && apt-get upgrade -y
 RUN apt-get install -y git  libxslt-dev libldap2-dev libssl-dev
-
 # Verify LDAP installation (debug)
 RUN php -m | grep ldap || echo "LDAP extension missing!" >&2
 
 # Create LDAP config file explicitly (ensures it's loaded)
 RUN echo "extension=ldap.so" > /usr/local/etc/php/conf.d/docker-php-ext-ldap.ini
 
-# Install the Symfony CLI
-RUN curl -sS https://get.symfony.com/cli/installer | bash && \
-    mv /root/.symfony5/bin/symfony /usr/local/bin/symfony
+# === CRON SUPPORT ===
+
+# Copy the crontab file
+COPY cron/crontab /etc/cron.d/symfony-cron
+
+# Set permissions and install cron job
+RUN chmod 0644 /etc/cron.d/symfony-cron \
+    && crontab /etc/cron.d/symfony-cron
+
+# Create log file
+RUN touch /var/log/cron.log
+
+
+# ✅ Use CMD directly
+CMD ["sh", "-c", "service cron start && php-fpm"]
 
 USER root
