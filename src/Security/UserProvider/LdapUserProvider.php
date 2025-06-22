@@ -20,7 +20,7 @@ final readonly class LdapUserProvider implements UserProviderInterface
         private string $baseDn,
         private LdapEntryProviderInterface $ldapEntryFetcher,
         #[Autowire('%app.security.role_mapping%')]
-        private array $roleMapping
+        private array $roleMapping,
     ) {
     }
 
@@ -52,7 +52,7 @@ final readonly class LdapUserProvider implements UserProviderInterface
             identifier: $username,
             password: $password,
             roles: $roles,
-            extraFields:['displayName' => $displayName]
+            extraFields: ['displayName' => $displayName]
         );
     }
 
@@ -70,12 +70,12 @@ final readonly class LdapUserProvider implements UserProviderInterface
             foreach ($this->roleMapping as $mapping) {
                 if ($mapping['group_name'] === $groupName) {
                     $roles[] = $mapping['equivalent_roles'];
-
                 }
             }
         }
 
         $roles[] = 'ROLE_USER';
+
         return array_unique($roles);
     }
 }
