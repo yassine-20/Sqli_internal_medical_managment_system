@@ -2,21 +2,18 @@
 
 namespace App\Appointment\Query\Handler;
 
-use App\Appointment\Query\GetAppointmentByIdQuery;
+use App\Appointment\Query\Interface\GetAppointmentByIdQueryInterface;
 use App\Entity\Appointment;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 
 readonly class GetAppointmentByIdHandler
 {
-    public function __construct(
-        private EntityManagerInterface $em,
-    ) {
+    public function __construct()
+    {
     }
 
-    public function handle(GetAppointmentByIdQuery $query): ?Appointment
+    public function handle(GetAppointmentByIdQueryInterface $query): ?Appointment
     {
-        return $this->em->getRepository(Appointment::class)->find($query->id);
+        return $query->get();
     }
 }

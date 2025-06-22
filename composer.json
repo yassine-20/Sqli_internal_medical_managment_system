@@ -33,7 +33,7 @@
         "symfony/notifier": "7.3.*",
         "symfony/object-mapper": "^7.3",
         "symfony/process": "7.3.*",
-        "symfony/property-access": "*",
+        "symfony/property-access": "7.3.*",
         "symfony/property-info": "7.3.*",
         "symfony/runtime": "7.3.*",
         "symfony/security-bundle": "7.3.*",

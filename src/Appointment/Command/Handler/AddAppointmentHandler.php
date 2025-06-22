@@ -2,21 +2,15 @@
 
 namespace App\Appointment\Command\Handler;
 
-use App\Appointment\Command\AddAppointmentCommand;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+use App\Appointment\Command\Interface\AppointmentCommandInterface;
+use App\DTO\AppointmentInput;
 
 
 readonly class AddAppointmentHandler
 {
-    public function __construct(
-        private EntityManagerInterface $em,
-    ) {
-    }
-
-    public function handle(AddAppointmentCommand $command): void
+    public function execute(AppointmentCommandInterface $command, AppointmentInput $appointment): void
     {
-        $this->em->persist($command->appointment);
-        $this->em->flush();
+        $command->execute($appointment);
     }
 }

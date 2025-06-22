@@ -5,14 +5,18 @@ namespace App\Controller;
 use App\Appointment\Command\AddAppointmentCommand;
 use App\Appointment\Command\Handler\AddAppointmentHandler;
 use App\Appointment\Query\GetAllAppointmentsQuery;
+use App\Appointment\Query\GetAllCollaboratorsQuery;
+use App\Appointment\Query\GetAllDoctorsQuery;
 use App\Appointment\Query\GetAppointmentByIdQuery;
-use App\Appointment\Query\GetFormDataQuery;
 use App\Appointment\Query\Handler\GetAllAppointmentsHandler;
+use App\Appointment\Query\Handler\GetAllCollaboratorsHandler;
+use App\Appointment\Query\Handler\GetAllDoctorsHandler;
 use App\Appointment\Query\Handler\GetAppointmentByIdHandler;
-use App\Appointment\Query\Handler\GetFormDataHandler;
 use App\DTO\AppointmentInput;
-use App\Entity\Appointment;
 use App\Form\Type\AppointmentType;
+use App\Repository\AppointmentRepository;
+use App\Security\Ldap\LdapEntryProviderInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,19 +27,23 @@ use Symfony\Component\Routing\Attribute\Route;
 class AppointmentController extends AbstractController
 {
     public function __construct(
-        private readonly AddAppointmentHandler     $addHandler,
+        private readonly AddAppointmentHandler $addHandler,
         private readonly GetAllAppointmentsHandler $getAllHandler,
         private readonly GetAppointmentByIdHandler $getByIdHandler,
-        private readonly GetFormDataHandler        $getFormDataHandler,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ObjectMapperInterface $mapper,
+        private readonly AppointmentRepository $appointmentRepository,
+        private readonly LdapEntryProviderInterface $ldapEntryProvider,
+        private readonly GetAllCollaboratorsHandler $collaboratorsHandler,
+        private readonly GetAllDoctorsHandler $doctorsHandler,
     ) {
-
     }
 
     #[Route('/list', name: 'list')]
     public function listAppointments(): Response
     {
-        $appointments = $this->getAllHandler->handle(new GetAllAppointmentsQuery());
-
+        $query = new GetAllAppointmentsQuery($this->appointmentRepository);
+        $appointments = $this->getAllHandler->handle($query);
 
         return $this->render('hr/appointment/list.html.twig', [
             'appointments' => $appointments,
@@ -45,7 +53,9 @@ class AppointmentController extends AbstractController
     #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]
     public function show(int $id): Response
     {
-        $appointment = $this->getByIdHandler->handle(new GetAppointmentByIdQuery($id));
+        $query = new GetAppointmentByIdQuery($id, $this->appointmentRepository);
+        $appointment = $this->getByIdHandler->handle($query);
+
         if (!$appointment) {
             throw $this->createNotFoundException('there is no appointment with this id');
         }
@@ -55,21 +65,27 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-
     #[Route('/add', name: 'add')]
-    public function addAppointment(Request $request, ObjectMapperInterface $mapper): Response
+    public function addAppointment(Request $request, AppointmentInput $dto): Response
     {
-        $dto = new AppointmentInput();
-        $formData = $this->getFormDataHandler->handle(new GetFormDataQuery());
+        $collaborators = $this->collaboratorsHandler->handle(
+            new GetAllCollaboratorsQuery($this->ldapEntryProvider)
+        );
+
+        $doctors = $this->doctorsHandler->handle(
+            new GetAllDoctorsQuery($this->ldapEntryProvider)
+        );
+
         $form = $this->createForm(AppointmentType::class, $dto, [
-            'collaborators' => $formData['collaborators'],
-            'doctors' => $formData['doctors'],
+            'collaborators' => $collaborators,
+            'doctors' => $doctors,
         ]);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $appointment = $mapper->map($dto, Appointment::class);
-            $this->addHandler->handle(new AddAppointmentCommand($appointment));
+            $command = new AddAppointmentCommand($this->entityManager, $this->mapper);
+            $this->addHandler->execute($command, $dto);
+
             $this->addFlash('success', 'appointments successfully added');
 
             return $this->redirectToRoute('app.appointment.add');

@@ -5,6 +5,7 @@ namespace App\Form\Type;
 use App\DTO\AppointmentInput;
 use App\DTO\Collaborator;
 use App\DTO\Doctor;
+use App\Enum\VisitType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -39,22 +40,12 @@ class AppointmentType extends AbstractType
                 'label' => 'Date & time *',
             ])
             ->add('visitType', ChoiceType::class, [
-                'choices' => [
-                    'Visite annuelle' => 'annual',
-                    'Visite spontanée' => 'spontaneous',
-                    'Visite dembauche' => 'hiring',
-                    'Absence prolongée' => 'prolonged_absence',
-                    'Congé maternité' => 'maternity',
-                    'Accident de travail' => 'work_accident',
-                ],
-                'placeholder' => 'select an type',
+                'choices' => VisitType::choices(),
+                'placeholder' => 'select a type',
                 'required' => true,
                 'label' => 'Type de visite *',
-            ])
-            ->add('save', SubmitType::class, [
-                'label' => 'save',
-                'attr' => ['class' => 'btn btn-success d-none'],
             ]);
+
     }
 
     public function configureOptions(OptionsResolver $resolver): void
