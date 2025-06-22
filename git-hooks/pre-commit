@@ -1,0 +1,16 @@
+#!/bin/sh
+
+echo "Checking code style for staged files ..."
+
+files=$(git diff --cached --name-only)
+
+if [ -z "$files" ]; then
+    echo "No files to check."
+    exit 0
+fi
+
+if ! docker compose exec -T php sh -c "git diff --cached --name-only | xargs ./vendor/bin/php-cs-fixer fix --diff --dry-run --config=.php-cs-fixer.php"; then
+    echo "Please fix the issues before committing."
+    echo "Run 'make cs-fixer' to fix the files and try again."
+    exit 1
+fi
