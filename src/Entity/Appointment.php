@@ -4,7 +4,6 @@ namespace App\Entity;
 
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\Mapping as ORM;
-use App\Entity\Collaborator;
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
 class Appointment
@@ -43,6 +42,7 @@ class Appointment
     public function setCollaborator(?Collaborator $collaborator): self
     {
         $this->collaborator = $collaborator;
+
         return $this;
     }
 
@@ -54,6 +54,7 @@ class Appointment
     public function setDoctorName(string $doctorName): self
     {
         $this->doctorName = $doctorName;
+
         return $this;
     }
 
@@ -65,6 +66,7 @@ class Appointment
     public function setVisitType(string $visitType): self
     {
         $this->visitType = $visitType;
+
         return $this;
     }
 
@@ -76,6 +78,7 @@ class Appointment
     public function setVisitDateTime(\DateTimeInterface $visitDateTime): self
     {
         $this->visitDateTime = $visitDateTime;
+
         return $this;
     }
 
@@ -87,6 +90,7 @@ class Appointment
     public function setStatus(string $status): self
     {
         $this->status = $status;
+
         return $this;
     }
 }
