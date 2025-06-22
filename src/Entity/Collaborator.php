@@ -6,7 +6,6 @@ use App\Repository\CollaboratorRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use App\Entity\Appointment;
 
 #[ORM\Entity(repositoryClass: CollaboratorRepository::class)]
 class Collaborator
@@ -46,6 +45,7 @@ class Collaborator
     public function setFirstName(string $firstName): static
     {
         $this->firstName = $firstName;
+
         return $this;
     }
 
@@ -57,6 +57,7 @@ class Collaborator
     public function setLastName(string $lastName): static
     {
         $this->lastName = $lastName;
+
         return $this;
     }
 
@@ -68,6 +69,7 @@ class Collaborator
     public function setEmail(string $email): static
     {
         $this->email = $email;
+
         return $this;
     }
 

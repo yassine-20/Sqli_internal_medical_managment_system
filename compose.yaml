@@ -28,6 +28,7 @@ services:
             - ./infra/php/config/php.ini:/usr/local/etc/php/php.ini
             - ./infra/php/xdebug/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
             - ./fixtures/ldap:/var/www/html/fixtures/ldap
+            - ./var/log:/var/log
         depends_on:
             - database
         networks:
@@ -47,6 +48,7 @@ services:
             - "33068:3306"
         volumes:
             - mysql_user:/var/lib/mysql:delegated
+            - ./infra/mysql/mariadb/my.cnf:/etc/mysql/my.cnf
         networks:
             - internal_network
 

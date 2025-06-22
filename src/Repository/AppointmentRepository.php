@@ -17,7 +17,8 @@ class AppointmentRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all appointments ordered by visit date time
+     * Find all appointments ordered by visit date time.
+     *
      * @return Appointment[] Returns an array of Appointment objects
      */
     public function findAllOrderedByDate(): array
@@ -29,7 +30,8 @@ class AppointmentRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find appointments for current week
+     * Find appointments for current week.
+     *
      * @return Appointment[] Returns an array of Appointment objects
      */
     public function findCurrentWeekAppointments(): array
