@@ -2,7 +2,6 @@
 
 namespace App\Appointment\Query;
 
-use App\Appointment\Query\Interface\GetAllCollaboratorsQueryInterface;
 use App\DTO\Collaborator;
 use App\Security\Ldap\LdapEntryProviderInterface;
 

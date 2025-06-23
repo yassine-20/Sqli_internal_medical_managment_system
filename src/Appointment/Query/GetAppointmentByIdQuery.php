@@ -2,7 +2,6 @@
 
 namespace App\Appointment\Query;
 
-use App\Appointment\Query\Interface\GetAppointmentByIdQueryInterface;
 use App\Repository\AppointmentRepository;
 
 class GetAppointmentByIdQuery implements GetAppointmentByIdQueryInterface

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Appointment\Command\Interface;
+namespace App\Appointment\Command;
 
 
 

@@ -2,7 +2,7 @@
 
 namespace App\Appointment\Query\Handler;
 
-use App\Appointment\Query\Interface\GetAllCollaboratorsQueryInterface;
+use App\Appointment\Query\GetAllCollaboratorsQueryInterface;
 
 class GetAllCollaboratorsHandler
 {

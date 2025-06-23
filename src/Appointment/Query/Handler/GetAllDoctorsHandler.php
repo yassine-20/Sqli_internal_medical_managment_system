@@ -2,7 +2,7 @@
 
 namespace App\Appointment\Query\Handler;
 
-use App\Appointment\Query\Interface\GetAllDoctorsQueryInterface;
+use App\Appointment\Query\GetAllDoctorsQueryInterface;
 
 class GetAllDoctorsHandler
 {

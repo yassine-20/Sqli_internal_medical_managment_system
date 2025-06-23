@@ -2,7 +2,6 @@
 
 namespace App\Appointment\Query;
 
-use App\Appointment\Query\Interface\GetAllDoctorsQueryInterface;
 use App\DTO\Doctor;
 use App\Security\Ldap\LdapEntryProviderInterface;
 

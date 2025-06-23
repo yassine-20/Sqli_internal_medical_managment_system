@@ -2,7 +2,6 @@
 
 namespace App\Appointment\Query;
 
-use App\Appointment\Query\Interface\GetAllAppointmentsQueryInterface;
 use App\Repository\AppointmentRepository;
 
 readonly class GetAllAppointmentsQuery implements GetAllAppointmentsQueryInterface

@@ -10,4 +10,16 @@ class UserTransformer
     {
         return $user?->cn;
     }
+
+    public static function fromCn(?string $cn): ?User
+    {
+        if (!$cn) {
+            return null;
+        }
+
+        $user = new User();
+        $user->cn = $cn;
+
+        return $user;
+    }
 }

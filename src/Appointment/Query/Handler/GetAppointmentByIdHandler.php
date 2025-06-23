@@ -2,7 +2,7 @@
 
 namespace App\Appointment\Query\Handler;
 
-use App\Appointment\Query\Interface\GetAppointmentByIdQueryInterface;
+use App\Appointment\Query\GetAppointmentByIdQueryInterface;
 use App\Entity\Appointment;
 
 

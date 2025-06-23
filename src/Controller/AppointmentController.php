@@ -3,7 +3,8 @@
 namespace App\Controller;
 
 use App\Appointment\Command\AddAppointmentCommand;
-use App\Appointment\Command\Handler\AddAppointmentHandler;
+use App\Appointment\Command\EditAppointmentCommand;
+use App\Appointment\Command\Handler\DefaultHandler;
 use App\Appointment\Query\GetAllAppointmentsQuery;
 use App\Appointment\Query\GetAllCollaboratorsQuery;
 use App\Appointment\Query\GetAllDoctorsQuery;
@@ -16,6 +17,7 @@ use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Repository\AppointmentRepository;
 use App\Security\Ldap\LdapEntryProviderInterface;
+use App\Transformer\UserTransformer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +29,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class AppointmentController extends AbstractController
 {
     public function __construct(
-        private readonly AddAppointmentHandler $addHandler,
+        private readonly DefaultHandler $addHandler,
         private readonly GetAllAppointmentsHandler $getAllHandler,
         private readonly GetAppointmentByIdHandler $getByIdHandler,
         private readonly EntityManagerInterface $entityManager,
@@ -84,7 +86,7 @@ class AppointmentController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $command = new AddAppointmentCommand($this->entityManager, $this->mapper);
-            $this->addHandler->execute($command, $dto);
+            $this->addHandler->handle($command, $dto);
 
             $this->addFlash('success', 'appointments successfully added');
 
@@ -94,5 +96,56 @@ class AppointmentController extends AbstractController
         return $this->render('hr/appointment/add_appointment.html.twig', [
             'form' => $form->createView(),
         ]);
+    }
+
+    #[Route('/edit/{id}', name: 'edit', requirements: ['id' => '\d+'])]
+    public function editAppointment(int $id, Request $request, AppointmentInput $dto): Response
+    {
+        $appointment = $this->appointmentRepository->find($id);
+
+        $dto->collaborator = UserTransformer::fromCn($appointment->getCollaboratorCn());
+        $dto->doctor = UserTransformer::fromCn($appointment->getDoctor());
+        $dto->visitType = $appointment->getVisitType();
+        $dto->visitDate = $appointment->getVisitDate();
+
+        $collaborators = $this->collaboratorsHandler->handle(new GetAllCollaboratorsQuery($this->ldapEntryProvider));
+        $doctors = $this->doctorsHandler->handle(new GetAllDoctorsQuery($this->ldapEntryProvider));
+
+        $form = $this->createForm(AppointmentType::class, $dto, [
+            'collaborators' => $collaborators,
+            'doctors' => $doctors,
+        ]);
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $command = new EditAppointmentCommand($this->entityManager, $this->mapper, $id);
+            $this->addHandler->handle($command, $dto);
+
+            $this->addFlash('success', 'Appointment successfully updated');
+
+            return $this->redirectToRoute('app.appointment.show', ['id' => $id]);
+        }
+
+        return $this->render('hr/appointment/edit_appointment.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+
+    // apres l'ajoute d'un list il faux changer la requete depuis get a post dans la fonction delete
+
+    #[Route('/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function deleteAppointment(int $id): Response
+    {
+        $appointment = $this->appointmentRepository->find($id);
+        if (!$appointment) {
+            throw $this->createNotFoundException('Appointment not found');
+        }
+
+        $this->entityManager->remove($appointment);
+        $this->entityManager->flush();
+
+        $this->addFlash('success', 'Appointment deleted');
+
+        return $this->redirectToRoute('app.appointment.list');
     }
 }
