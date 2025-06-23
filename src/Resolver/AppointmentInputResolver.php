@@ -12,8 +12,26 @@ class AppointmentInputResolver implements ValueResolverInterface
 
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
-        if (AppointmentInput::class === $argument->getType()) {
-            yield new AppointmentInput();
+        $argumentType = $argument->getType();
+
+        if ($argumentType !== AppointmentInput::class) {
+            return [];
         }
+
+        // Get the argument's value
+        $value = $request->attributes->get($argument->getName());
+
+
+        if (!\is_string($value)) {
+            return [];
+        }
+
+        // $value = the id of the Appointment
+        // call here the repository
+        // construct the AppointmentInput instance somehow
+        $appointmentDTO = new AppointmentInput();
+        $appointmentDTO->visitDate = new \DateTime();
+
+        return [$appointmentDTO];
     }
 }
