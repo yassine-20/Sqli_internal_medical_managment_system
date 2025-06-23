@@ -20,7 +20,10 @@
                 "groupOfNames"
             ],
             "member": [
-                "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com"
+                "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
+                "cn=oelamrani,ou=users,dc=ldaplocal,dc=com",
+                "cn=aaouissi,ou=users,dc=ldaplocal,dc=com",
+                "cn=asalmi,ou=users,dc=ldaplocal,dc=com"
             ]
         }
     },
@@ -50,6 +53,20 @@
             "member": [
                 "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
                 "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
+            ]
+        }
+    },
+    {
+        "dn": "cn=DOCTOR,ou=groups,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "DOCTOR"
+            ],
+            "objectClass": [
+                "groupOfNames"
+            ],
+            "member": [
+                "cn=ytbibi,ou=users,dc=ldaplocal,dc=com"
             ]
         }
     }

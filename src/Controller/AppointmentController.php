@@ -16,12 +16,14 @@ use App\Appointment\Query\Handler\GetAppointmentByIdHandler;
 use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Repository\AppointmentRepository;
+use App\Resolver\AppointmentInputResolver;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use App\Transformer\UserTransformer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -133,9 +135,13 @@ class AppointmentController extends AbstractController
 
     // apres l'ajoute d'un list il faux changer la requete depuis get a post dans la fonction delete
 
-    #[Route('/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function deleteAppointment(int $id): Response
-    {
+    #[Route('/delete/{appointmentDTO}', name: 'delete', methods: ['GET'])]
+    public function deleteAppointment(
+        #[ValueResolver(resolver: AppointmentInputResolver::class)]
+        AppointmentInput $appointmentDTO
+    ): Response {
+
+        dd($appointmentDTO);
         $appointment = $this->appointmentRepository->find($id);
         if (!$appointment) {
             throw $this->createNotFoundException('Appointment not found');
