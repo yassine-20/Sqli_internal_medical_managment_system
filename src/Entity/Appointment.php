@@ -8,52 +8,52 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
 class Appointment
 {
+
+
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'appointments')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Collaborator $collaborator = null;
+    #[ORM\Column(length: 255)]
+    private ?string $collaboratorCn = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $doctorName = null;
+    private ?string $doctor = null;
 
     #[ORM\Column(length: 255)]
     private ?string $visitType = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $visitDateTime = null;
-
-    #[ORM\Column(length: 50)]
-    private ?string $status = null;
+    #[ORM\Column]
+    private ?\DateTime $visitDate = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getCollaborator(): ?Collaborator
+    public function getCollaboratorCn(): ?string
     {
-        return $this->collaborator;
+        return $this->collaboratorCn;
     }
 
-    public function setCollaborator(?Collaborator $collaborator): self
+    public function setCollaboratorCn(?string $cn): static
     {
-        $this->collaborator = $collaborator;
+        $this->collaboratorCn = $cn;
 
         return $this;
     }
 
-    public function getDoctorName(): ?string
+    public function getDoctor(): ?string
     {
-        return $this->doctorName;
+        return $this->doctor;
     }
 
-    public function setDoctorName(string $doctorName): self
+    public function setDoctor(string $doctor): static
     {
-        $this->doctorName = $doctorName;
+        $this->doctor = $doctor;
 
         return $this;
     }
@@ -63,33 +63,21 @@ class Appointment
         return $this->visitType;
     }
 
-    public function setVisitType(string $visitType): self
+    public function setVisitType(string $visitType): static
     {
         $this->visitType = $visitType;
 
         return $this;
     }
 
-    public function getVisitDateTime(): ?\DateTimeInterface
+    public function getVisitDate(): ?\DateTime
     {
-        return $this->visitDateTime;
+        return $this->visitDate;
     }
 
-    public function setVisitDateTime(\DateTimeInterface $visitDateTime): self
+    public function setVisitDate(\DateTime $visitDate): static
     {
-        $this->visitDateTime = $visitDateTime;
-
-        return $this;
-    }
-
-    public function getStatus(): ?string
-    {
-        return $this->status;
-    }
-
-    public function setStatus(string $status): self
-    {
-        $this->status = $status;
+        $this->visitDate = $visitDate;
 
         return $this;
     }
