@@ -22,3 +22,40 @@ userPassword: 123456
 mail: iboukhari@sqli.com
 displayName: Issam BOUKHARI
 
+
+
+# User: Oussama ELAMRANI
+dn: cn=oelamrani,ou=users,dc=ldaplocal,dc=com
+objectClass: inetOrgPerson
+cn: oelamrani
+sn: oelamrani
+userPassword: 123456
+mail: oelamrani@sqli.com
+displayName: Oussama ELAMRANI
+
+# User: Anas AOUISSI
+dn: cn=aaouissi,ou=users,dc=ldaplocal,dc=com
+objectClass: inetOrgPerson
+cn: aaouissi
+sn: aaouissi
+userPassword: 123456
+mail: aaouissi@sqli.com
+displayName: Anas AOUISSI
+
+# User: Abderehman SALMI
+dn: cn=asalmi,ou=users,dc=ldaplocal,dc=com
+objectClass: inetOrgPerson
+cn: asalmi
+sn: asalmi
+userPassword: 123456
+mail: asalmi@sqli.com
+displayName: Abderehman SALMI
+
+# User: Yassine TBIBI
+dn: cn=ytbibi,ou=users,dc=ldaplocal,dc=com
+objectClass: inetOrgPerson
+cn: ytbibi
+sn: tbibi
+userPassword: 123456
+mail: ytbibi@sqli.com
+displayName: Yassine TBIBI

@@ -12,8 +12,15 @@ use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 
+/**
+ * @implements UserProviderInterface<LdapUser>
+ */
 final readonly class LdapUserProvider implements UserProviderInterface
 {
+
+    /**
+     * @param array<int, array{group_name: string, equivalent_roles: string}> $roleMapping
+     */
     public function __construct(
         private Ldap $ldap,
         #[Autowire(env: 'LDAP_BASE_DN')]
@@ -56,6 +63,10 @@ final readonly class LdapUserProvider implements UserProviderInterface
         );
     }
 
+
+    /**
+     * @return string[]
+     */
     private function fetchRoles(string $identifier): array
     {
         $query = \sprintf('(member=cn=%s,ou=users,%s)', $identifier, $this->baseDn);

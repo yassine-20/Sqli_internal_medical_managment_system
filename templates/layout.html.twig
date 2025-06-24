@@ -135,14 +135,14 @@
         </nav>
 
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <a href="{{ path('app_home') }}" class="brand-link">
-                <img src="{{ asset('img/logo.jpg') }}"
-                     alt="AdminLTE Logo"
-                     class="brand-image img-circle elevation-3"
-                     style="opacity: .8"
-                />
-                <span class="brand-text font-weight-light">Medical Management</span>
-            </a>
+{#            <a href="{{ path('app_home') }}" class="brand-link">#}
+{#                <img src="{{ asset('img/logo.jpg') }}"#}
+{#                     alt="AdminLTE Logo"#}
+{#                     class="brand-image img-circle elevation-3"#}
+{#                     style="opacity: .8"#}
+{#                />#}
+{#                <span class="brand-text font-weight-light">Medical Management</span>#}
+{#            </a>#}
 
             <div class="sidebar">
                 <div class="user-panel mt-3 pb-3 mb-3 d-flex">
@@ -217,18 +217,18 @@
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="{{ path('hr_index') }}" class="nav-link {{ app.request.get('_route') == 'hr_index' ? 'active' : '' }}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>Overview</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ path('hr_calendar') }}" class="nav-link {{ app.request.get('_route') == 'hr_calendar' ? 'active' : '' }}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>HR Calendar</p>
-                                    </a>
-                                </li>
+{#                                <li class="nav-item">#}
+{#                                    <a href="{{ path('hr_index') }}" class="nav-link {{ app.request.get('_route') == 'hr_index' ? 'active' : '' }}">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>Overview</p>#}
+{#                                    </a>#}
+{#                                </li>#}
+{#                                <li class="nav-item">#}
+{#                                    <a href="{{ path('hr_calendar') }}" class="nav-link {{ app.request.get('_route') == 'hr_calendar' ? 'active' : '' }}">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>HR Calendar</p>#}
+{#                                    </a>#}
+{#                                </li>#}
                                 <li class="nav-item">
                                     <a href="#" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
@@ -279,14 +279,14 @@
                             </a>
                         </li>
                          #
-                        {% if is_granted('ROLE_TLRH') %}
-                            <li class="nav-item">
-                                <a href="{{ path('hr_index') }}" class="nav-link">
-                                    <i class="nav-icon fas fa-user-shield"></i>
-                                    <p>Espace Admin</p>
-                                </a>
-                            </li>
-                        {% endif %}
+{#                        {% if is_granted('ROLE_TLRH') %}#}
+{#                            <li class="nav-item">#}
+{#                                <a href="{{ path('hr_index') }}" class="nav-link">#}
+{#                                    <i class="nav-icon fas fa-user-shield"></i>#}
+{#                                    <p>Espace Admin</p>#}
+{#                                </a>#}
+{#                            </li>#}
+{#                        {% endif %}#}
 
                     </ul>
                 </nav>
@@ -336,9 +336,9 @@
             <li class="nav-item">
                 <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
             </li>
-            <li class="nav-item d-none d-sm-inline-block">
-                <a href="{{ path('app_home') }}" class="nav-link">Home</a>
-            </li>
+{#            <li class="nav-item d-none d-sm-inline-block">#}
+{#                <a href="{{ path('app_home') }}" class="nav-link">Home</a>#}
+{#            </li>#}
         </ul>
 
         <ul class="navbar-nav ml-auto">
