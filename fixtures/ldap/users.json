@@ -55,5 +55,97 @@
                 "inetOrgPerson"
             ]
         }
+    },
+    {
+        "dn": "cn=oelamrani,ou=users,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "oelamrani"
+            ],
+            "sn": [
+                "oelamrani"
+            ],
+            "userPassword": [
+                "123456"
+            ],
+            "mail": [
+                "oelamrani@sqli.com"
+            ],
+            "displayName": [
+                "Oussama ELAMRANI"
+            ],
+            "objectClass": [
+                "inetOrgPerson"
+            ]
+        }
+    },
+    {
+        "dn": "cn=aaouissi,ou=users,dc=ldaplocal,dc=co",
+        "attributes": {
+            "cn": [
+                "aaouissi"
+            ],
+            "sn": [
+                "aaouissi"
+            ],
+            "userPassword": [
+                "123456"
+            ],
+            "mail": [
+                "aaouissi@sqli.com"
+            ],
+            "displayName": [
+                "Anas AOUISSI"
+            ],
+            "objectClass": [
+                "inetOrgPerson"
+            ]
+        }
+    },
+    {
+        "dn": "cn=asalmi,ou=users,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "asalmi"
+            ],
+            "sn": [
+                "asalmi"
+            ],
+            "userPassword": [
+                "123456"
+            ],
+            "mail": [
+                "asalmi@sqli.com"
+            ],
+            "displayName": [
+                "Abderehman SALMI"
+            ],
+            "objectClass": [
+                "inetOrgPerson"
+            ]
+        }
+    },
+    {
+        "dn": "cn=ytbibi,ou=users,dc=ldaplocal,dc=com",
+        "attributes": {
+            "cn": [
+                "ytbibi"
+            ],
+            "sn": [
+                "ytbibi"
+            ],
+            "userPassword": [
+                "123456"
+            ],
+            "mail": [
+                "ytbibi@sqli.com"
+            ],
+            "displayName": [
+                "Yassine TBIBI"
+            ],
+            "objectClass": [
+                "inetOrgPerson"
+            ]
+        }
     }
 ]
