@@ -53,11 +53,11 @@ migrations: ## Run Doctrine database migrations
 
 drop-database: ## Drop the database
 	@echo "Dropping the database ..."
-	$(PHP_EXEC) bin/console doctrine:database:drop -f
+	$(PHP_EXEC) php bin/console doctrine:database:drop -f
 
 create-database: ## Create the database
 	@echo "Creating new database instance ..."
-	$(PHP_EXEC) bin/console doctrine:database:create
+	$(PHP_EXEC) php bin/console doctrine:database:create
 
 clean: stop down ## Stop and remove all Docker containers, networks, and volumes
 	docker network prune -f
