@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Form\Type;
+
+use App\DTO\AppointmentInput;
+use App\DTO\Collaborator;
+use App\DTO\Doctor;
+use App\Enum\VisitType;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+class AppointmentType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('collaborator', ChoiceType::class, [
+                'choices' => $options['collaborators'],
+                'choice_value' => 'cn',
+                'choice_label' => fn (?Collaborator $collaborator): string => $collaborator ? $collaborator->displayName : '',
+                'choice_attr' => fn (?Collaborator $collaborator): array => $collaborator ? ['class' => 'collab-'.strtolower($collaborator->cn)] : [],
+                'placeholder' => 'select an collab',
+                'required' => true,
+                'label' => 'Collaborator *',
+            ])
+            ->add('doctor', ChoiceType::class, [
+                'choices' => $options['doctors'],
+                'choice_value' => 'cn',
+                'choice_label' => fn (?Doctor $doctor): string => $doctor ? $doctor->displayName : '',
+                'placeholder' => 'select an doctor',
+                'required' => true,
+                'label' => 'Doctor *',
+            ])
+            ->add('visitDate', DateTimeType::class, [
+                'widget' => 'single_text',
+                'label' => 'Date & time *',
+            ])
+            ->add('visitType', ChoiceType::class, [
+                'choices' => VisitType::choices(),
+                'placeholder' => 'select a type',
+                'required' => true,
+                'label' => 'Type de visite *',
+            ]);
+
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => AppointmentInput::class,
+            'collaborators' => [],
+            'doctors' => [],
+        ]);
+    }
+}
