@@ -10,5 +10,4 @@ class GetAllDoctorsHandler
     {
         return $query->get();
     }
-
 }

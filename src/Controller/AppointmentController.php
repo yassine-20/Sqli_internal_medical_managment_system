@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Appointment\Command\AddAppointmentCommand;
+use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
 use App\Appointment\Command\Handler\DefaultHandler;
 use App\Appointment\Query\GetAllAppointmentsQuery;
@@ -131,18 +132,21 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // apres l'ajoute d'un list il faux changer la requete depuis get a post dans la fonction delete
-
-    #[Route('/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function deleteAppointment(int $id): Response
+    #[Route('/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function deleteAppointment(Request $request, int $id, AppointmentInput $dto): Response
     {
+        if (!$this->isCsrfTokenValid('delete_appointment_'.$id, $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token');
+        }
+
         $appointment = $this->appointmentRepository->find($id);
+
         if (!$appointment) {
             throw $this->createNotFoundException('Appointment not found');
         }
 
-        $this->entityManager->remove($appointment);
-        $this->entityManager->flush();
+        $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $id);
+        $this->addHandler->handle($command, $dto);
 
         $this->addFlash('success', 'Appointment deleted');
 

@@ -30,5 +30,4 @@ enum VisitType: string
             array_map(fn (self $type) => $type->value, self::cases())
         );
     }
-
 }

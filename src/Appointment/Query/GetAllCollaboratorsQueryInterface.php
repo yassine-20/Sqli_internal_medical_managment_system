@@ -10,5 +10,4 @@ interface GetAllCollaboratorsQueryInterface
      * @return Collaborator[]
      */
     public function get(): array;
-
 }

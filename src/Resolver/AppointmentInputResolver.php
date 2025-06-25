@@ -9,7 +9,6 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
 class AppointmentInputResolver implements ValueResolverInterface
 {
-
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         if (AppointmentInput::class === $argument->getType()) {
