@@ -124,7 +124,7 @@ class AppointmentController extends AbstractController
 
             $this->addFlash('success', 'Appointment successfully updated');
 
-            return $this->redirectToRoute('app.appointment.show', ['id' => $id]);
+            return $this->redirectToRoute('app.appointment.list');
         }
 
         return $this->render('hr/appointment/edit_appointment.html.twig', [
