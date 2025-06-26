@@ -17,12 +17,14 @@ use App\Appointment\Query\Handler\GetAppointmentByIdHandler;
 use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Repository\AppointmentRepository;
+use App\Resolver\AppointmentInputResolver;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use App\Transformer\UserTransformer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -132,21 +134,24 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function deleteAppointment(Request $request, int $id, AppointmentInput $dto): Response
-    {
-        if (!$this->isCsrfTokenValid('delete_appointment_'.$id, $request->request->get('_token'))) {
+    #[Route(
+        path: '/delete/{inputAppointment}',
+        name: 'delete',
+        requirements: ['inputAppointment' => '\d+'],
+        methods: ['POST', 'GET'],
+    )]
+    public function deleteAppointment(
+        Request $request,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)]
+        AppointmentInput $inputAppointment,
+    ): Response {
+        if (!$this->isCsrfTokenValid('delete_appointment_'.$inputAppointment->id, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token');
         }
 
-        $appointment = $this->appointmentRepository->find($id);
+        $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $inputAppointment->id);
 
-        if (!$appointment) {
-            throw $this->createNotFoundException('Appointment not found');
-        }
-
-        $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $id);
-        $this->addHandler->handle($command, $dto);
+        $this->addHandler->handle($command, $inputAppointment);
 
         $this->addFlash('success', 'Appointment deleted');
 
