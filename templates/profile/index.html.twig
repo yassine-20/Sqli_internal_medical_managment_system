@@ -24,7 +24,7 @@
             <div class="row">
                 <div class="col-md-8">
                     <!-- Profile Information Card -->
-                    <div class="card card-primary">
+                    <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">
                                 <i class="fas fa-user mr-2"></i>
@@ -36,13 +36,15 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label><strong>Nom d'affichage :</strong></label>
-                                        <p class="form-control-static">{{ displayName }}</p>
+                                        <p class="form-control-static">{{ app.user.entry.attribute('displayName')[0] }}</p>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label><strong>Email :</strong></label>
-                                        <p class="form-control-static">{{ email }}</p>
+                                        <p class="form-control-static">
+                                            {{ app.user.entry.attribute('mail')[0] }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -50,7 +52,7 @@
                     </div>
 
                     <!-- Appointment History Card -->
-                    <div class="card card-info">
+                    <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">
                                 <i class="fas fa-calendar-check mr-2"></i>
@@ -77,7 +79,7 @@
                                         <tbody>
                                         {% for appointment in appointments %}
                                             <tr>
-                                                <td>{{ appointment.doctorName }}</td>
+                                                <td>xxx</td>
                                                 <td>
                                                     <span class="badge badge-secondary">
                                                         {{ appointment.visitType }}
@@ -85,10 +87,10 @@
                                                 </td>
                                                 <td>
                                                     <i class="fas fa-clock mr-1"></i>
-                                                    {{ appointment.visitDateTime|date('d/m/Y H:i') }}
+                                                    {{ appointment.visitDate|date('d/m/Y H:i') }}
                                                 </td>
                                                 <td>
-                                                    {% set statusClass = 'secondary' %}
+                                                    {#{% set statusClass = 'secondary' %}
                                                     {% if appointment.status == 'completed' %}
                                                         {% set statusClass = 'success' %}
                                                     {% elseif appointment.status == 'cancelled' %}
@@ -98,7 +100,7 @@
                                                     {% endif %}
                                                     <span class="badge badge-{{ statusClass }}">
                                                         {{ appointment.status }}
-                                                    </span>
+                                                    </span>#}
                                                 </td>
                                             </tr>
                                         {% endfor %}
@@ -113,7 +115,7 @@
                 <!-- Side Panel -->
                 <div class="col-md-4">
                     <!-- Statistics Card -->
-                    <div class="card card-info">
+                    <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">
                                 <i class="fas fa-chart-pie mr-2"></i>
@@ -139,7 +141,7 @@
                                     <div class="info-box-content">
                                         <span class="info-box-text">Terminés</span>
                                         <span class="info-box-number">
-                                            {{ appointments|filter(a => a.status == 'completed')|length }}
+                                            {#{{ appointments|filter(a => a.status == 'completed')|length }}#}
                                         </span>
                                     </div>
                                 </div>
