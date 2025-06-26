@@ -1,0 +1,162 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0">Mon Profil</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ path('app_dashboard') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Profil</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- Profile Information Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-user mr-2"></i>
+                                Informations du Profil
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label><strong>Nom d'affichage :</strong></label>
+                                        <p class="form-control-static">{{ app.user.entry.attribute('displayName')[0] }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label><strong>Email :</strong></label>
+                                        <p class="form-control-static">
+                                            {{ app.user.entry.attribute('mail')[0] }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Appointment History Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-calendar-check mr-2"></i>
+                                Historique des rendez-vous
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            {% if appointments is empty %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    Aucun rendez-vous passé trouvé.
+                                </div>
+                            {% else %}
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-striped">
+                                        <thead class="table-dark">
+                                        <tr>
+                                            <th><i class="fas fa-user-md mr-1"></i>Médecin</th>
+                                            <th><i class="fas fa-stethoscope mr-1"></i>Type</th>
+                                            <th><i class="fas fa-calendar mr-1"></i>Date</th>
+                                            <th><i class="fas fa-flag mr-1"></i>Statut</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for appointment in appointments %}
+                                            <tr>
+                                                <td>xxx</td>
+                                                <td>
+                                                    <span class="badge badge-secondary">
+                                                        {{ appointment.visitType }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-clock mr-1"></i>
+                                                    {{ appointment.visitDate|date('d/m/Y H:i') }}
+                                                </td>
+                                                <td>
+                                                    {#{% set statusClass = 'secondary' %}
+                                                    {% if appointment.status == 'completed' %}
+                                                        {% set statusClass = 'success' %}
+                                                    {% elseif appointment.status == 'cancelled' %}
+                                                        {% set statusClass = 'danger' %}
+                                                    {% elseif appointment.status == 'pending' %}
+                                                        {% set statusClass = 'warning' %}
+                                                    {% endif %}
+                                                    <span class="badge badge-{{ statusClass }}">
+                                                        {{ appointment.status }}
+                                                    </span>#}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side Panel -->
+                <div class="col-md-4">
+                    <!-- Statistics Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-chart-pie mr-2"></i>
+                                Statistiques
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-info">
+                                    <i class="fas fa-calendar-check"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Total Rendez-vous</span>
+                                    <span class="info-box-number">{{ appointments|length }}</span>
+                                </div>
+                            </div>
+
+                            {% if appointments is not empty %}
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-success">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Terminés</span>
+                                        <span class="info-box-number">
+                                            {#{{ appointments|filter(a => a.status == 'completed')|length }}#}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block costum_javascripts %}
+    <script>
+        // Add any custom JavaScript for the profile page here
+        console.log('Profile page loaded');
+    </script>
+{% endblock %}
