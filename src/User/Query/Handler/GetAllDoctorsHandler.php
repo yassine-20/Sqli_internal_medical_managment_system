@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Appointment\Query\Handler;
+namespace App\User\Query\Handler;
 
-use App\Appointment\Query\GetAllDoctorsQueryInterface;
+use App\User\Query\GetAllDoctorsQueryInterface;
 
 class GetAllDoctorsHandler
 {

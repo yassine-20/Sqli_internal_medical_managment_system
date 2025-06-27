@@ -7,22 +7,23 @@ use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
 use App\Appointment\Command\Handler\DefaultHandler;
 use App\Appointment\Query\GetAllAppointmentsQuery;
-use App\Appointment\Query\GetAllCollaboratorsQuery;
-use App\Appointment\Query\GetAllDoctorsQuery;
 use App\Appointment\Query\GetAppointmentByIdQuery;
 use App\Appointment\Query\Handler\GetAllAppointmentsHandler;
-use App\Appointment\Query\Handler\GetAllCollaboratorsHandler;
-use App\Appointment\Query\Handler\GetAllDoctorsHandler;
 use App\Appointment\Query\Handler\GetAppointmentByIdHandler;
 use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Repository\AppointmentRepository;
+use App\Resolver\AppointmentInputResolver;
 use App\Security\Ldap\LdapEntryProviderInterface;
-use App\Transformer\UserTransformer;
+use App\User\Query\GetAllCollaboratorsQuery;
+use App\User\Query\GetAllDoctorsQuery;
+use App\User\Query\Handler\GetAllCollaboratorsHandler;
+use App\User\Query\Handler\GetAllDoctorsHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -69,8 +70,9 @@ class AppointmentController extends AbstractController
     }
 
     #[Route('/add', name: 'add')]
-    public function addAppointment(Request $request, AppointmentInput $dto): Response
-    {
+    public function addAppointment(
+        Request $request,
+    ): Response {
         $collaborators = $this->collaboratorsHandler->handle(
             new GetAllCollaboratorsQuery($this->ldapEntryProvider)
         );
@@ -78,8 +80,8 @@ class AppointmentController extends AbstractController
         $doctors = $this->doctorsHandler->handle(
             new GetAllDoctorsQuery($this->ldapEntryProvider)
         );
-
-        $form = $this->createForm(AppointmentType::class, $dto, [
+        $appointment = new AppointmentInput();
+        $form = $this->createForm(AppointmentType::class, $appointment, [
             'collaborators' => $collaborators,
             'doctors' => $doctors,
         ]);
@@ -87,7 +89,7 @@ class AppointmentController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $command = new AddAppointmentCommand($this->entityManager, $this->mapper);
-            $this->addHandler->handle($command, $dto);
+            $this->addHandler->handle($command, $appointment);
 
             $this->addFlash('success', 'appointments successfully added');
 
@@ -99,28 +101,33 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/edit/{id}', name: 'edit', requirements: ['id' => '\d+'])]
-    public function editAppointment(int $id, Request $request, AppointmentInput $dto): Response
-    {
-        $appointment = $this->appointmentRepository->find($id);
+    #[Route(
+        path: '/edit/{inputAppointment}',
+        name: 'edit',
+        requirements: ['inputAppointment' => '\d+'],
+        methods: ['GET', 'POST']
+    )]
+    public function editAppointment(
+        Request $request,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)]
+        AppointmentInput $inputAppointment,
+    ): Response {
+        $doctors = $this->doctorsHandler->handle(
+            new GetAllDoctorsQuery($this->ldapEntryProvider)
+        );
+        $collaborators = $this->collaboratorsHandler->handle(
+            new GetAllCollaboratorsQuery($this->ldapEntryProvider)
+        );
 
-        $dto->collaborator = UserTransformer::fromCn($appointment->getCollaboratorCn());
-        $dto->doctor = UserTransformer::fromCn($appointment->getDoctor());
-        $dto->visitType = $appointment->getVisitType();
-        $dto->visitDate = $appointment->getVisitDate();
-
-        $collaborators = $this->collaboratorsHandler->handle(new GetAllCollaboratorsQuery($this->ldapEntryProvider));
-        $doctors = $this->doctorsHandler->handle(new GetAllDoctorsQuery($this->ldapEntryProvider));
-
-        $form = $this->createForm(AppointmentType::class, $dto, [
+        $form = $this->createForm(AppointmentType::class, $inputAppointment, [
             'collaborators' => $collaborators,
             'doctors' => $doctors,
         ]);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $command = new EditAppointmentCommand($this->entityManager, $this->mapper, $id);
-            $this->addHandler->handle($command, $dto);
+            $command = new EditAppointmentCommand($this->entityManager, $this->mapper);
+            $this->addHandler->handle($command, $inputAppointment);
 
             $this->addFlash('success', 'Appointment successfully updated');
 
@@ -132,22 +139,22 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/delete/{id}', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function deleteAppointment(Request $request, int $id, AppointmentInput $dto): Response
-    {
-        if (!$this->isCsrfTokenValid('delete_appointment_'.$id, $request->request->get('_token'))) {
+    #[Route(
+        path: '/delete/{inputAppointment}',
+        name: 'delete',
+        requirements: ['inputAppointment' => '\d+'],
+        methods: ['POST', 'GET'],
+    )]
+    public function deleteAppointment(
+        Request $request,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)]
+        AppointmentInput $inputAppointment,
+    ): Response {
+        if (!$this->isCsrfTokenValid('delete_appointment_'.$inputAppointment->id, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token');
         }
-
-        $appointment = $this->appointmentRepository->find($id);
-
-        if (!$appointment) {
-            throw $this->createNotFoundException('Appointment not found');
-        }
-
-        $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $id);
-        $this->addHandler->handle($command, $dto);
-
+        $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $inputAppointment->id);
+        $this->addHandler->handle($command, $inputAppointment);
         $this->addFlash('success', 'Appointment deleted');
 
         return $this->redirectToRoute('app.appointment.list');

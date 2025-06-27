@@ -48,11 +48,11 @@
                                     <a class="btn btn-primary btn-sm" href="{{ path('app.appointment.show', {id: appointment.id}) }}">
                                         <i class="fas fa-folder"></i> View
                                     </a>
-                                    <a class="btn btn-info btn-sm" href="{{ path('app.appointment.edit', {id: appointment.id}) }}">
+                                    <a class="btn btn-info btn-sm" href="{{ path('app.appointment.edit', {inputAppointment: appointment.id}) }}">
                                         <i class="fas fa-pencil-alt"></i> Edit
                                     </a>
                                     <form method="post"
-                                          action="{{ path('app.appointment.delete', {id: appointment.id}) }}"
+                                          action="{{ path('app.appointment.delete', {inputAppointment: appointment.id}) }}"
                                           style="display: inline"
                                           onsubmit="return confirm('Are you sure you want to delete this appointment?');">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete_appointment_' ~ appointment.id) }}">

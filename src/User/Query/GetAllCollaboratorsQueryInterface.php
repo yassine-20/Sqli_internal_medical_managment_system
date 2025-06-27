@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Appointment\Query;
+namespace App\User\Query;
 
 use App\DTO\Collaborator;
 
