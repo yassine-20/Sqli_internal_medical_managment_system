@@ -27,7 +27,7 @@ use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/appointment', name: 'app.appointment.')]
+#[Route('/appointments', name: 'app.appointment.')]
 class AppointmentController extends AbstractController
 {
     public function __construct(
@@ -54,7 +54,7 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]
+    #[Route('/{id}/view', name: 'show', requirements: ['id' => '\d+'])]
     public function show(int $id): Response
     {
         $query = new GetAppointmentByIdQuery($id, $this->appointmentRepository);
@@ -102,7 +102,7 @@ class AppointmentController extends AbstractController
     }
 
     #[Route(
-        path: '/edit/{inputAppointment}',
+        path: '/{inputAppointment}/edit',
         name: 'edit',
         requirements: ['inputAppointment' => '\d+'],
         methods: ['GET', 'POST']
@@ -140,10 +140,10 @@ class AppointmentController extends AbstractController
     }
 
     #[Route(
-        path: '/delete/{inputAppointment}',
+        path: '/{inputAppointment}/delete',
         name: 'delete',
         requirements: ['inputAppointment' => '\d+'],
-        methods: ['POST', 'GET'],
+        methods: ['POST'],
     )]
     public function deleteAppointment(
         Request $request,
@@ -153,8 +153,10 @@ class AppointmentController extends AbstractController
         if (!$this->isCsrfTokenValid('delete_appointment_'.$inputAppointment->id, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token');
         }
+
         $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $inputAppointment->id);
         $this->addHandler->handle($command, $inputAppointment);
+
         $this->addFlash('success', 'Appointment deleted');
 
         return $this->redirectToRoute('app.appointment.list');

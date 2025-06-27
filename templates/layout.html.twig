@@ -294,12 +294,14 @@
         </aside>
 
         <div class="content-wrapper">
+            <div class="container-fluid">
             {% for message in app.flashes('success') %}
                 <div class="alert alert-success alert-dismissible fade show">
                     {{ message }}
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
             {% endfor %}
+            </div>
             {% block content %}{% endblock %}
         </div>
 
