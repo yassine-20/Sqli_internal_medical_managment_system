@@ -7,7 +7,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-primary"><i class="fas fa-user-plus mr-2"></i>Add an appointment</h1>
+                    <h1><i class="fa-solid fa-calendar-plus"></i> Planifier une nouvelle visite médicale</h1>
                 </div>
                 <div class="col-sm-6">
                 </div>
@@ -17,22 +17,15 @@
 
     <section class="content">
         <div class="container-fluid">
-            <div class="card card-success">
+            <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-plus-circle mr-2"></i>Add appointment form</h3>
+                    <h3 class="card-title"><i class="fas fa-plus-circle mr-2"></i>Nouveau</h3>
                     <div class="card-tools">
                         <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
                         <button type="button" class="btn btn-tool" data-card-widget="maximize"><i class="fas fa-expand"></i></button>
                     </div>
                 </div>
                 <div class="card-body">
-
-                    {% for message in app.flashes('success') %}
-                        <div class="alert alert-success alert-dismissible fade show">
-                            {{ message }}
-                            <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        </div>
-                    {% endfor %}
                     {% for message in app.flashes('error') %}
                         <div class="alert alert-danger alert-dismissible fade show">
                             {{ message }}
@@ -65,7 +58,7 @@
                         {{ form_errors(form.visitType) }}
                     </div>
 
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn btn-outline-primary">
                         <i class="fas fa-save mr-1"></i> Save
                     </button>
 
@@ -74,31 +67,7 @@
             </div>
         </div>
     </section>
-
-    <!-- Modal de confirmation -->
-    <div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header bg-success">
-                    <h5 class="modal-title">Confirm registration</h5>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to book this appointment?/p>
-                    <p><strong>Collaborator :</strong> <span id="modalCollaborator"></span></p>
-                    <p><strong>Doctor :</strong> <span id="modalDoctor"></span></p>
-                    <p><strong>Date & Time :</strong> <span id="modalDatetime"></span></p>
-                    <p><strong>Type :</strong> <span id="modalVisitType"></span></p>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-dismiss="modal">Annuler</button>
-                    <button class="btn btn-success" id="confirmSubmit">Confirmer</button>
-                </div>
-            </div>
-        </div>
-    </div>
 {% endblock %}
-
 {% block custom_javascripts %}
     <script src="{{ asset('controllers/add-appointment.js') }}">
 {% endblock %}

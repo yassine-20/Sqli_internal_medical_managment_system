@@ -35,7 +35,6 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
         return \reset($entries);
     }
 
-
     /**
      * @return Entry[]
      */

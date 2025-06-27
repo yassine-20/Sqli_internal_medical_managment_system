@@ -9,8 +9,6 @@ use Symfony\Component\ObjectMapper\Attribute\Map;
 #[Map(target: Appointment::class)]
 class AppointmentInput
 {
-
-
     #[Map(target: 'collaboratorCn', transform: [UserTransformer::class, 'toCn'])]
     public ?User $collaborator = null;
 
@@ -22,4 +20,6 @@ class AppointmentInput
 
     #[Map(target: 'visitDate')]
     public ?\DateTimeInterface $visitDate = null;
+
+    public string $identifier;
 }

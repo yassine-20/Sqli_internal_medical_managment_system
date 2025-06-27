@@ -2,8 +2,6 @@
 
 namespace App\Appointment\Command;
 
-
-
 use App\DTO\AppointmentInput;
 
 interface AppointmentCommandInterface
