@@ -7,7 +7,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-primary"><i class="fas fa-user-edit mr-2"></i>Edit appointment</h1>
+                    <h1 class="m-0"><i class="fa-regular fa-calendar-check"></i> Mettre à jour la visite médicale</h1>
                 </div>
                 <div class="col-sm-6">
                 </div>
@@ -17,13 +17,9 @@
 
     <section class="content">
         <div class="container-fluid">
-            <div class="card card-warning">
+            <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-edit mr-2"></i>Edit appointment form</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
-                        <button type="button" class="btn btn-tool" data-card-widget="maximize"><i class="fas fa-expand"></i></button>
-                    </div>
+                    <h3 class="card-title"><i class="fas fa-edit mr-2"></i> Modifier</h3>
                 </div>
                 <div class="card-body">
 
@@ -65,7 +61,7 @@
                         {{ form_errors(form.visitType) }}
                     </div>
 
-                    <button type="submit" class="btn btn-warning">
+                    <button type="submit" class="btn btn-outline-primary">
                         <i class="fas fa-save mr-1"></i> Update
                     </button>
 
