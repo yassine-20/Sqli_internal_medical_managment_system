@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Appointment\Query;
+namespace App\User\Query;
 
-use App\DTO\Doctor;
+use App\DTO\Collaborator;
 use App\Security\Ldap\LdapEntryProviderInterface;
 
-readonly class GetAllDoctorsQuery implements GetAllDoctorsQueryInterface
+readonly class GetAllCollaboratorsQuery implements GetAllCollaboratorsQueryInterface
 {
     public function __construct(
         private LdapEntryProviderInterface $ldapEntryProvider,
@@ -14,9 +14,9 @@ readonly class GetAllDoctorsQuery implements GetAllDoctorsQueryInterface
 
     public function get(): array
     {
-        $entries = $this->ldapEntryProvider->getUsersByGroup('DOCTOR');
+        $entries = $this->ldapEntryProvider->getUsersByGroup('USER');
 
-        return array_map(fn ($e) => new Doctor(
+        return array_map(fn ($e) => new Collaborator(
             $e->getAttribute('displayName')[0] ?? $e->getAttribute('cn')[0],
             $e->getAttribute('mail')[0] ?? '',
             $e->getAttribute('cn')[0]

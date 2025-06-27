@@ -23,6 +23,7 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/ValueObject/'
+            - '../src/DTO/'
             - '../src/Kernel.php'
     
     Symfony\Component\Ldap\Ldap:

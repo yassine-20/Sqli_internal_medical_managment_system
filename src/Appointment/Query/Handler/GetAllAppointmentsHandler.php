@@ -5,11 +5,9 @@ namespace App\Appointment\Query\Handler;
 use App\Appointment\Query\GetAllAppointmentsQueryInterface;
 use App\Entity\Appointment;
 
-
 readonly class GetAllAppointmentsHandler
 {
     public function __construct(
-
     ) {
     }
 
