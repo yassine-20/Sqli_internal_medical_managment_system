@@ -3,9 +3,10 @@
 namespace App\Controller;
 
 use App\Appointment\Command\AddAppointmentCommand;
+use App\Appointment\Command\AppointmentCommandInterface;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
-use App\Appointment\Command\Handler\DefaultHandler;
+use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
 use App\Appointment\Query\GetAllAppointmentsQuery;
 use App\Appointment\Query\GetAppointmentByIdQuery;
 use App\Appointment\Query\Handler\GetAllAppointmentsHandler;
@@ -21,6 +22,7 @@ use App\User\Query\Handler\GetAllCollaboratorsHandler;
 use App\User\Query\Handler\GetAllDoctorsHandler;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
@@ -31,7 +33,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class AppointmentController extends AbstractController
 {
     public function __construct(
-        private readonly DefaultHandler $addHandler,
+        private readonly AppointmentCommandHandlerInterface $addHandler,
         private readonly GetAllAppointmentsHandler $getAllHandler,
         private readonly GetAppointmentByIdHandler $getByIdHandler,
         private readonly EntityManagerInterface $entityManager,
@@ -147,14 +149,16 @@ class AppointmentController extends AbstractController
     )]
     public function deleteAppointment(
         Request $request,
-        #[ValueResolver(resolver: AppointmentInputResolver::class)]
-        AppointmentInput $inputAppointment,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)] AppointmentInput $inputAppointment,
+        #[Autowire(service: DeleteAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
-        if (!$this->isCsrfTokenValid('delete_appointment_'.$inputAppointment->id, $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid(
+            'delete_appointment_'.$inputAppointment->identifier,
+            $request->request->get('_token'),
+        )) {
             throw $this->createAccessDeniedException('Invalid CSRF token');
         }
 
-        $command = new DeleteAppointmentCommand($this->entityManager, $this->mapper, $inputAppointment->id);
         $this->addHandler->handle($command, $inputAppointment);
 
         $this->addFlash('success', 'Appointment deleted');

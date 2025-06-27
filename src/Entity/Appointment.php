@@ -15,7 +15,7 @@ class Appointment
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Map(if: false)]
+    #[Map(target: 'identifier')]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]

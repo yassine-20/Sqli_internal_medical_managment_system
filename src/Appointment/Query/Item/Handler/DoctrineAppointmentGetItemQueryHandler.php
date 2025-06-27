@@ -20,14 +20,15 @@ final readonly class DoctrineAppointmentGetItemQueryHandler implements Appointme
     public function handle(AppointmentQueryGetItemInterface $query): AppointmentInput
     {
         $repository = $this->manager->getRepository(Appointment::class);
+        /** @var Appointment|null $appointment */
         $appointment = $repository->find($query->getIdentifier());
 
         if (!$appointment) {
             throw new NotFoundHttpException('No such object found.');
         }
 
+        /** @var AppointmentInput $dto */
         $dto = $this->objectMapper->map($appointment);
-        $dto->id = $appointment->getId();
 
         return $dto;
     }

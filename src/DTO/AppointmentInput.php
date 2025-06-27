@@ -21,5 +21,5 @@ class AppointmentInput
     #[Map(target: 'visitDate')]
     public ?\DateTimeInterface $visitDate = null;
 
-
+    public string $identifier;
 }
