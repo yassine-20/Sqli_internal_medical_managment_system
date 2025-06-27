@@ -2,27 +2,39 @@
 
 namespace App\Entity;
 
+use App\DTO\AppointmentInput;
+use App\Mapper\AppointmentToDtoMapper;
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\ObjectMapper\Attribute\Map;
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
+#[Map(target: AppointmentInput::class)]
 class Appointment
 {
+
+
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'collaborator', transform: AppointmentToDtoMapper::class)]
     private ?string $collaboratorCn = null;
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'doctor', transform: AppointmentToDtoMapper::class)]
     private ?string $doctor = null;
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'visitType')]
     private ?string $visitType = null;
 
     #[ORM\Column]
+    #[Map(target: 'visitDate')]
     private ?\DateTime $visitDate = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]

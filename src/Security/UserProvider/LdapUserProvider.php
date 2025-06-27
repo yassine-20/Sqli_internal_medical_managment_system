@@ -17,7 +17,6 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
  */
 final readonly class LdapUserProvider implements UserProviderInterface
 {
-
     /**
      * @param array<int, array{group_name: string, equivalent_roles: string}> $roleMapping
      */
@@ -62,7 +61,6 @@ final readonly class LdapUserProvider implements UserProviderInterface
             extraFields: ['displayName' => $displayName]
         );
     }
-
 
     /**
      * @return string[]

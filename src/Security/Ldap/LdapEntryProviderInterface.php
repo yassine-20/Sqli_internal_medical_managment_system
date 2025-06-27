@@ -10,8 +10,6 @@ interface LdapEntryProviderInterface
 {
     public function getUserEntry(string $identifier): Entry;
 
-
-
     /**
      * @return Entry[]
      */

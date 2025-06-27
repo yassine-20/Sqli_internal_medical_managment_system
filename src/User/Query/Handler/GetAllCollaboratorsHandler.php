@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Appointment\Query\Handler;
+namespace App\User\Query\Handler;
 
-use App\Appointment\Query\GetAllCollaboratorsQueryInterface;
+use App\User\Query\GetAllCollaboratorsQueryInterface;
 
 class GetAllCollaboratorsHandler
 {
@@ -10,5 +10,4 @@ class GetAllCollaboratorsHandler
     {
         return $query->get();
     }
-
 }

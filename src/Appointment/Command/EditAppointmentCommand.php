@@ -12,14 +12,18 @@ class EditAppointmentCommand extends AbstractAppointmentCommand
     public function __construct(
         EntityManagerInterface $em,
         ObjectMapperInterface $mapper,
-        private readonly int $appointmentId,
     ) {
         parent::__construct($em, $mapper);
     }
 
     public function execute(AppointmentInput $appointment): void
     {
-        $entity = $this->em->getRepository(Appointment::class)->find($this->appointmentId);
+        $entity = $this->em->getRepository(Appointment::class)->find($appointment->id);
+
+        if (!$entity) {
+            throw new \LogicException('Appointment not found');
+        }
+
         $this->mapper->map($appointment, $entity);
         $this->em->flush();
     }
