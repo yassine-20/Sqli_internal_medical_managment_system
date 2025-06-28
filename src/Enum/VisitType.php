@@ -14,12 +14,12 @@ enum VisitType: string
     public function label(): string
     {
         return match ($this) {
-            self::Annual => 'Visite annuelle',
-            self::Spontaneous => 'Visite spontanée',
-            self::Hiring => 'Visite dembauche',
-            self::ProlongedAbsence => 'Absence prolongée',
-            self::Maternity => 'Congé maternité',
-            self::WorkAccident => 'Accident de travail',
+            self::Annual => 'VISITE ANNUELLE',
+            self::Spontaneous => 'VISITE SPONTANÉE',
+            self::Hiring => 'VISITE D\'EMBAUCHE',
+            self::ProlongedAbsence => 'ABSENCE PROLONGÉE',
+            self::Maternity => 'CONGÉ MATERNITÉ',
+            self::WorkAccident => 'ACCIDENT DE TRAVAIL',
         };
     }
 
