@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Appointment\Query;
+namespace App\Appointment\Query\Collection;
 
 interface GetAllAppointmentsQueryInterface
 {
