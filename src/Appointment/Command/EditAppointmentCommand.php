@@ -5,6 +5,7 @@ namespace App\Appointment\Command;
 use App\DTO\AppointmentInput;
 use App\Entity\Appointment;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 class EditAppointmentCommand extends AbstractAppointmentCommand
@@ -18,13 +19,19 @@ class EditAppointmentCommand extends AbstractAppointmentCommand
 
     public function execute(AppointmentInput $appointment): void
     {
-        $entity = $this->em->getRepository(Appointment::class)->find($appointment->id);
+        $appointmentIdentifier = $appointment->identifier;
+
+        /** @var Appointment|null $entity */
+        $entity = $this->em
+            ->getRepository(Appointment::class)
+            ->find($appointmentIdentifier);
 
         if (!$entity) {
-            throw new \LogicException('Appointment not found');
+            throw new NotFoundHttpException('Appointment not found');
         }
 
         $this->mapper->map($appointment, $entity);
+
         $this->em->flush();
     }
 }
