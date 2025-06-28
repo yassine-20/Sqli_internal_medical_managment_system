@@ -39,3 +39,20 @@ services:
                     referrals: false
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    Symfony\Component\HttpFoundation\UriSigner:
+        class: Symfony\Component\HttpFoundation\UriSigner
+        arguments:
+            - '%env(APP_SECRET)%'
+        public: true
+
+    # AppointmentService
+    App\Service\AppointmentService:
+        arguments:
+            $router: '@router'
+            $uriSigner: '@Symfony\Component\HttpFoundation\UriSigner'
+
+    # GenerateLinkCommand
+    App\Command\GenerateLinkCommand:
+        arguments:
+            $appointmentService: '@App\Service\AppointmentService'

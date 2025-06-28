@@ -8,13 +8,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
 class Appointment
 {
-
-
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
@@ -28,6 +24,9 @@ class Appointment
 
     #[ORM\Column]
     private ?\DateTime $visitDate = null;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $confirmed = false;
 
     public function getId(): ?int
     {
@@ -78,6 +77,18 @@ class Appointment
     public function setVisitDate(\DateTime $visitDate): static
     {
         $this->visitDate = $visitDate;
+
+        return $this;
+    }
+
+    public function isConfirmed(): bool
+    {
+        return $this->confirmed;
+    }
+
+    public function setConfirmed(bool $confirmed): static
+    {
+        $this->confirmed = $confirmed;
 
         return $this;
     }

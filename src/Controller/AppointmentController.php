@@ -24,6 +24,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\AppointmentService;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpFoundation\UriSigner;
+
 
 #[Route('/appointment', name: 'app.appointment.')]
 class AppointmentController extends AbstractController
@@ -148,4 +152,83 @@ class AppointmentController extends AbstractController
 
         return $this->redirectToRoute('app.appointment.list');
     }
+
+
+    //for the confirmation link
+    #[Route('/confirm/{appointmentId}', name: 'confirm', requirements: ['appointmentId' => '\\d+'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function confirm(
+        int $appointmentId,
+        Request $request,
+        AppointmentService $appointmentService,
+        UriSigner $uriSigner
+    ): Response {
+        $appointment = $this->appointmentRepository->find($appointmentId);
+
+        if (!$appointment) {
+            throw $this->createNotFoundException('Appointment not found');
+        }
+
+        // to check if the link is valid & signed
+        if (!$uriSigner->checkRequest($request)) {
+            throw new AccessDeniedHttpException('Lien invalide ou expiré.');
+        }
+
+        // to check if the link is expired
+        $expires = $request->query->get('expires');
+        if ($expires && $expires < time()) {
+            throw new AccessDeniedHttpException('Ce lien de confirmation est expiré.');
+        }
+
+        return $this->render('appointment/confirm.html.twig', [
+            'appointment' => $appointment,
+        ]);
+    }
+
+    #[Route('/confirm/{appointmentId}/submit', name: 'confirm_submit', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function confirmSubmit(
+        int $appointmentId,
+        Request $request,
+        AppointmentService $appointmentService // add this here
+    ): Response {
+        $appointment = $this->appointmentRepository->find($appointmentId);
+
+        if (!$appointment) {
+            throw $this->createNotFoundException('Appointment not found');
+        }
+
+        $action = $request->request->get('action');
+        if ($this->isCsrfTokenValid('confirm_' . $appointmentId, $request->request->get('_token'))) {
+            if ($action === 'confirm') {
+                $appointment->setConfirmed(true);
+                $this->addFlash('success', 'Votre présence a été confirmée.');
+            } elseif ($action === 'decline') {
+                $appointment->setConfirmed(false);
+                $this->addFlash('info', 'Vous avez décliné le rendez-vous.');
+            }
+            $this->entityManager->flush();
+        } else {
+            $this->addFlash('error', 'Token invalide. Veuillez réessayer.');
+        }
+
+        // Generate fresh signed URL to redirect with the correct signature & expires param
+        $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
+
+        return $this->redirect($signedUrl);
+    }
+
+
+    //to test the generated link
+    #[Route('/test/generate-link', name: 'test_generate_link')]
+    public function generateLink(AppointmentService $appointmentService): Response
+    {
+        try {
+            $link = $appointmentService->generateConfirmationLink(4);
+            return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
+        } catch (\Exception $e) {
+            return new Response("Error generating link: " . $e->getMessage());
+        }
+    }
+
 }
