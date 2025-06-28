@@ -3,7 +3,9 @@
 namespace App\Entity;
 
 use App\DTO\AppointmentInput;
+use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
+use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
@@ -29,9 +31,9 @@ class Appointment
     #[Map(target: 'doctor', transform: AppointmentToDtoMapper::class)]
     private ?string $doctor = null;
 
-    #[ORM\Column(length: 255)]
-    #[Map(target: 'visitType')]
-    private ?string $visitType = null;
+    #[ORM\Column(enumType: VisitType::class)]
+    #[Map(target: 'visitType', transform: FromVisitTypeEnumTransformer::class)]
+    private ?VisitType $visitType = null;
 
     #[ORM\Column]
     #[Map(target: 'visitDate')]
@@ -69,12 +71,12 @@ class Appointment
         return $this;
     }
 
-    public function getVisitType(): ?string
+    public function getVisitType(): ?VisitType
     {
         return $this->visitType;
     }
 
-    public function setVisitType(string $visitType): static
+    public function setVisitType(VisitType $visitType): static
     {
         $this->visitType = $visitType;
 
