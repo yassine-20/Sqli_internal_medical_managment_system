@@ -17,17 +17,16 @@ use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Repository\AppointmentRepository;
 use App\Security\Ldap\LdapEntryProviderInterface;
+use App\Service\AppointmentService;
 use App\Transformer\UserTransformer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Service\AppointmentService;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpFoundation\UriSigner;
-
 
 #[Route('/appointment', name: 'app.appointment.')]
 class AppointmentController extends AbstractController
@@ -153,15 +152,14 @@ class AppointmentController extends AbstractController
         return $this->redirectToRoute('app.appointment.list');
     }
 
-
-    //for the confirmation link
+    // for the confirmation link
     #[Route('/confirm/{appointmentId}', name: 'confirm', requirements: ['appointmentId' => '\\d+'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function confirm(
         int $appointmentId,
         Request $request,
         AppointmentService $appointmentService,
-        UriSigner $uriSigner
+        UriSigner $uriSigner,
     ): Response {
         $appointment = $this->appointmentRepository->find($appointmentId);
 
@@ -190,7 +188,7 @@ class AppointmentController extends AbstractController
     public function confirmSubmit(
         int $appointmentId,
         Request $request,
-        AppointmentService $appointmentService // add this here
+        AppointmentService $appointmentService,
     ): Response {
         $appointment = $this->appointmentRepository->find($appointmentId);
 
@@ -199,11 +197,11 @@ class AppointmentController extends AbstractController
         }
 
         $action = $request->request->get('action');
-        if ($this->isCsrfTokenValid('confirm_' . $appointmentId, $request->request->get('_token'))) {
-            if ($action === 'confirm') {
+        if ($this->isCsrfTokenValid('confirm_'.$appointmentId, $request->request->get('_token'))) {
+            if ('confirm' === $action) {
                 $appointment->setConfirmed(true);
                 $this->addFlash('success', 'Votre présence a été confirmée.');
-            } elseif ($action === 'decline') {
+            } elseif ('decline' === $action) {
                 $appointment->setConfirmed(false);
                 $this->addFlash('info', 'Vous avez décliné le rendez-vous.');
             }
@@ -218,17 +216,16 @@ class AppointmentController extends AbstractController
         return $this->redirect($signedUrl);
     }
 
-
-    //to test the generated link
+    // to test the generated link
     #[Route('/test/generate-link', name: 'test_generate_link')]
     public function generateLink(AppointmentService $appointmentService): Response
     {
         try {
-            $link = $appointmentService->generateConfirmationLink(4);
+            $link = $appointmentService->generateConfirmationLink(5);
+
             return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
         } catch (\Exception $e) {
-            return new Response("Error generating link: " . $e->getMessage());
+            return new Response('Error generating link: '.$e->getMessage());
         }
     }
-
 }

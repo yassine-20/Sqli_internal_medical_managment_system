@@ -25,7 +25,7 @@ class GenerateLinkCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $link = $this->appointmentService->generateConfirmationLink(1); // utilise un ID réel
+        $link = $this->appointmentService->generateConfirmationLink(3);
         $output->writeln("Test Link: $link");
 
         return Command::SUCCESS;

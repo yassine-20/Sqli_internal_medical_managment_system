@@ -2,8 +2,8 @@
 
 namespace App\Service;
 
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class AppointmentService
 {
@@ -20,7 +20,7 @@ class AppointmentService
     {
         $url = $this->router->generate('app.appointment.confirm', [
             'appointmentId' => $appointmentId,
-            'expires' => time() + 86400
+            'expires' => time() + 86400,
         ], UrlGeneratorInterface::ABSOLUTE_URL);
 
         return $this->uriSigner->sign($url);
