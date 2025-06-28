@@ -1,34 +1,28 @@
 {% extends 'base.html.twig' %}
 
+{% set body_class = 'hold-transition layout-top-nav' %}
 {% block title %}Confirmation de Rendez-vous{% endblock %}
 
 {% block body %}
-    <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
+    <div class="content">
         <section class="content-header">
-            <div class="container-fluid">
+            <div class="container">
                 <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>Confirmation de Rendez-vous Médical</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{ path('app.appointment.list') }}">Accueil</a></li>
-                            <li class="breadcrumb-item active">Confirmation</li>
-                        </ol>
+                    <div class="col text-center">
+                        <h1><i class="fas fa-calendar-check"></i> Confirmation de Rendez-vous Médical</h1>
                     </div>
                 </div>
-            </div><!-- /.container-fluid -->
+            </div>
         </section>
 
-        <!-- Main content -->
         <section class="content">
-            <div class="container-fluid">
+            <div class="container">
 
                 {# Flash messages #}
                 {% for type in ['error', 'success', 'info'] %}
                     {% for message in app.flashes(type) %}
                         <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{{ type == 'error' ? 'exclamation-triangle' : (type == 'success' ? 'check-circle' : 'info-circle') }}"></i>
                             {{ message }}
                             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
@@ -39,9 +33,9 @@
 
                 <div class="row justify-content-center">
                     <div class="col-md-8">
-                        <div class="card card-primary">
-                            <div class="card-header">
-                                <h3 class="card-title">Détails du Rendez-vous</h3>
+                        <div class="card shadow-lg">
+                            <div class="card-header bg-primary text-white">
+                                <h3 class="card-title"><i class="fas fa-user-md"></i> Détails du Rendez-vous</h3>
                             </div>
                             <div class="card-body">
                                 <dl class="row">
@@ -54,9 +48,9 @@
                                     <dt class="col-sm-4">Statut</dt>
                                     <dd class="col-sm-8">
                                         {% if appointment.confirmed %}
-                                            <span class="badge badge-success">Confirmé</span>
+                                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> Confirmé</span>
                                         {% else %}
-                                            <span class="badge badge-warning">En attente</span>
+                                            <span class="badge badge-warning"><i class="fas fa-clock"></i> En attente</span>
                                         {% endif %}
                                     </dd>
                                 </dl>
@@ -64,39 +58,40 @@
                         </div>
 
                         {% if not appointment.confirmed %}
-                            <div class="card">
-                                <div class="card-body">
+                            <div class="card shadow-sm mt-4">
+                                <div class="card-body text-center">
                                     <form method="post" action="{{ path('app.appointment.confirm_submit', {'appointmentId': appointment.id}) }}">
                                         <input type="hidden" name="_token" value="{{ csrf_token('confirm_' ~ appointment.id) }}">
-                                        <div class="form-group">
-                                            <button type="submit" name="action" value="confirm" class="btn btn-success mr-2">
-                                                <i class="fas fa-check"></i> Confirmer
-                                            </button>
-                                            <button type="submit" name="action" value="decline" class="btn btn-danger">
-                                                <i class="fas fa-times"></i> Décliner
-                                            </button>
-                                        </div>
+
+                                        <button type="submit" name="action" value="confirm" class="btn btn-success btn-lg mr-3">
+                                            <i class="fas fa-check"></i> Confirmer ma présence
+                                        </button>
+
+                                        <button type="submit" name="action" value="decline" class="btn btn-danger btn-lg">
+                                            <i class="fas fa-times"></i> Décliner
+                                        </button>
                                     </form>
                                 </div>
                             </div>
                         {% else %}
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <h5><i class="icon fas fa-check"></i> Succès !</h5>
-                                Votre présence a été confirmée. Merci !
+                            <div class="alert alert-success alert-dismissible fade show mt-4 text-center" role="alert">
+                                <h5><i class="fas fa-thumbs-up"></i> Merci !</h5>
+                                Votre présence a été confirmée.
                                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
                         {% endif %}
 
-                        <a href="{{ path('app.appointment.list') }}" class="btn btn-secondary mt-3">
-                            <i class="fas fa-arrow-left"></i> Retour à la Liste
-                        </a>
+                        <div class="text-center mt-4">
+                            <a href="{{ path('app.appointment.list') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour à la Liste des Rendez-vous
+                            </a>
+                        </div>
                     </div>
                 </div>
 
-            </div><!-- /.container-fluid -->
+            </div>
         </section>
-        <!-- /.content -->
     </div>
 {% endblock %}
