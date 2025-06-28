@@ -7,7 +7,7 @@ use App\Appointment\Command\AppointmentCommandInterface;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
 use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
-use App\Appointment\Query\GetAllAppointmentsQuery;
+use App\Appointment\Query\Collection\GetAllAppointmentsQuery;
 use App\Appointment\Query\GetAppointmentByIdQuery;
 use App\Appointment\Query\Handler\GetAllAppointmentsHandler;
 use App\Appointment\Query\Handler\GetAppointmentByIdHandler;
@@ -113,6 +113,7 @@ class AppointmentController extends AbstractController
         Request $request,
         #[ValueResolver(resolver: AppointmentInputResolver::class)]
         AppointmentInput $inputAppointment,
+        #[Autowire(service: EditAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
         $doctors = $this->doctorsHandler->handle(
             new GetAllDoctorsQuery($this->ldapEntryProvider)
@@ -128,7 +129,6 @@ class AppointmentController extends AbstractController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $command = new EditAppointmentCommand($this->entityManager, $this->mapper);
             $this->addHandler->handle($command, $inputAppointment);
 
             $this->addFlash('success', 'Appointment successfully updated');

@@ -18,7 +18,10 @@ class EditAppointmentCommand extends AbstractAppointmentCommand
 
     public function execute(AppointmentInput $appointment): void
     {
-        $entity = $this->em->getRepository(Appointment::class)->find($appointment->id);
+        $appointmentIdentifier = $appointment->identifier;
+        $entity = $this->em
+            ->getRepository(Appointment::class)
+            ->find($appointmentIdentifier);
 
         if (!$entity) {
             throw new \LogicException('Appointment not found');
