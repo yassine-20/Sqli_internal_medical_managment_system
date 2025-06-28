@@ -3,9 +3,11 @@
 namespace App\Form\Type;
 
 use App\DTO\AppointmentInput;
-use App\DTO\Collaborator;
-use App\DTO\Doctor;
+use App\DTO\User;
 use App\Enum\VisitType;
+use App\User\Query\Collection\GetDoctorsQueryQuery;
+use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -14,23 +16,26 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class AppointmentType extends AbstractType
 {
+    public function __construct(private GetSegregatedUsersQueryHandler $queryHandler)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('collaborator', ChoiceType::class, [
-                'choices' => $options['collaborators'],
+                'choices' => $this->retrieveCollaborators(),
                 'choice_value' => 'cn',
-                'choice_label' => fn (?Collaborator $collaborator): string => $collaborator ? $collaborator->displayName : '',
-                'choice_attr' => fn (?Collaborator $collaborator): array => $collaborator ? ['class' => 'collab-'.strtolower($collaborator->cn)] : [],
-                'placeholder' => 'select an collab',
+                'choice_label' => fn (?User $collaborator): string => $collaborator ? $collaborator->displayName : '',
+                'placeholder' => 'Select a collaborator',
                 'required' => true,
                 'label' => 'Collaborator *',
             ])
             ->add('doctor', ChoiceType::class, [
-                'choices' => $options['doctors'],
+                'choices' => $this->retrieveDoctors(),
                 'choice_value' => 'cn',
-                'choice_label' => fn (?Doctor $doctor): string => $doctor ? $doctor->displayName : '',
-                'placeholder' => 'select an doctor',
+                'choice_label' => fn (?User $doctor): string => $doctor ? $doctor->displayName : '',
+                'placeholder' => 'Choose a doctor',
                 'required' => true,
                 'label' => 'Doctor *',
             ])
@@ -50,8 +55,16 @@ class AppointmentType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => AppointmentInput::class,
-            'collaborators' => [],
-            'doctors' => [],
         ]);
+    }
+
+    private function retrieveCollaborators(): array
+    {
+        return $this->queryHandler->handle(new GetUsersQueryQuery());
+    }
+
+    private function retrieveDoctors(): array
+    {
+        return $this->queryHandler->handle(new GetDoctorsQueryQuery());
     }
 }
