@@ -2,7 +2,7 @@
 
 namespace App\Appointment\Query\Collection;
 
-final readonly class GetUserAppointmentsHistoryQuery implements AppointmentsCollectionQueryInterface
+final readonly class GetUserAppointmentsHistoryQuery implements UserAppointmentsCollectionQueryInterface
 {
     public function __construct(private string $userIdentifier)
     {
