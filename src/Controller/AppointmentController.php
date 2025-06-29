@@ -15,6 +15,9 @@ use App\Appointment\Query\Handler\GetAllAppointmentsHandler;
 use App\Appointment\Query\Handler\GetAllCollaboratorsHandler;
 use App\Appointment\Query\Handler\GetAllDoctorsHandler;
 use App\Appointment\Query\Handler\GetAppointmentByIdHandler;
+use App\Appointment\Query\Collection\BaseAppointmentsQuery;
+use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
+use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
 use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Repository\AppointmentRepository;
@@ -44,10 +47,10 @@ class AppointmentController extends AbstractController
 
     #[Route('/list', name: 'list')]
     public function listAppointments(
-        GetAllAppointmentsQuery $query,
-        GetAllAppointmentsHandler $handler,
+        #[Autowire(service: DefaultAppointmentsCollectionQueryHandler::class)]
+        BaseAppointmentsCollectionQueryHandlerInterface $handler,
     ): Response {
-        $appointments = $handler->handle($query);
+        $appointments = $handler->handle(new BaseAppointmentsQuery());
 
         return $this->render('hr/appointment/list.html.twig', [
             'appointments' => $appointments,
