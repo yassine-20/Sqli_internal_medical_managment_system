@@ -2,7 +2,7 @@
 
 namespace App\Appointment\Query\Collection;
 
-interface AppointmentsCollectionQueryInterface
+interface UserAppointmentsCollectionQueryInterface
 {
     public function getUserIdentifier(): string;
 }
