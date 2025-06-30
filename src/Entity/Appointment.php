@@ -14,13 +14,9 @@ use Symfony\Component\ObjectMapper\Attribute\Map;
 #[Map(target: AppointmentInput::class)]
 class Appointment
 {
-
-
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
