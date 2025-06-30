@@ -2,12 +2,12 @@
 
 namespace App\Appointment\Command;
 
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment as AppointmentDto;
 use App\Entity\Appointment;
 
 class AddAppointmentCommand extends AbstractAppointmentCommand
 {
-    public function execute(AppointmentInput $appointment): void
+    public function execute(AppointmentDto $appointment): void
     {
         $entity = $this->mapper->map($appointment, Appointment::class);
         $this->em->persist($entity);
