@@ -2,9 +2,9 @@
 
 namespace App\Appointment\Command;
 
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment;
 
 interface AppointmentCommandInterface
 {
-    public function execute(AppointmentInput $appointment): void;
+    public function execute(Appointment $appointment): void;
 }

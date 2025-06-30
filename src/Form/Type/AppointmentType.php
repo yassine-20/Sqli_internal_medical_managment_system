@@ -2,7 +2,7 @@
 
 namespace App\Form\Type;
 
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment;
 use App\DTO\User;
 use App\Enum\VisitType;
 use App\User\Query\Collection\GetDoctorsQueryQuery;
@@ -54,7 +54,7 @@ class AppointmentType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => AppointmentInput::class,
+            'data_class' => Appointment::class,
         ]);
     }
 

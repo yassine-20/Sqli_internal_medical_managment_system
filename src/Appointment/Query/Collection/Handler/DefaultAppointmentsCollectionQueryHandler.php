@@ -3,7 +3,7 @@
 namespace App\Appointment\Query\Collection\Handler;
 
 use App\Appointment\Query\Collection\AppointmentsQueryInterface;
-use App\DTO\AppointmentOutput;
+use App\DTO\Appointment as AppointmentDto;
 use App\Entity\Appointment;
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,7 +27,7 @@ class DefaultAppointmentsCollectionQueryHandler extends AbstractDoctrineUserAppo
         $appointments = $repository->findAllAppointments();
 
         return array_map(
-            fn (Appointment $appointment) => $this->mapper->map($appointment, AppointmentOutput::class),
+            fn (Appointment $appointment) => $this->mapper->map($appointment, AppointmentDto::class),
             $appointments
         );
     }
