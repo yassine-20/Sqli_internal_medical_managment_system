@@ -73,4 +73,15 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findPastAppointmentsByCollaborator(string $userIdentifier): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.collaboratorCn = :collaborator')
+            ->andWhere('a.visitDate < CURRENT_TIMESTAMP()')
+            ->orderBy('a.visitDate', 'DESC')
+            ->setParameter('collaborator', $userIdentifier)
+            ->getQuery()
+            ->getResult();
+    }
 }

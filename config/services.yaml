@@ -39,6 +39,8 @@ services:
                     referrals: false
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+        # Bind interface to implementation to fix autowiring error
+    App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
 
     Symfony\Component\HttpFoundation\UriSigner:
         class: Symfony\Component\HttpFoundation\UriSigner
