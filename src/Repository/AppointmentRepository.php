@@ -190,4 +190,13 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function findByScheduledAt(\DateTimeInterface $date): array
+    {
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.visitDate = :date')
+            ->setParameter('date', $date)
+            ->getQuery()
+            ->getResult();
+    }
 }
