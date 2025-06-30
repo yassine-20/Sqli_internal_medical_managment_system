@@ -12,7 +12,7 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">
     {% endblock %}
 </head>
-<body class="hold-transition sidebar-mini">
+<body class="{{ body_class|default('hold-transition sidebar-mini') }}">
 {% block body %}{% endblock %}
 
 {% block javascripts %}

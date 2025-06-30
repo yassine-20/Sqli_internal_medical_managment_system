@@ -14,11 +14,22 @@ use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
 use App\Resolver\AppointmentInputResolver;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use App\Security\Ldap\LdapEntryProviderInterface;
+use App\User\Query\GetAllCollaboratorsQuery;
+use App\User\Query\GetAllDoctorsQuery;
+use App\User\Query\Handler\GetAllCollaboratorsHandler;
+use App\User\Query\Handler\GetAllDoctorsHandler;
+use App\Service\AppointmentService;
+use App\Transformer\UserTransformer;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
+use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/appointments', name: 'app.appointment.')]
@@ -126,5 +137,82 @@ class AppointmentController extends AbstractController
         $this->addFlash('success', 'Appointment deleted');
 
         return $this->redirectToRoute('app.appointment.list');
+    }
+
+    // for the confirmation link
+    #[Route('/confirm/{appointmentId}', name: 'confirm', requirements: ['appointmentId' => '\\d+'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function confirm(
+        int $appointmentId,
+        Request $request,
+        AppointmentService $appointmentService,
+        UriSigner $uriSigner,
+    ): Response {
+        $appointment = $this->appointmentRepository->find($appointmentId);
+
+        if (!$appointment) {
+            throw $this->createNotFoundException('Appointment not found');
+        }
+
+        // to check if the link is valid & signed
+        if (!$uriSigner->checkRequest($request)) {
+            throw new AccessDeniedHttpException('Lien invalide ou expiré.');
+        }
+
+        // to check if the link is expired
+        $expires = $request->query->get('expires');
+        if ($expires && $expires < time()) {
+            throw new AccessDeniedHttpException('Ce lien de confirmation est expiré.');
+        }
+
+        return $this->render('appointment/confirm.html.twig', [
+            'appointment' => $appointment,
+        ]);
+    }
+
+    #[Route('/confirm/{appointmentId}/submit', name: 'confirm_submit', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function confirmSubmit(
+        int $appointmentId,
+        Request $request,
+        AppointmentService $appointmentService,
+    ): Response {
+        $appointment = $this->appointmentRepository->find($appointmentId);
+
+        if (!$appointment) {
+            throw $this->createNotFoundException('Appointment not found');
+        }
+
+        $action = $request->request->get('action');
+        if ($this->isCsrfTokenValid('confirm_'.$appointmentId, $request->request->get('_token'))) {
+            if ('confirm' === $action) {
+                $appointment->setConfirmed(true);
+                $this->addFlash('success', 'Votre présence a été confirmée.');
+            } elseif ('decline' === $action) {
+                $appointment->setConfirmed(false);
+                $this->addFlash('info', 'Vous avez décliné le rendez-vous.');
+            }
+            $this->entityManager->flush();
+        } else {
+            $this->addFlash('error', 'Token invalide. Veuillez réessayer.');
+        }
+
+        // Generate fresh signed URL to redirect with the correct signature & expires param
+        $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
+
+        return $this->redirect($signedUrl);
+    }
+
+    // to test the generated link
+    #[Route('/test/generate-link', name: 'test_generate_link')]
+    public function generateLink(AppointmentService $appointmentService): Response
+    {
+        try {
+            $link = $appointmentService->generateConfirmationLink(5);
+
+            return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
+        } catch (\Exception $e) {
+            return new Response('Error generating link: '.$e->getMessage());
+        }
     }
 }
