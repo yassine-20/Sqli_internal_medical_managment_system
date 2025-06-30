@@ -18,7 +18,6 @@ class CalendarController extends AbstractController
         $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
         $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
 
-        // Fetch appointments for current year
         $appointments = $appointmentRepository->createQueryBuilder('a')
             ->andWhere('a.visitDate BETWEEN :start AND :end')
             ->setParameter('start', $startOfYear)
@@ -50,12 +49,8 @@ class CalendarController extends AbstractController
         $events = [];
         foreach ($appointments as $appointment) {
             $color = '#6c757d';
-
-            // Get the visit type value from the enum
             $visitType = $appointment->getVisitType();
             if ($visitType) {
-                // Assuming your VisitType enum has methods to get display values
-                // You may need to adjust this based on your actual enum implementation
                 switch ($visitType->value ?? $visitType->name ?? (string) $visitType) {
                     case 'PERIODIC':
                     case 'Visite médicale périodique':
