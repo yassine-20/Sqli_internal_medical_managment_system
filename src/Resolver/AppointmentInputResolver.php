@@ -5,7 +5,7 @@ namespace App\Resolver;
 use App\Appointment\Query\Item\AppointmentGetByIdentifierQueryGetItem;
 use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
@@ -23,7 +23,7 @@ class AppointmentInputResolver implements ValueResolverInterface
     {
         $argumentType = $argument->getType();
 
-        if (!$argumentType || !(AppointmentInput::class === $argumentType)) {
+        if (!$argumentType || !(Appointment::class === $argumentType)) {
             return [];
         }
 
@@ -35,7 +35,7 @@ class AppointmentInputResolver implements ValueResolverInterface
 
         $query = new AppointmentGetByIdentifierQueryGetItem($value);
 
-        /** @var AppointmentInput|null $appointmentEntity */
+        /** @var Appointment|null $appointmentEntity */
         $appointment = $this->handler->handle($query);
 
         return [$appointment];

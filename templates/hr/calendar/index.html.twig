@@ -79,20 +79,17 @@
                         <strong>Date et heure:</strong>
                         <span id="modal-datetime">-</span>
                     </div>
-                    <div class="appointment-details">
-                        <strong>Statut:</strong>
-                        <span id="modal-status" class="badge">-</span>
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         <i class="fas fa-times mr-1"></i>
                         Fermer
                     </button>
-                    <a href="#" id="view-appointment-details" class="btn btn-primary">
+                    <!-- Removed link button since route doesn't exist -->
+                    <!-- <a href="#" id="view-appointment-details" class="btn btn-primary">
                         <i class="fas fa-eye mr-1"></i>
                         Voir les détails complets
-                    </a>
+                    </a> -->
                 </div>
             </div>
         </div>
@@ -148,10 +145,13 @@
                     endTime: '18:00',
                 },
 
+                // Hide weekends - Saturday and Sunday
+                hiddenDays: [0, 6], // Hide Sunday (0) and Saturday (6)
+
                 // Height
                 height: 'auto',
 
-                // Medical appointments events
+                // Medical appointments events - FIXED TO MATCH ENTITY PROPERTIES
                 events: [
                     {% if appointments is defined %}
                     {% for appointment in appointments %}
@@ -169,7 +169,7 @@
                             visitType: '{{ appointment.visitType.name|e('js') }}',
                             appointmentId: '{{ appointment.id }}'
                         }
-                    },
+                    }{% if not loop.last %},{% endif %}
                     {% endfor %}
                     {% endif %}
                 ],

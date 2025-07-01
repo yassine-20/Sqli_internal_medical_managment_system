@@ -49,16 +49,22 @@ class CalendarController extends AbstractController
         $events = [];
         foreach ($appointments as $appointment) {
             $color = '#6c757d';
-            switch ($appointment->getVisitType()) {
-                case 'Visite médicale périodique':
-                    $color = '#28a745';
-                    break;
-                case 'Visite de reprise':
-                    $color = '#ffc107';
-                    break;
-                case 'Visite d\'embauche':
-                    $color = '#007bff';
-                    break;
+            $visitType = $appointment->getVisitType();
+            if ($visitType) {
+                switch ($visitType->value ?? $visitType->name ?? (string) $visitType) {
+                    case 'PERIODIC':
+                    case 'Visite médicale périodique':
+                        $color = '#28a745';
+                        break;
+                    case 'RETURN':
+                    case 'Visite de reprise':
+                        $color = '#ffc107';
+                        break;
+                    case 'HIRING':
+                    case 'Visite d\'embauche':
+                        $color = '#007bff';
+                        break;
+                }
             }
 
             $events[] = [
@@ -69,10 +75,9 @@ class CalendarController extends AbstractController
                 'borderColor' => $color,
                 'textColor' => '#ffffff',
                 'extendedProps' => [
-                    'collaboratorName' => $appointment->getCollaborator()->getFirstName().' '.$appointment->getCollaborator()->getLastName(),
-                    'doctorName' => $appointment->getDoctorName(),
-                    'visitType' => $appointment->getVisitType(),
-                    'status' => $appointment->getStatus(),
+                    'collaboratorName' => $appointment->getCollaboratorCn(), // Using collaboratorCn
+                    'doctorName' => $appointment->getDoctor(), // Using getDoctor() instead of getDoctorName()
+                    'visitType' => $visitType ? (string) $visitType : 'Unknown', // Convert enum to string
                     'appointmentId' => $appointment->getId(),
                 ],
             ];

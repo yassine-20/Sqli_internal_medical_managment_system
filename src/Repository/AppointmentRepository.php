@@ -40,6 +40,23 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function hasConflictOnDate(\DateTimeInterface $date, string $doctorCn, ?string $collaboratorCn = null): bool
+    {
+        $qb = $this->createQueryBuilder('a');
+
+        $qb->where('a.visitDate = :date')
+            ->andWhere('a.doctor = :doctor')
+            ->setParameter('date', $date)
+            ->setParameter('doctor', $doctorCn);
+
+        if ($collaboratorCn) {
+            $qb->orWhere('a.visitDate = :date AND a.collaboratorCn = :collaborator')
+                ->setParameter('collaborator', $collaboratorCn);
+        }
+
+        return (bool) $qb->getQuery()->getOneOrNullResult();
+    }
+
     //    /**
     //     * @return Appointment[] Returns an array of Appointment objects
     //     */
