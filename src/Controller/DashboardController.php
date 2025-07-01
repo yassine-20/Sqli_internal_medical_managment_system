@@ -16,7 +16,7 @@ class DashboardController extends AbstractController
         $this->appointmentRepository = $appointmentRepository;
     }
 
-    #[Route('/dashboard', name: 'app_dashboard')]
+    #[Route('/', name: 'app.home')]
     public function index(): Response
     {
         $todayAppointmentsCount = $this->appointmentRepository->findTodayAppointmentsCount();
