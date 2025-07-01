@@ -7,22 +7,18 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class AppointmentService
 {
-    private UrlGeneratorInterface $router;
-    private UriSigner $uriSigner;
-
-    public function __construct(UrlGeneratorInterface $router, UriSigner $uriSigner)
-    {
-        $this->router = $router;
-        $this->uriSigner = $uriSigner;
+    public function __construct(
+        private readonly UrlGeneratorInterface $router,
+        private readonly UriSigner $uriSigner
+    ) {
     }
 
     public function generateConfirmationLink(int $appointmentId): string
     {
         $url = $this->router->generate('app.appointment.confirm', [
             'appointmentId' => $appointmentId,
-            'expires' => time() + 86400,
         ], UrlGeneratorInterface::ABSOLUTE_URL);
 
-        return $this->uriSigner->sign($url);
+        return $this->uriSigner->sign($url, new \DateTime('+24 hours'));
     }
 }

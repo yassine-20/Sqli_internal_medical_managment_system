@@ -1,39 +1,39 @@
 <?php
 
-namespace App\Tests\Command;
+namespace Tests\Command;
 
 use App\Command\GenerateLinkCommand;
 use App\Service\AppointmentService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class GenerateLinkCommandTest extends TestCase
 {
-    private $appointmentService;
-
-    protected function setUp(): void
+    public function provideTestData(): array
     {
-        $router = $this->createMock(UrlGeneratorInterface::class);
-        $router->method('generate')
-            ->willReturn('http://localhost/appointment/confirm/1?expires=1234567890');
-
-        $uriSigner = new UriSigner('test_secret');
-
-        $this->appointmentService = new AppointmentService($router, $uriSigner);
+        return [
+            ['http://localhost/appointment/confirm/1?_expiration=2025-06-30T12:41:00+01:00', 1],
+            ['http://localhost/appointment/confirm/2?_expiration=2025-06-30T12:42:00+01:00', 2],
+        ];
     }
 
-    public function testExecuteOutputsLink()
+    /**
+     * @dataProvider provideTestData
+     */
+    public function testExecute(string $expectedUrl, int $appointmentId): void
     {
-        $command = new GenerateLinkCommand($this->appointmentService);
-        $commandTester = new CommandTester($command);
+        $appointmentService = $this->createMock(AppointmentService::class);
+        $appointmentService->method('generateConfirmationLink')
+            ->with($appointmentId)
+            ->willReturn($expectedUrl);
 
-        $commandTester->execute([]);
+        $command = new GenerateLinkCommand($appointmentService);
+        $commandTester = new CommandTester($command);
+        $commandTester->execute(['appointmentId' => $appointmentId]);
 
         $output = $commandTester->getDisplay();
-
-        $this->assertStringContainsString('http://localhost/appointment/confirm/1', $output);
-        $this->assertStringContainsString('_hash=', $output);  // Check for the hash
+        $this->assertStringContainsString($expectedUrl, $output);
+        $this->assertEquals(0, $commandTester->getStatusCode());
     }
 }

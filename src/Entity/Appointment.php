@@ -9,6 +9,8 @@ use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
 #[Map(target: AppointmentInput::class)]
@@ -37,6 +39,9 @@ class Appointment
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $confirmed = false;
+
+    #[ORM\OneToMany(targetEntity: AppointmentSlot::class, mappedBy: 'appointment', cascade: ['persist', 'remove'])]
+    private Collection $slots;
 
     public function getId(): ?int
     {
@@ -101,5 +106,27 @@ class Appointment
         $this->confirmed = $confirmed;
 
         return $this;
+    }
+
+    public function addSlot(AppointmentSlot $slot): static
+    {
+        if (!$this->slots->contains($slot)) {
+            $this->slots->add($slot);
+            $slot->setAppointment($this);
+        }
+        return $this;
+    }
+
+    public function removeSlot(AppointmentSlot $slot): static
+    {
+        if ($this->slots->removeElement($slot)) {
+            $slot->setAppointment(null);
+        }
+        return $this;
+    }
+
+    public function getSlots(): Collection
+    {
+        return $this->slots;
     }
 }

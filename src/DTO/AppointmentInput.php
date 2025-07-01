@@ -22,5 +22,22 @@ class AppointmentInput
     #[Map(target: 'visitDate')]
     public ?\DateTimeInterface $visitDate = null;
 
-    public string $identifier;
+    #[Map(target: 'confirmed')]
+    public bool $confirmed = false;
+
+    #[Map(target: 'slots', type: 'array<App\DTO\AppointmentSlotInput>')]
+    public array $slots = [];
+
+
+    public ?string $identifier = null;
+    public ?string $action = null;
+
+    public function getId(): ?int
+    {
+        if ($this->identifier === null) {
+            return null;
+        }
+        return (int) $this->identifier;
+    }
 }
+

@@ -29,6 +29,10 @@ class AppointmentInputResolver implements ValueResolverInterface
 
         $value = $request->attributes->get($argument->getName());
 
+        if (!$value && $argument->getName() === 'appointment') {
+            $value = $request->attributes->get('appointmentId');
+        }
+
         if (!\is_string($value)) {
             return [];
         }
@@ -38,6 +42,11 @@ class AppointmentInputResolver implements ValueResolverInterface
         /** @var AppointmentInput|null $appointmentEntity */
         $appointment = $this->handler->handle($query);
 
+        if ($appointment && $request->isMethod('POST')) {
+            $appointment->action = $request->request->get('action');
+        }
+
         return [$appointment];
     }
+
 }

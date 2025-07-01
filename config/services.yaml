@@ -43,19 +43,9 @@ services:
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
 
-    Symfony\Component\HttpFoundation\UriSigner:
-        class: Symfony\Component\HttpFoundation\UriSigner
-        arguments:
-            - '%env(APP_SECRET)%'
-        public: true
+    App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler:
+        autowire: true
 
-    # AppointmentService
-    App\Service\AppointmentService:
-        arguments:
-            $router: '@router'
-            $uriSigner: '@Symfony\Component\HttpFoundation\UriSigner'
-
-    # GenerateLinkCommand
-    App\Command\GenerateLinkCommand:
-        arguments:
-            $appointmentService: '@App\Service\AppointmentService'
+    App\Appointment\Command\ConfirmAppointmentCommand:
+        autowire: true
+        autoconfigure: true

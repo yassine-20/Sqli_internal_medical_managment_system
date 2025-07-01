@@ -10,13 +10,13 @@ use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
 use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
-use App\Appointment\Query\GetAllCollaboratorsQuery;
-use App\Appointment\Query\GetAllDoctorsQuery;
 use App\DTO\AppointmentInput;
 use App\Form\Type\AppointmentType;
+use App\Repository\AppointmentRepository;
 use App\Resolver\AppointmentInputResolver;
 use App\Service\AppointmentService;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,13 +25,28 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
+use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
+use App\Appointment\Query\Item\AppointmentGetByIdentifierQueryGetItem;
+use App\Appointment\Command\Handler\DefaultHandler;
+use App\Appointment\Command\ConfirmAppointmentCommand;
+
+
 
 #[Route('/appointments', name: 'app.appointment.')]
 class AppointmentController extends AbstractController
 {
+    private AppointmentRepository $appointmentRepository;
+    private EntityManagerInterface $entityManager;
+
     public function __construct(
         private readonly AppointmentCommandHandlerInterface $appointmentCommandHandler,
+        AppointmentRepository $appointmentRepository,
+        EntityManagerInterface $entityManager,
     ) {
+        $this->appointmentRepository = $appointmentRepository;
+        $this->entityManager = $entityManager;
     }
 
     #[Route('/list', name: 'list')]
@@ -62,13 +77,6 @@ class AppointmentController extends AbstractController
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
         GetSegregatedUsersQueryHandler $queryHandler,
     ): Response {
-        $collaborators = $this->collaboratorsHandler->handle(
-            new GetAllCollaboratorsQuery($this->ldapEntryProvider)
-        );
-
-        $doctors = $this->doctorsHandler->handle(
-            new GetAllDoctorsQuery($this->ldapEntryProvider)
-        );
         $appointment = new AppointmentInput();
 
         $form = $this->createForm(AppointmentType::class, $appointment);
@@ -141,35 +149,33 @@ class AppointmentController extends AbstractController
     }
 
     // for the confirmation link
-    #[Route('/confirm/{appointmentId}', name: 'confirm', requirements: ['appointmentId' => '\\d+'])]
+    #[Route('/confirm/{appointmentId}', name: 'confirm', requirements: ['appointmentId' => '\d+'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function confirm(
         int $appointmentId,
         Request $request,
-        AppointmentService $appointmentService,
         UriSigner $uriSigner,
+        #[Autowire(service: DoctrineAppointmentGetItemQueryHandler::class)]
+        AppointmentGetItemQueryHandlerInterface $handler
     ): Response {
-        $appointment = $this->appointmentRepository->find($appointmentId);
+        if (!$uriSigner->checkRequest($request)) {
+            throw new AccessDeniedHttpException('Lien invalide ou expiré.');
+        }
+
+        $query = new AppointmentGetByIdentifierQueryGetItem((string)$appointmentId);
+        $appointment = $handler->handle($query);
 
         if (!$appointment) {
             throw $this->createNotFoundException('Appointment not found');
         }
 
-        // to check if the link is valid & signed
-        if (!$uriSigner->checkRequest($request)) {
-            throw new AccessDeniedHttpException('Lien invalide ou expiré.');
-        }
-
-        // to check if the link is expired
-        $expires = $request->query->get('expires');
-        if ($expires && $expires < time()) {
-            throw new AccessDeniedHttpException('Ce lien de confirmation est expiré.');
-        }
+        $appointment->identifier = (string)$appointmentId;
 
         return $this->render('appointment/confirm.html.twig', [
             'appointment' => $appointment,
         ]);
     }
+
 
     #[Route('/confirm/{appointmentId}/submit', name: 'confirm_submit', methods: ['POST'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
@@ -177,43 +183,40 @@ class AppointmentController extends AbstractController
         int $appointmentId,
         Request $request,
         AppointmentService $appointmentService,
+        #[Autowire(service: ConfirmAppointmentCommand::class)]
+        ConfirmAppointmentCommand $command,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)]
+        AppointmentInput $appointment
     ): Response {
-        $appointment = $this->appointmentRepository->find($appointmentId);
+        $appointment->identifier = (string)$appointmentId; // Match resolver's string expectation
+        $appointment->action = $request->request->get('action');
 
-        if (!$appointment) {
-            throw $this->createNotFoundException('Appointment not found');
-        }
-
-        $action = $request->request->get('action');
-        if ($this->isCsrfTokenValid('confirm_'.$appointmentId, $request->request->get('_token'))) {
-            if ('confirm' === $action) {
-                $appointment->setConfirmed(true);
-                $this->addFlash('success', 'Votre présence a été confirmée.');
-            } elseif ('decline' === $action) {
-                $appointment->setConfirmed(false);
-                $this->addFlash('info', 'Vous avez décliné le rendez-vous.');
-            }
-            $this->entityManager->flush();
-        } else {
+        if (!$this->isCsrfTokenValid('confirm_' . $appointmentId, $request->request->get('_token'))) {
             $this->addFlash('error', 'Token invalide. Veuillez réessayer.');
+            $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
+            return $this->redirect($signedUrl);
         }
 
-        // Generate fresh signed URL to redirect with the correct signature & expires param
-        $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
+        $command->execute($appointment);
 
+        $this->addFlash(
+            $appointment->action === 'confirm' ? 'success' : 'info',
+            $appointment->action === 'confirm' ? 'Votre présence a été confirmée.' : 'Vous avez décliné le rendez-vous.'
+        );
+
+        $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
         return $this->redirect($signedUrl);
     }
 
-    // to test the generated link
     #[Route('/test/generate-link', name: 'test_generate_link')]
     public function generateLink(AppointmentService $appointmentService): Response
     {
         try {
-            $link = $appointmentService->generateConfirmationLink(5);
+            $link = $appointmentService->generateConfirmationLink(7);
 
             return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
         } catch (\Exception $e) {
-            return new Response('Error generating link: '.$e->getMessage());
+            return new Response('Error generating link: ' . $e->getMessage());
         }
     }
 }

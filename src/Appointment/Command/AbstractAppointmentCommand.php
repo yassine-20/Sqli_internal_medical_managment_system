@@ -7,9 +7,12 @@ use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 abstract class AbstractAppointmentCommand implements AppointmentCommandInterface
 {
-    public function __construct(
-        protected readonly EntityManagerInterface $em,
-        protected readonly ObjectMapperInterface $mapper,
-    ) {
+    protected readonly EntityManagerInterface $em;
+    protected readonly ObjectMapperInterface $mapper;
+
+    public function __construct(EntityManagerInterface $em, ObjectMapperInterface $mapper)
+    {
+        $this->em = $em;
+        $this->mapper = $mapper;
     }
 }

@@ -25,7 +25,7 @@
                             <i class="fas fa-{{ type == 'error' ? 'exclamation-triangle' : (type == 'success' ? 'check-circle' : 'info-circle') }}"></i>
                             {{ message }}
                             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
+                                <span aria-hidden="true">×</span>
                             </button>
                         </div>
                     {% endfor %}
@@ -40,7 +40,7 @@
                             <div class="card-body">
                                 <dl class="row">
                                     <dt class="col-sm-4">Médecin</dt>
-                                    <dd class="col-sm-8">{{ appointment.doctor|default('Non spécifié') }}</dd>
+                                    <dd class="col-sm-8">{{ appointment.doctor.cn|default('Non spécifié') }}</dd>
 
                                     <dt class="col-sm-4">Date et Heure</dt>
                                     <dd class="col-sm-8">{{ appointment.visitDate ? appointment.visitDate|date('Y-m-d H:i') : 'Non spécifié' }}</dd>
@@ -60,8 +60,8 @@
                         {% if not appointment.confirmed %}
                             <div class="card shadow-sm mt-4">
                                 <div class="card-body text-center">
-                                    <form method="post" action="{{ path('app.appointment.confirm_submit', {'appointmentId': appointment.id}) }}">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('confirm_' ~ appointment.id) }}">
+                                    <form method="post" action="{{ path('app.appointment.confirm_submit', {'appointmentId': appointment.getId()}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('confirm_' ~ appointment.getId()) }}">
 
                                         <button type="submit" name="action" value="confirm" class="btn btn-success btn-lg mr-3">
                                             <i class="fas fa-check"></i> Confirmer ma présence
@@ -78,7 +78,7 @@
                                 <h5><i class="fas fa-thumbs-up"></i> Merci !</h5>
                                 Votre présence a été confirmée.
                                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
+                                    <span aria-hidden="true">×</span>
                                 </button>
                             </div>
                         {% endif %}
