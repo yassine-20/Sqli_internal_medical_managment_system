@@ -69,7 +69,7 @@ class CalendarController extends AbstractController
 
             $events[] = [
                 'id' => $appointment->getId(),
-                'title' => $appointment->getCollaboratorCn(), // Using collaboratorCn instead of getCollaborator()->getFirstName()
+                'title' => $appointment->getCollaborator()->getFirstName().' '.$appointment->getCollaborator()->getLastName(),
                 'start' => $appointment->getVisitDate()->format('Y-m-d\TH:i:s'),
                 'backgroundColor' => $color,
                 'borderColor' => $color,
