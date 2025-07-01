@@ -15,8 +15,8 @@ class ConfirmAppointmentCommand implements AppointmentCommandInterface
     public function execute(Appointment $appointment): void
     {
         $visitDate = $appointment->visitDate;
-        $doctorCn = $appointment->doctor?->cn ?? null;
-        $collaboratorCn = $appointment->collaborator?->cn ?? null;
+        $doctorCn = $appointment->doctor?->cn;
+        $collaboratorCn = $appointment->collaborator?->cn;
 
         if (!$doctorCn || !$visitDate) {
             throw new \InvalidArgumentException('Le medecin et la date sont obligatoires.');

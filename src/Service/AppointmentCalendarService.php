@@ -10,6 +10,17 @@ class AppointmentCalendarService
     {
     }
 
+    /**
+     * @return list<array{
+     *  title: string,
+     *  start: string,
+     *  extendedProps: array{
+     *      collaborator: string,
+     *      visitType: string|null,
+     *      visitTypeLabel: string|null
+     *  }
+     * }>
+     */
     public function getCalendarEvents(): array
     {
         $appointments = $this->repository->findAll();

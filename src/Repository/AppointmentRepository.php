@@ -91,6 +91,11 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @param string $userIdentifier
+     *
+     * @return Appointment[]
+     */
     public function findPastAppointmentsByCollaborator(string $userIdentifier): array
     {
         return $this->createQueryBuilder('a')

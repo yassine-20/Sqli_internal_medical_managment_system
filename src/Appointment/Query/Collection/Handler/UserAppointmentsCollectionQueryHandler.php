@@ -16,6 +16,11 @@ final class UserAppointmentsCollectionQueryHandler extends AbstractDoctrineUserA
         parent::__construct($entityManager, $mapper);
     }
 
+    /**
+     * @param UserAppointmentsCollectionQueryInterface $query
+     *
+     * @return AppointmentDto[]
+     */
     public function handle(UserAppointmentsCollectionQueryInterface $query): array
     {
         $identifier = $query->getUserIdentifier();

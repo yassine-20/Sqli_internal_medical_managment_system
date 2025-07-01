@@ -17,7 +17,7 @@ class DefaultAppointmentsCollectionQueryHandler extends AbstractDoctrineUserAppo
     }
 
     /**
-     * @return Appointment[]
+     * @return AppointmentDto[]
      */
     public function handle(AppointmentsQueryInterface $query): array
     {

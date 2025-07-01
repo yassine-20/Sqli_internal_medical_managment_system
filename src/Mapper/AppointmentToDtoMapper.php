@@ -20,6 +20,13 @@ class AppointmentToDtoMapper implements TransformCallableInterface
         $this->handler = $handler;
     }
 
+    /**
+     * @param mixed $value
+     * @param object $source
+     * @param object|null $target
+     *
+     * @return mixed
+     */
     public function __invoke(mixed $value, object $source, ?object $target): mixed
     {
         // @TODO load data from the LDAP server and create the User object
