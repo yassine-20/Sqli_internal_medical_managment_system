@@ -15,8 +15,11 @@ class CalendarController extends AbstractController
     public function index(AppointmentRepository $appointmentRepository): Response
     {
         $currentYear = new \DateTime();
-        $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
-        $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
+
+        $year = (int) $currentYear->format('Y');
+
+        $startOfYear = (clone $currentYear)->setDate($year, 1, 1)->setTime(0, 0, 0);
+        $endOfYear = (clone $currentYear)->setDate($year, 12, 31)->setTime(23, 59, 59);
 
         $appointments = $appointmentRepository->createQueryBuilder('a')
             ->andWhere('a.visitDate BETWEEN :start AND :end')
@@ -35,8 +38,10 @@ class CalendarController extends AbstractController
     public function getEvents(AppointmentRepository $appointmentRepository): JsonResponse
     {
         $currentYear = new \DateTime();
-        $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
-        $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
+        $year = (int) $currentYear->format('Y');
+
+        $startOfYear = (clone $currentYear)->setDate($year, 1, 1)->setTime(0, 0, 0);
+        $endOfYear = (clone $currentYear)->setDate($year, 12, 31)->setTime(23, 59, 59);
 
         $appointments = $appointmentRepository->createQueryBuilder('a')
             ->andWhere('a.visitDate BETWEEN :start AND :end')

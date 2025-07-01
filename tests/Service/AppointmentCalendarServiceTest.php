@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class AppointmentCalendarServiceTest extends TestCase
 {
-    public function testGetCalendarEventsReturnsExpectedFormat()
+    public function testGetCalendarEventsReturnsExpectedFormat(): void
     {
         $appointment = new Appointment();
         $appointment->setCollaboratorCn('collab01');

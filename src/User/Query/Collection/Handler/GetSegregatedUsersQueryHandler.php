@@ -14,6 +14,11 @@ class GetSegregatedUsersQueryHandler
     {
     }
 
+    /**
+     * @param GetSegregatedUsersQueryInterface $query
+     *
+     * @return User[]
+     */
     public function handle(GetSegregatedUsersQueryInterface $query): array
     {
         $entries = $this->ldapEntryProvider->getUsersByGroup($query->getGroupName());

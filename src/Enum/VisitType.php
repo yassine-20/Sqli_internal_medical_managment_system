@@ -23,6 +23,9 @@ enum VisitType: string
         };
     }
 
+    /**
+     * @return array
+     */
     public static function choices(): array
     {
         return array_combine(

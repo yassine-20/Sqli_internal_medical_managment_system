@@ -7,6 +7,7 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Ldap\Adapter\ExtLdap\EntryManager;
 use Symfony\Component\Ldap\Ldap;
 use Symfony\Component\Serializer\Encoder\DecoderInterface;
 
@@ -26,6 +27,7 @@ class RoleFixtures extends Fixture implements FixtureGroupInterface
     {
         $this->ldap->bind($this->searchDn, $this->adminPassword);
 
+        /** @var EntryManager $entryManager */
         $entryManager = $this->ldap->getEntryManager();
 
         $path = \dirname(__DIR__, 2).'/fixtures/ldap/roles.json';
