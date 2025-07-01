@@ -2,13 +2,13 @@
 
 namespace App\DTO;
 
-use App\Entity\Appointment;
+use App\Entity\Appointment as AppointmentEntity;
 use App\Mapper\ToVisiteTypeEnumTransformer;
 use App\Transformer\UserTransformer;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 
-#[Map(target: Appointment::class)]
-class AppointmentInput
+#[Map(target: AppointmentEntity::class)]
+class Appointment
 {
     #[Map(target: 'collaboratorCn', transform: [UserTransformer::class, 'toCn'])]
     public ?User $collaborator = null;

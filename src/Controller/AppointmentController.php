@@ -10,7 +10,7 @@ use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
 use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment;
 use App\Form\Type\AppointmentType;
 use App\Resolver\AppointmentInputResolver;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
@@ -44,7 +44,7 @@ class AppointmentController extends AbstractController
     #[Route('/{appointment}/view', name: 'show', requirements: ['appointment' => '\d+'])]
     public function show(
         #[ValueResolver(resolver: AppointmentInputResolver::class)]
-        AppointmentInput $appointment,
+        Appointment $appointment,
     ): Response {
         return $this->render('hr/appointment/show.html.twig', [
             'appointment' => $appointment,
@@ -57,7 +57,7 @@ class AppointmentController extends AbstractController
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
         GetSegregatedUsersQueryHandler $queryHandler,
     ): Response {
-        $appointment = new AppointmentInput();
+        $appointment = new Appointment();
 
         $form = $this->createForm(AppointmentType::class, $appointment);
 
@@ -84,7 +84,7 @@ class AppointmentController extends AbstractController
     public function editAppointment(
         Request $request,
         #[ValueResolver(resolver: AppointmentInputResolver::class)]
-        AppointmentInput $appointment,
+        Appointment $appointment,
         #[Autowire(service: EditAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
         $form = $this->createForm(AppointmentType::class, $appointment);
@@ -111,7 +111,7 @@ class AppointmentController extends AbstractController
     )]
     public function deleteAppointment(
         Request $request,
-        #[ValueResolver(resolver: AppointmentInputResolver::class)] AppointmentInput $appointment,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: DeleteAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
         if (!$this->isCsrfTokenValid(
