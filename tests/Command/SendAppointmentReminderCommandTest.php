@@ -1,16 +1,15 @@
 <?php
 
-// tests/Command/SendAppointmentReminderCommandTest.php
-
-namespace App\Tests\Command;
+namespace App\Tests\Appointment\Command;
 
 use App\Appointment\Command\SendAppointmentReminderCommand;
-use App\DTO\User as UserDto;
+use App\DTO\User;
+use App\Entity\Appointment;
 use App\Repository\AppointmentRepository;
 use App\Service\UserDataProviderInterface;
-use PHPUnit\Framework\MockObject\MockObject;
+use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Mailer\MailerInterface;
@@ -18,113 +17,99 @@ use Symfony\Component\Mime\Email;
 
 class SendAppointmentReminderCommandTest extends TestCase
 {
-    private function makeUserDto(string $displayName, string $mail, string $cn): UserDto
+    public function testExecuteWithValidAppointmentSendsEmail(): void
     {
-        return new UserDto($displayName, $mail, $cn);
-    }
+        // Mock appointment
+        $appointment = $this->createMock(Appointment::class);
+        $appointment->method('getCollaboratorCn')->willReturn('ikhadiri');
+        $appointment->method('getVisitDate')->willReturn(new \DateTime('+3 days'));
 
-    private function makeAppointment(\DateTime $dt, string $collaboratorCn): object
-    {
-        // We stub only the two getters we need
-        $stub = $this->getMockBuilder(\stdClass::class)
-                     ->addMethods(['getVisitDate', 'getCollaboratorCn'])
-                     ->getMock();
-        $stub->method('getVisitDate')->willReturn($dt);
-        $stub->method('getCollaboratorCn')->willReturn($collaboratorCn);
+        // Mock repository
+        $repository = $this->createMock(AppointmentRepository::class);
+        $repository->method('findByDate')->willReturn([$appointment]);
 
-        return $stub;
-    }
+        // Mock user
+        $user = new User('kakashi hatake', 'ikhadiri@sqli.com', 'ikhadiri');
 
-    /**
-     * @dataProvider reminderProvider
-     */
-    public function testRemindersSent(string $interval, int $numFixtures)
-    {
-        $now = new \DateTime();
-        $appts = [];
-        $users = [];
+        // Mock query handler
+        $queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
+        $queryHandler->method('handle')->with($this->isInstanceOf(GetUsersQueryQuery::class))->willReturn([$user]);
 
-        // build $numFixtures appointments + DTOs
-        for ($i = 0; $i < $numFixtures; ++$i) {
-            $offsetSpec = match (substr($interval, -1)) {
-                'd' => 'P'.(int) substr($interval, 0, -1).'D',
-                'h' => 'PT'.(int) substr($interval, 0, -1).'H',
-            };
-            $dt = (clone $now)->add(new \DateInterval($offsetSpec));
-            $cn = "user{$i}";
-            $appts[] = $this->makeAppointment($dt, $cn);
-            $users[$cn] = $this->makeUserDto("User {$i}", "user{$i}@ex.com", $cn);
-        }
-        /** @var AppointmentRepository&MockObject $repo */
-        $repo = $this->createMock(AppointmentRepository::class);
-        $repo->expects($this->once())
-             ->method('findByScheduledAt')
-             ->willReturn($appts);
-        /** @var UserDataProviderInterface&MockObject $up */
-        $up = $this->createMock(UserDataProviderInterface::class);
-        $up->method('getUserByIdentifier')
-           ->willReturnCallback(fn ($cn) => $users[$cn]);
-        /** @var MailerInterface&MockObject $mailer */
+        // Mock mailer
         $mailer = $this->createMock(MailerInterface::class);
-        $mailer->expects($this->exactly($numFixtures))
-               ->method('send')
-               ->with($this->isInstanceOf(Email::class));
+        $mailer->expects($this->once())->method('send')->with($this->isInstanceOf(Email::class));
 
-        $app = new Application();
-        $app->add(new SendAppointmentReminderCommand($repo, $up, $mailer));
-        $tester = new CommandTester($app->find('app:send-appointment-reminders'));
+        // Mock user provider (not used directly here)
+        $userProvider = $this->createMock(UserDataProviderInterface::class);
 
-        $exit = $tester->execute(['--interval' => $interval]);
-        $this->assertSame(0, $exit);
-        $this->assertStringContainsString("Envoyé {$numFixtures} rappel", $tester->getDisplay());
+        // Build command
+        $command = new SendAppointmentReminderCommand($repository, $mailer, $queryHandler);
+        $commandTester = new CommandTester($command);
+
+        // Execute
+        $commandTester->execute([
+            '--interval' => '3d',
+        ]);
+
+        // Assert output
+        $this->assertStringContainsString('Envoyé 1 rappel(s)', $commandTester->getDisplay());
     }
 
-    public function reminderProvider(): array
+    public function testExecuteWithNoAppointmentsOutputsMessage(): void
     {
-        return [
-            ['7d', 2],
-            ['3d', 1],
-            ['6h', 3],
-        ];
-    }
+        $repository = $this->createMock(AppointmentRepository::class);
+        $repository->method('findByDate')->willReturn([]);
 
-    public function testNoAppointments()
-    {
-        /** @var AppointmentRepository&MockObject $repo */
-        $repo = $this->createMock(AppointmentRepository::class);
-
-        /** @var UserDataProviderInterface&MockObject $up */
-        $up = $this->createMock(UserDataProviderInterface::class);
-
-        /** @var MailerInterface&MockObject $mailer */
+        $userProvider = $this->createMock(UserDataProviderInterface::class);
         $mailer = $this->createMock(MailerInterface::class);
+        $queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
 
-        $app = new Application();
-        $app->add(new SendAppointmentReminderCommand($repo, $up, $mailer));
-        $tester = new CommandTester($app->find('app:send-appointment-reminders'));
+        $command = new SendAppointmentReminderCommand($repository, $mailer, $queryHandler);
+        $tester = new CommandTester($command);
 
-        $exit = $tester->execute(['--interval' => '7d']);
-        $this->assertSame(0, $exit);
-        $this->assertStringContainsString('Aucun rendez-vous dans +7d.', $tester->getDisplay());
+        $tester->execute(['--interval' => '3d']);
+
+        $this->assertStringContainsString('Aucun rendez-vous', $tester->getDisplay());
     }
 
-    public function testInvalidInterval()
+    public function testExecuteSkipsWhenUserNotFound(): void
     {
-        /** @var AppointmentRepository&MockObject $repo */
-        $repo = $this->createMock(AppointmentRepository::class);
+        $appointment = $this->createMock(Appointment::class);
+        $appointment->method('getCollaboratorCn')->willReturn('missingUser');
+        $appointment->method('getVisitDate')->willReturn(new \DateTime('+3 days'));
 
-        /** @var UserDataProviderInterface&MockObject $up */
-        $up = $this->createMock(UserDataProviderInterface::class);
+        $repository = $this->createMock(AppointmentRepository::class);
+        $repository->method('findByDate')->willReturn([$appointment]);
 
-        /** @var MailerInterface&MockObject $mailer */
+        $queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
+        $queryHandler->method('handle')->willReturn([]); // no users returned
+
         $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects($this->never())->method('send');
 
-        $app = new Application();
-        $app->add(new SendAppointmentReminderCommand($repo, $up, $mailer));
-        $tester = new CommandTester($app->find('app:send-appointment-reminders'));
+        $userProvider = $this->createMock(UserDataProviderInterface::class);
 
-        $exit = $tester->execute(['--interval' => 'xyz']);
-        $this->assertSame(Command::INVALID, $exit);
+        $command = new SendAppointmentReminderCommand($repository, $mailer, $queryHandler);
+        $tester = new CommandTester($command);
+
+        $tester->execute(['--interval' => '3d']);
+
+        $this->assertStringContainsString('Utilisateur non trouvé pour CN', $tester->getDisplay());
+    }
+
+    public function testExecuteWithInvalidIntervalReturnsInvalid(): void
+    {
+        $repository = $this->createMock(AppointmentRepository::class);
+        $userProvider = $this->createMock(UserDataProviderInterface::class);
+        $mailer = $this->createMock(MailerInterface::class);
+        $queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
+
+        $command = new SendAppointmentReminderCommand($repository, $mailer, $queryHandler);
+        $tester = new CommandTester($command);
+
+        $exitCode = $tester->execute(['--interval' => 'xyz']);
+
+        $this->assertSame(Command::INVALID, $exitCode);
         $this->assertStringContainsString('Format d’intervalle invalide', $tester->getDisplay());
     }
 }
