@@ -18,12 +18,11 @@ class CalendarController extends AbstractController
         $startOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 1, 1)->setTime(0, 0, 0);
         $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
 
-        // Fetch appointments for current year
         $appointments = $appointmentRepository->createQueryBuilder('a')
-            ->andWhere('a.visitDateTime BETWEEN :start AND :end')
+            ->andWhere('a.visitDate BETWEEN :start AND :end')
             ->setParameter('start', $startOfYear)
             ->setParameter('end', $endOfYear)
-            ->orderBy('a.visitDateTime', 'ASC')
+            ->orderBy('a.visitDate', 'ASC')
             ->getQuery()
             ->getResult();
 
@@ -40,10 +39,10 @@ class CalendarController extends AbstractController
         $endOfYear = (clone $currentYear)->setDate($currentYear->format('Y'), 12, 31)->setTime(23, 59, 59);
 
         $appointments = $appointmentRepository->createQueryBuilder('a')
-            ->andWhere('a.visitDateTime BETWEEN :start AND :end')
+            ->andWhere('a.visitDate BETWEEN :start AND :end')
             ->setParameter('start', $startOfYear)
             ->setParameter('end', $endOfYear)
-            ->orderBy('a.visitDateTime', 'ASC')
+            ->orderBy('a.visitDate', 'ASC')
             ->getQuery()
             ->getResult();
 
@@ -65,7 +64,7 @@ class CalendarController extends AbstractController
             $events[] = [
                 'id' => $appointment->getId(),
                 'title' => $appointment->getCollaborator()->getFirstName().' '.$appointment->getCollaborator()->getLastName(),
-                'start' => $appointment->getVisitDateTime()->format('Y-m-d\TH:i:s'),
+                'start' => $appointment->getVisitDate()->format('Y-m-d\TH:i:s'),
                 'backgroundColor' => $color,
                 'borderColor' => $color,
                 'textColor' => '#ffffff',
