@@ -96,3 +96,6 @@ cs-fixer-single-file:
 	@if [ -n "$(file)" ]; then \
 		$(PHP_EXEC) sh -c './vendor/bin/php-cs-fixer fix "$(file)" --diff --config=.php-cs-fixer.php'; \
 	fi
+
+compile-assets:
+	$(PHP_EXEC) sh -c 'php bin/console asset-map:compile'

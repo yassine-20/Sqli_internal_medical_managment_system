@@ -1,0 +1,11 @@
+.content-wrapper {
+    background: #FFF;
+}
+
+body {
+    font-family: "Everett Light", Arial, sans-serif;
+}
+
+.card {
+    border-top: 3px solid #0F0E2B;
+}
