@@ -20,7 +20,7 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ path('app.home_page') }}">Accueil</a></li>
+                        <li class="breadcrumb-item"><a>Accueil</a></li>
                         <li class="breadcrumb-item active">Calendrier</li>
                     </ol>
                 </div>
@@ -79,20 +79,17 @@
                         <strong>Date et heure:</strong>
                         <span id="modal-datetime">-</span>
                     </div>
-                    <div class="appointment-details">
-                        <strong>Statut:</strong>
-                        <span id="modal-status" class="badge">-</span>
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         <i class="fas fa-times mr-1"></i>
                         Fermer
                     </button>
-                    <a href="#" id="view-appointment-details" class="btn btn-primary">
+                    <!-- Removed link button since route doesn't exist -->
+                    <!-- <a href="#" id="view-appointment-details" class="btn btn-primary">
                         <i class="fas fa-eye mr-1"></i>
                         Voir les détails complets
-                    </a>
+                    </a> -->
                 </div>
             </div>
         </div>
@@ -148,29 +145,31 @@
                     endTime: '18:00',
                 },
 
+                // Hide weekends - Saturday and Sunday
+                hiddenDays: [0, 6], // Hide Sunday (0) and Saturday (6)
+
                 // Height
                 height: 'auto',
 
-                // Medical appointments events
+                // Medical appointments events - FIXED TO MATCH ENTITY PROPERTIES
                 events: [
                     {% if appointments is defined %}
                     {% for appointment in appointments %}
                     {
                         id: '{{ appointment.id }}',
-                        title: '{{ appointment.collaborator.firstName|e('js') }} {{ appointment.collaborator.lastName|e('js') }}',
-                        start: '{{ appointment.visitDateTime|date('c') }}',
-                        backgroundColor: '{% if appointment.visitType == "Visite médicale périodique" %}#28a745{% elseif appointment.visitType == "Visite de reprise" %}#ffc107{% elseif appointment.visitType == "Visite d\'embauche" %}#007bff{% else %}#6c757d{% endif %}',
-                        borderColor: '{% if appointment.visitType == "Visite médicale périodique" %}#28a745{% elseif appointment.visitType == "Visite de reprise" %}#ffc107{% elseif appointment.visitType == "Visite d\'embauche" %}#007bff{% else %}#6c757d{% endif %}',
+                        title: '{{ appointment.collaboratorCn|e('js') }}',
+                        start: '{{ appointment.visitDate|date('c') }}',
+                        backgroundColor: '#007bff',
+                        borderColor: '#007bff',
                         textColor: '#ffffff',
                         className: 'medical-appointment',
                         extendedProps: {
-                            collaboratorName: '{{ appointment.collaborator.firstName|e('js') }} {{ appointment.collaborator.lastName|e('js') }}',
-                            doctorName: '{{ appointment.doctorName|e('js') }}',
-                            visitType: '{{ appointment.visitType|e('js') }}',
-                            status: '{{ appointment.status|e('js') }}',
+                            collaboratorName: '{{ appointment.collaboratorCn|e('js') }}',
+                            doctorName: '{{ appointment.doctor|e('js') }}',
+                            visitType: '{{ appointment.visitType ? appointment.visitType.label : 'Type inconnu' }}',
                             appointmentId: '{{ appointment.id }}'
                         }
-                    },
+                    }{% if not loop.last %},{% endif %}
                     {% endfor %}
                     {% endif %}
                 ],
@@ -192,33 +191,6 @@
                     $('#modal-doctor-name').text(appointment.doctorName);
                     $('#modal-visit-type').text(appointment.visitType);
                     $('#modal-datetime').text(dateTimeStr);
-
-                    // Set status with appropriate badge color
-                    var statusBadge = $('#modal-status');
-                    statusBadge.text(appointment.status);
-                    statusBadge.removeClass('badge-success badge-warning badge-danger badge-secondary');
-
-                    switch(appointment.status.toLowerCase()) {
-                        case 'confirmé':
-                        case 'confirme':
-                            statusBadge.addClass('badge-success');
-                            break;
-                        case 'en attente':
-                        case 'planifié':
-                        case 'planifie':
-                            statusBadge.addClass('badge-warning');
-                            break;
-                        case 'annulé':
-                        case 'annule':
-                            statusBadge.addClass('badge-danger');
-                            break;
-                        default:
-                            statusBadge.addClass('badge-secondary');
-                    }
-
-                    // Set the detail page link
-                    var detailUrl = '{{ path("appointment_show", {"id": "APPOINTMENT_ID"}) }}'.replace('APPOINTMENT_ID', appointment.appointmentId);
-                    $('#view-appointment-details').attr('href', detailUrl);
 
                     // Show modal
                     $('#appointmentModal').modal('show');
