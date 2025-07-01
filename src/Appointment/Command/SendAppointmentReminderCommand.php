@@ -4,9 +4,9 @@
 
 namespace App\Appointment\Command;
 
-use App\DTO\User as UserDto;
 use App\Repository\AppointmentRepository;
-use App\Service\UserDataProviderInterface;
+use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -18,8 +18,8 @@ class SendAppointmentReminderCommand extends Command
 {
     public function __construct(
         private AppointmentRepository $repository,
-        private UserDataProviderInterface $userProvider,
         private MailerInterface $mailer,
+        private GetSegregatedUsersQueryHandler $queryHandler,
     ) {
         parent::__construct('app:send-appointment-reminders');
     }
@@ -49,31 +49,45 @@ class SendAppointmentReminderCommand extends Command
         $spec = 'h' === $unit ? "PT{$value}H" : "P{$value}D";
         $target = (new \DateTime())->add(new \DateInterval($spec));
 
-        $appointments = $this->repository->findByScheduledAt($target);
+        $appointments = 'd' === $unit
+            ? $this->repository->findByDate($target)
+            : $this->repository->findByExactTimestamp($target);
+
         if (empty($appointments)) {
             $output->writeln("<info>Aucun rendez-vous dans +{$opt}.</info>");
 
             return Command::SUCCESS;
         }
 
+        $users = $this->queryHandler->handle(new GetUsersQueryQuery());
         $sent = 0;
+
         foreach ($appointments as $appt) {
-            // récupérer le CN du collaborateur
             $collabCn = $appt->getCollaboratorCn();
+            $selectedUser = null;
 
-            // charger la DTO User
-            /** @var UserDto $user */
-            $user = $this->userProvider->getUserByIdentifier($collabCn);
+            foreach ($users as $user) {
+                if (null !== $user->cn && null !== $collabCn && $user->cn === $collabCn) {
+                    $selectedUser = $user;
+                    break;
+                }
+            }
 
-            $emailAddr = $user->mail ?? $user->identifier;
-            $displayName = $user->displayName ?? $user->identifier;
+            if (!$selectedUser) {
+                $output->writeln("<error>Utilisateur non trouvé pour CN : {$collabCn}</error>");
+                continue;
+            }
+
+            $emailAddr = $selectedUser->mail;
+            $displayName = $selectedUser->displayName;
             $when = $appt->getVisitDate()->format('Y-m-d H:i');
 
             $email = (new Email())
                 ->from('no-reply@yourcompany.com')
                 ->to($emailAddr)
                 ->subject("Rappel : rendez-vous le {$when}")
-                ->text(<<<EOT
+                ->text(
+                    <<<EOT
 Bonjour {$displayName},
 
 Ceci est un rappel pour votre rendez-vous programmé le {$when}.
@@ -89,6 +103,6 @@ EOT
 
         $output->writeln("<info>Envoyé {$sent} rappel(s).</info>");
 
-        return Command::SUCCESS;
+        return $sent > 0 ? Command::SUCCESS : Command::FAILURE;
     }
 }
