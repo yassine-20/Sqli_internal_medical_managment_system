@@ -103,7 +103,7 @@ class AppointmentRepository extends ServiceEntityRepository
     }
 
     /**
-<<<<<<< src/Repository/AppointmentRepository.php
+
      * @return Appointment[]
      */
     public function findByDate(\DateTimeInterface $date): array
@@ -137,8 +137,8 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
-=======
-     * Count today's appointments.
+
+     /* Count today's appointments.
      */
     public function findTodayAppointmentsCount(): int
     {
@@ -190,6 +190,5 @@ class AppointmentRepository extends ServiceEntityRepository
             ->setParameter('nextWeek', $nextWeek)
             ->getQuery()
             ->getSingleScalarResult();
->>>>>>> src/Repository/AppointmentRepository.php
     }
 }
