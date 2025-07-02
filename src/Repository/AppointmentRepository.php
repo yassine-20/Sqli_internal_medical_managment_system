@@ -137,8 +137,8 @@ class AppointmentRepository extends ServiceEntityRepository
                     ->getResult();
     }
 
-    /* Count today's appointments.
-    */
+     /* Count today's appointments.
+     */
     public function findTodayAppointmentsCount(): int
     {
         $today = new \DateTime('today');
