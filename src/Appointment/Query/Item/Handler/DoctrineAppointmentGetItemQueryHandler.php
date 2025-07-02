@@ -3,8 +3,8 @@
 namespace App\Appointment\Query\Item\Handler;
 
 use App\Appointment\Query\Item\AppointmentQueryGetItemInterface;
-use App\DTO\AppointmentInput;
-use App\Entity\Appointment;
+use App\DTO\Appointment as AppointmentDTO;
+use App\Entity\Appointment as AppointmentEntity;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
@@ -17,19 +17,19 @@ final readonly class DoctrineAppointmentGetItemQueryHandler implements Appointme
     ) {
     }
 
-    public function handle(AppointmentQueryGetItemInterface $query): AppointmentInput
+    public function handle(AppointmentQueryGetItemInterface $query): AppointmentDTO
     {
-        $repository = $this->manager->getRepository(Appointment::class);
+        $repository = $this->manager->getRepository(AppointmentEntity::class);
 
-        /** @var Appointment|null $appointment */
+        /** @var AppointmentEntity|null $appointment */
         $appointment = $repository->find($query->getIdentifier());
 
         if (!$appointment) {
             throw new NotFoundHttpException('No such object found.');
         }
 
-        /** @var AppointmentInput $dto */
-        $dto = $this->objectMapper->map($appointment);
+        /** @var AppointmentDTO $dto */
+        $dto = $this->objectMapper->map($appointment, AppointmentDTO::class);
 
         return $dto;
     }

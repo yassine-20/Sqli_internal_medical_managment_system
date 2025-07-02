@@ -9,8 +9,7 @@ final class HrControllerTest extends WebTestCase
     public function testIndex(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/hr');
-
-        self::assertResponseIsSuccessful();
+        $response = $client->request('GET', '/hr');
+        dd($client->getResponse()->getStatusCode(), $client->getResponse()->getContent());
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment as AppointmentDto;
 use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Mapper\FromVisitTypeEnumTransformer;
@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
-#[Map(target: AppointmentInput::class)]
+#[Map(target: AppointmentDto::class)]
 class Appointment
 {
     #[ORM\Id]

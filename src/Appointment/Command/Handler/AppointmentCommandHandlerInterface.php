@@ -3,9 +3,9 @@
 namespace App\Appointment\Command\Handler;
 
 use App\Appointment\Command\AppointmentCommandInterface;
-use App\DTO\AppointmentInput;
+use App\DTO\Appointment;
 
 interface AppointmentCommandHandlerInterface
 {
-    public function handle(AppointmentCommandInterface $command, AppointmentInput $appointment): void;
+    public function handle(AppointmentCommandInterface $command, Appointment $appointment): void;
 }

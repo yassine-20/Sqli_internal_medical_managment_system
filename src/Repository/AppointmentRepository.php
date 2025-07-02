@@ -40,6 +40,23 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function hasConflictOnDate(\DateTimeInterface $date, string $doctorCn, ?string $collaboratorCn = null): bool
+    {
+        $qb = $this->createQueryBuilder('a');
+
+        $qb->where('a.visitDate = :date')
+            ->andWhere('a.doctor = :doctor')
+            ->setParameter('date', $date)
+            ->setParameter('doctor', $doctorCn);
+
+        if ($collaboratorCn) {
+            $qb->orWhere('a.visitDate = :date AND a.collaboratorCn = :collaborator')
+                ->setParameter('collaborator', $collaboratorCn);
+        }
+
+        return (bool) $qb->getQuery()->getOneOrNullResult();
+    }
+
     //    /**
     //     * @return Appointment[] Returns an array of Appointment objects
     //     */
@@ -66,10 +83,10 @@ class AppointmentRepository extends ServiceEntityRepository
         $endOfWeek = (new \DateTimeImmutable('sunday this week'))->setTime(23, 59, 59);
 
         return $this->createQueryBuilder('a')
-            ->where('a.visitDateTime BETWEEN :start AND :end')
+            ->where('a.visitDate BETWEEN :start AND :end')
             ->setParameter('start', $startOfWeek)
             ->setParameter('end', $endOfWeek)
-            ->orderBy('a.visitDateTime', 'ASC')
+            ->orderBy('a.visitDate', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -86,6 +103,7 @@ class AppointmentRepository extends ServiceEntityRepository
     }
 
     /**
+<<<<<<< src/Repository/AppointmentRepository.php
      * @return Appointment[]
      */
     public function findByDate(\DateTimeInterface $date): array
@@ -118,5 +136,60 @@ class AppointmentRepository extends ServiceEntityRepository
             ->setParameter('end', $end)
             ->getQuery()
             ->getResult();
+    }
+=======
+     * Count today's appointments.
+     */
+    public function findTodayAppointmentsCount(): int
+    {
+        $today = new \DateTime('today');
+        $tomorrow = new \DateTime('tomorrow');
+
+        return $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->where('a.visitDate >= :today')
+            ->andWhere('a.visitDate < :tomorrow')
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Find current appointment (happening now).
+     */
+    public function findCurrentAppointment(): ?Appointment
+    {
+        $now = new \DateTime();
+        $oneHourLater = (new \DateTime())->add(new \DateInterval('PT1H'));
+
+        return $this->createQueryBuilder('a')
+            ->where('a.visitDate <= :now')
+            ->andWhere('a.visitDate >= :oneHourAgo')
+            ->setParameter('now', $oneHourLater)
+            ->setParameter('oneHourAgo', $now->sub(new \DateInterval('PT1H')))
+            ->orderBy('a.visitDate', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * Count upcoming appointments (next 7 days).
+     */
+    public function findUpcomingAppointmentsCount(): int
+    {
+        $now = new \DateTime();
+        $nextWeek = (new \DateTime())->add(new \DateInterval('P7D'));
+
+        return $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->where('a.visitDate > :now')
+            ->andWhere('a.visitDate <= :nextWeek')
+            ->setParameter('now', $now)
+            ->setParameter('nextWeek', $nextWeek)
+            ->getQuery()
+            ->getSingleScalarResult();
+>>>>>>> src/Repository/AppointmentRepository.php
     }
 }

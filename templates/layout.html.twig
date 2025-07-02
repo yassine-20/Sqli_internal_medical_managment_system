@@ -176,7 +176,7 @@
 
                         {# Dashboard #}
                         <li class="nav-item">
-                            <a href="{{ path('app_dashboard') }}" class="nav-link {{ app.request.get('_route') == 'app_dashboard' ? 'active' : '' }}">
+                            <a href="{{ path('app.home') }}" class="nav-link {{ app.request.get('_route') == 'app_dashboard' ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-tachometer-alt"></i>
                                 <p>Dashboard</p>
                             </a>
@@ -336,6 +336,9 @@
     />
     <link rel="stylesheet" href="{{ asset('styles/adminlte.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('styles/custom/layout-custom.css') }}" />
+
+    <!-- Custom SQLI UI -->
+    <link href="https://db.onlinewebfonts.com/c/5e624c1a80facb169c62c1d1cbdeb88c?family=Everett+Light" rel="stylesheet" />
 {% endblock %}
 
 {% block navbar %}
