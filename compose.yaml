@@ -94,6 +94,14 @@ services:
             - LDAP_READONLY_USER_USERNAME=user-ro
             - LDAP_READONLY_USER_PASSWORD=ro_pass
 
+    mailcatcher:
+        image: schickling/mailcatcher:latest
+        ports:
+            - "1080:1080"   
+            - "1025:1025"   
+        restart: unless-stopped
+        networks:
+            - internal_network
 
 volumes:
     db_admin_data:
