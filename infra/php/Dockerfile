@@ -4,8 +4,10 @@ FROM php:8.3-fpm
 ARG BUILD_ARGUMENT_ENV=dev
 ENV APP_HOME /var/www/html
 
-# Install system dependencies and PHP modules
-RUN apt-get update && apt-get upgrade -y && apt-get install -y \
+# Install system dependencies, PHP modules & Symfony CLI
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends \
     bash-completion \
     fish \
     procps \
@@ -25,23 +27,31 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     librabbitmq-dev \
     libldap2-dev \
     libssl-dev \
-    && pecl install amqp \
-    && docker-php-ext-configure pdo_mysql --with-pdo-mysql=mysqlnd \
-    && docker-php-ext-configure intl \
-    && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
-   && docker-php-ext-install \
-       pdo_mysql \
-       mysqli \
-       sockets \
-       intl \
-       opcache \
-       zip \
-       ldap \
-    && docker-php-ext-enable amqp \
-    && rm -rf /tmp/* \
-    && rm -rf /var/list/apt/* \
-    && rm -rf /var/lib/apt/lists/* \
-    && apt-get clean
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg \
+ && pecl install amqp \
+ && docker-php-ext-configure pdo_mysql --with-pdo-mysql=mysqlnd \
+ && docker-php-ext-configure intl \
+ && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
+ && docker-php-ext-install \
+    pdo_mysql \
+    mysqli \
+    sockets \
+    intl \
+    opcache \
+    zip \
+    ldap \
+ && docker-php-ext-enable amqp \
+ # ─── Register Symfony CLI APT repo & install CLI ─────────────────────────── \
+ && curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \
+ && apt-get update \
+ && apt-get install -y symfony-cli \
+ # cleanup \
+ && rm -rf /tmp/* \
+ && rm -rf /var/lib/apt/lists/* \
+ && apt-get clean
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -66,7 +76,8 @@ RUN pecl install xdebug-3.3.1 && \
 # Additional security updates
 RUN echo "deb http://security.debian.org/debian-security bullseye-security main contrib non-free" > /etc/apt/sources.list && \
     apt-get update && apt-get upgrade -y
-RUN apt-get install -y git  libxslt-dev libldap2-dev libssl-dev
+RUN apt-get install -y git libxslt-dev libldap2-dev libssl-dev
+
 # Verify LDAP installation (debug)
 RUN php -m | grep ldap || echo "LDAP extension missing!" >&2
 
@@ -84,7 +95,6 @@ RUN chmod 0644 /etc/cron.d/symfony-cron \
 
 # Create log file
 RUN touch /var/log/cron.log
-
 
 # ✅ Use CMD directly
 CMD ["sh", "-c", "service cron start && php-fpm"]
