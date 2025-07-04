@@ -42,6 +42,13 @@ class AppointmentType extends AbstractType
             ->add('visitDate', DateTimeType::class, [
                 'widget' => 'single_text',
                 'label' => 'Date & time *',
+                'html5' => true,
+                'attr' => [
+                    'min' => (new \DateTime())->format('Y-m-d\TH:i'),
+                    'class' => 'form-control',
+                    'data-toggle' => 'tooltip',
+                    'title' => 'Entrez la date et l\'heure du rendez-vous (dates passées non autorisées)',
+                ],
             ])
             ->add('visitType', ChoiceType::class, [
                 'choices' => VisitType::choices(),
