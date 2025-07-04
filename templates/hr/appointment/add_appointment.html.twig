@@ -48,8 +48,11 @@
 
                     <div class="form-group">
                         {{ form_label(form.visitDate, "Date & Heure *") }}
-                        {{ form_widget(form.visitDate, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Entrez la date et l\'heure du rendez-vous'}}) }}
+                        {{ form_widget(form.visitDate) }}
                         {{ form_errors(form.visitDate) }}
+                        <small class="form-text text-muted">
+                            <i class="fas fa-info-circle"></i> Les dates passées ne sont pas autorisées
+                        </small>
                     </div>
 
                     <div class="form-group">
@@ -68,6 +71,26 @@
         </div>
     </section>
 {% endblock %}
+
 {% block custom_javascripts %}
-    <script src="{{ asset('controllers/add-appointment.js') }}">
+    <script src="{{ asset('controllers/add-appointment.js') }}"></script>
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.querySelector('input[type="datetime-local"]');
+            if (dateInput) {
+
+                dateInput.addEventListener('change', function() {
+                    const selectedDate = new Date(this.value);
+                    const now = new Date();
+
+                    if (selectedDate <= now) {
+                        alert('Veuillez sélectionner une date et heure futures.');
+                        this.value = '';
+                        this.focus();
+                    }
+                });
+            }
+        });
+    </script>
 {% endblock %}
