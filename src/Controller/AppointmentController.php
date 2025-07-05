@@ -55,7 +55,6 @@ class AppointmentController extends AbstractController
     public function addAppointment(
         Request $request,
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
-        GetSegregatedUsersQueryHandler $queryHandler,
     ): Response {
         $appointment = new Appointment();
 
@@ -67,7 +66,7 @@ class AppointmentController extends AbstractController
 
             $this->addFlash('success', 'appointments successfully added');
 
-            return $this->redirectToRoute('app.appointment.add');
+            return $this->redirectToRoute('app.appointment.list');
         }
 
         return $this->render('hr/appointment/add_appointment.html.twig', [

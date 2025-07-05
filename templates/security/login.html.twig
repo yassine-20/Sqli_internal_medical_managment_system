@@ -1,27 +1,7 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Login{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/login.css') }}" />
-    <style>
-        .login-page {
-            background-image: url('{{ asset('img/background.jpeg') }}');
-            background-repeat: no-repeat;
-            background-position: center center;
-            background-color: #0F0E2B;
-            background-size: cover;
-            background-attachment: fixed;
-        }
-        .btn-primary {
-            background-color: #1F24E8;
-        }
-    </style>
-{% endblock %}
-
 {% block body %}
-    <div class="login-page">
+    <div class="login-page" style="background-image: url('{{ asset('img/background.jpeg') }}')">
         <div class="login-box">
             <div class="card card-outline card-primary">
                 <div class="card-header text-center">

@@ -1,0 +1,6 @@
+:root {
+    --sqli-primary-color: #0F0E2B;
+    --sqli-text-light-color: #FFFAF0;
+    --sqli-error-color: rgb(166, 43, 43);
+    --sqli-success-color: rgb(62, 121, 60);
+}

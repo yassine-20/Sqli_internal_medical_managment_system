@@ -50,7 +50,7 @@
                                    href="{{ path('app.appointment.show', {appointment: appointment.identifier}) }}">
                                     <i class="fa-regular fa-eye"></i> View
                                 </a>
-                                <a class="btn btn-outline-info btn-sm"
+                                <a class="btn btn-outline-primary btn-sm"
                                    href="{{ path('app.appointment.edit', {appointment: appointment.identifier}) }}">
                                     <i class="fas fa-pencil-alt"></i> Edit
                                 </a>
@@ -60,7 +60,7 @@
                                       onsubmit="return confirm('Are you sure you want to delete this appointment?');">
                                     <input type="hidden" name="_token"
                                            value="{{ csrf_token('delete_appointment_' ~ appointment.identifier) }}">
-                                    <button class="btn btn-outline-danger btn-sm">
+                                    <button class="btn btn-outline-primary btn-sm">
                                         <i class="fas fa-trash"></i> Delete
                                     </button>
                                 </form>
