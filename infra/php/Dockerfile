@@ -44,10 +44,6 @@ RUN apt-get update \
     zip \
     ldap \
  && docker-php-ext-enable amqp \
- # ─── Register Symfony CLI APT repo & install CLI ─────────────────────────── \
- && curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \
- && apt-get update \
- && apt-get install -y symfony-cli \
  # cleanup \
  && rm -rf /tmp/* \
  && rm -rf /var/lib/apt/lists/* \
@@ -95,6 +91,10 @@ RUN chmod 0644 /etc/cron.d/symfony-cron \
 
 # Create log file
 RUN touch /var/log/cron.log
+
+## Install Symfony CLI
+RUN curl -sS https://get.symfony.com/cli/installer | bash && \
+    mv /root/.symfony5/bin/symfony /usr/local/bin/symfony
 
 # ✅ Use CMD directly
 CMD ["sh", "-c", "service cron start && php-fpm"]
