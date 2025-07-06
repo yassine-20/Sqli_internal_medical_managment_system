@@ -2,7 +2,7 @@
 
 namespace App\Tests\Appointment\Command;
 
-use App\Appointment\Command\SendAppointmentReminderCommand;
+use App\Command\SendAppointmentReminderCommand;
 use App\DTO\User;
 use App\Entity\Appointment;
 use App\Repository\AppointmentRepository;
