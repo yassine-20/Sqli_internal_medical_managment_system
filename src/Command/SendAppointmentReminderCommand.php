@@ -2,7 +2,7 @@
 
 // src/Appointment/Command/SendAppointmentReminderCommand.php
 
-namespace App\Appointment\Command;
+namespace App\Command;
 
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetUsersQueryQuery;
