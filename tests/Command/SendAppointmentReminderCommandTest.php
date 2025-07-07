@@ -8,7 +8,7 @@ use App\Entity\Appointment;
 use App\Repository\AppointmentRepository;
 use App\Service\UserDataProviderInterface;
 use App\User\Query\Collection\GetUsersQueryQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use App\User\Query\Collection\Handler\Base\GetSegregatedUsersQueryHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;

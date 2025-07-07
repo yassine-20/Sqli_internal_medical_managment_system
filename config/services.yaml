@@ -42,3 +42,19 @@ services:
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
+
+    App\User\Query\Collection\Handler\Base\GetSegregatedUsersQueryHandler: ~
+
+
+    App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler:
+        decorates: App\User\Query\Collection\Handler\Base\GetSegregatedUsersQueryHandler
+        arguments:
+            $innerHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler.inner'
+            $ldapCache: '@app.ldap_cache'
+            $logger: '@logger'
+
+
+    App\Command\SendAppointmentReminderCommand:
+        arguments:
+            $queryHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler.inner'
+
