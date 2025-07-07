@@ -14,8 +14,8 @@ class AppointmentAvailabilityChecker
     public function isUnavailable(Appointment $appointment): bool
     {
         $visitDate = $appointment->visitDate;
-        $doctorCn = $appointment->doctor?->cn ?? null;
-        $collaboratorCn = $appointment->collaborator?->cn ?? null;
+        $doctorCn = $appointment->doctor?->cn;
+        $collaboratorCn = $appointment->collaborator?->cn;
 
         if (!$doctorCn || !$visitDate) {
             return true;
