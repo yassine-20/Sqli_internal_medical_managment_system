@@ -1,0 +1,3 @@
+.card-primary:not(.card-outline)>.card-header {
+    background-color: #0F0E2B;
+}
