@@ -1,22 +1,25 @@
 <?php
 
-namespace App\Service;
+declare(strict_types=1);
 
+namespace App\Appointment\Confirmation\Handler;
+
+use App\DTO\Appointment as AppointmentDTO;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-class AppointmentService
+final readonly class ConfirmationHandler
 {
     public function __construct(
-        private readonly UrlGeneratorInterface $router,
-        private readonly UriSigner $uriSigner,
+        private UrlGeneratorInterface $router,
+        private UriSigner $uriSigner,
     ) {
     }
 
-    public function generateConfirmationLink(int $appointmentId): string
+    public function generateConfirmationLink(AppointmentDTO $appointment): string
     {
         $url = $this->router->generate('app.appointment.confirm', [
-            'appointmentId' => $appointmentId,
+            'appoinement' => $appointment->identifier,
         ], UrlGeneratorInterface::ABSOLUTE_URL);
 
         return $this->uriSigner->sign($url, (new \DateTime('+24 hours'))->getTimestamp());
