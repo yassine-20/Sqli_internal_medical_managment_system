@@ -15,7 +15,6 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
 {
     public function testHandleReturnsCachedData(): void
     {
-        // Arrange
         $query = $this->createMock(GetSegregatedUsersQueryInterface::class);
         $query->method('getGroupName')->willReturn('ADMIN');
 
@@ -29,8 +28,7 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
 
         $cacheItem = $this->createMock(ItemInterface::class);
         $cacheItem->expects($this->once())
-            ->method('expiresAfter')
-            ->with(86400);
+            ->method('expiresAfter')->with(86400);
 
         $cache = $this->createMock(CacheInterface::class);
         $cache->expects($this->once())
@@ -45,10 +43,58 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
 
         $decorator = new GetSegregatedUsersQueryHandlerDecorator($innerHandler, $cache, $logger);
 
-        // Act
         $result = $decorator->handle($query);
 
-        // Assert
         $this->assertSame($expectedUsers, $result);
+    }
+
+    public function testHandleReturnsDataFromCache(): void
+    {
+        $query = $this->createMock(GetSegregatedUsersQueryInterface::class);
+        $query->method('getGroupName')->willReturn('ADMIN');
+
+        $expectedUsers = [new User('admin', 'admin@sqli.com', 'admin')];
+
+        $innerHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
+        $innerHandler->expects($this->never())->method('handle');
+
+        $cache = $this->createMock(CacheInterface::class);
+        $cache->expects($this->once())
+            ->method('get')
+            ->with('ldap_group_ADMIN')
+            ->willReturn($expectedUsers); // directement du cache
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('info');
+
+        $decorator = new GetSegregatedUsersQueryHandlerDecorator($innerHandler, $cache, $logger);
+
+        $result = $decorator->handle($query);
+
+        $this->assertSame($expectedUsers, $result);
+    }
+
+    public function testHandleThrowsExceptionIfInnerFails(): void
+    {
+        $this->expectException(\RuntimeException::class);
+
+        $query = $this->createMock(GetSegregatedUsersQueryInterface::class);
+        $query->method('getGroupName')->willReturn('ADMIN');
+
+        $innerHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
+        $innerHandler->method('handle')->willThrowException(new \RuntimeException('LDAP error'));
+
+        $cacheItem = $this->createMock(ItemInterface::class);
+        $cacheItem->expects($this->once())->method('expiresAfter')->with(86400);
+
+        $cache = $this->createMock(CacheInterface::class);
+        $cache->method('get')->willReturnCallback(function ($key, $callback) use ($cacheItem) {
+            return $callback($cacheItem); // ça va lancer l'erreur
+        });
+
+        $logger = $this->createMock(LoggerInterface::class);
+
+        $decorator = new GetSegregatedUsersQueryHandlerDecorator($innerHandler, $cache, $logger);
+        $decorator->handle($query);
     }
 }
