@@ -3,31 +3,29 @@
 namespace App\Appointment\Command;
 
 use App\DTO\Appointment;
-use App\Repository\AppointmentRepository;
+use App\Entity\Appointment as AppointmentEntity;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
-class ConfirmAppointmentCommand implements AppointmentCommandInterface
+class ConfirmAppointmentCommand extends AbstractAppointmentCommand
 {
-    public function __construct(
-        private AppointmentRepository $appointmentRepository,
-    ) {
+    public function __construct(EntityManagerInterface $em, ObjectMapperInterface $mapper)
+    {
+        parent::__construct($em, $mapper);
     }
 
-    public function execute(Appointment $appointment): void
+    public function execute(Appointment $input, ?Appointment $existing = null): void
     {
-        $visitDate = $appointment->visitDate;
-        $doctorCn = $appointment->doctor?->cn ?? null;
-        $collaboratorCn = $appointment->collaborator?->cn ?? null;
+        $id = $input->id ?? (int) $input->identifier;
 
-        if (!$doctorCn || !$visitDate) {
-            throw new \InvalidArgumentException('Le medecin et la date sont obligatoires.');
+        $entity = $this->em->getRepository(AppointmentEntity::class)->find($id);
+
+        if (!$entity) {
+            return;
         }
 
-        if ($this->appointmentRepository->hasConflictOnDate(
-            $visitDate,
-            $doctorCn,
-            $collaboratorCn
-        )) {
-            throw new \RuntimeException('Le docteur ou le collaborateur a deja un rendez-vous a cette date.');
-        }
+        $entity->setConfirmed('confirm' === $input->action);
+
+        $this->em->flush();
     }
 }
