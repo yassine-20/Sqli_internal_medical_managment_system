@@ -13,7 +13,7 @@ use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryH
 use App\DTO\Appointment;
 use App\Form\Type\AppointmentType;
 use App\Resolver\AppointmentInputResolver;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -55,7 +55,7 @@ class AppointmentController extends AbstractController
     public function addAppointment(
         Request $request,
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
-        GetSegregatedUsersQueryHandler $queryHandler,
+        GetSegregatedUsersQueryHandlerDecorator $queryHandler,
     ): Response {
         $appointment = new Appointment();
 

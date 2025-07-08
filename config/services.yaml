@@ -43,18 +43,20 @@ services:
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
 
-    App\User\Query\Collection\Handler\Base\GetSegregatedUsersQueryHandler: ~
+    App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler: ~
 
 
-    App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler:
-        decorates: App\User\Query\Collection\Handler\Base\GetSegregatedUsersQueryHandler
+    App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator:
+        decorates: App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler
         arguments:
-            $innerHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler.inner'
+            $innerHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator.inner'
             $ldapCache: '@app.ldap_cache'
             $logger: '@logger'
 
 
+
     App\Command\SendAppointmentReminderCommand:
         arguments:
-            $queryHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler.inner'
+            $queryHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler'
+
 
