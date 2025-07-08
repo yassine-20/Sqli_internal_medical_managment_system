@@ -26,4 +26,6 @@ class Appointment
     public ?\DateTimeInterface $visitDate = null;
 
     public string $identifier;
+
+    public ?bool $confirmed = false;
 }
