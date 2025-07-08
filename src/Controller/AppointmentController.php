@@ -8,6 +8,7 @@ use App\Appointment\Command\ConfirmAppointmentCommand;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
 use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
+use App\Appointment\Confirmation\Handler\ConfirmationHandler;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
 use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
@@ -16,9 +17,8 @@ use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
 use App\DTO\Appointment;
 use App\Form\Type\AppointmentType;
+use App\Form\Type\ConfirmAppointmentType;
 use App\Resolver\AppointmentInputResolver;
-use App\Service\AppointmentService;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -136,72 +136,55 @@ class AppointmentController extends AbstractController
     }
 
     // for the confirmation link
-    #[Route('/confirm/{appointmentId}', name: 'confirm', requirements: ['appointmentId' => '\d+'])]
+    #[Route('/confirm/{appoinement}', name: 'confirm', requirements: ['appoinement' => '\d+'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function confirm(
-        int $appointmentId,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appoinement,
         Request $request,
         UriSigner $uriSigner,
-        #[Autowire(service: DoctrineAppointmentGetItemQueryHandler::class)]
-        AppointmentGetItemQueryHandlerInterface $handler,
+        #[Autowire(service: DoctrineAppointmentGetItemQueryHandler::class)] AppointmentGetItemQueryHandlerInterface $handler,
+        #[Autowire(service: ConfirmAppointmentCommand::class)] ConfirmAppointmentCommand $command,
+        ConfirmationHandler $confirmationHandler,
     ): Response {
         if (!$uriSigner->checkRequest($request)) {
             throw new AccessDeniedHttpException('Lien invalide ou expiré.');
         }
 
-        $query = new AppointmentGetByIdentifierQueryGetItem((string) $appointmentId);
+        $query = new AppointmentGetByIdentifierQueryGetItem($appoinement->identifier);
+
         $appointment = $handler->handle($query);
 
-        if (!$appointment) {
-            throw $this->createNotFoundException('Appointment not found');
-        }
+        $confirmationForm = $this->createForm(ConfirmAppointmentType::class, $appointment);
+        $confirmationForm->handleRequest($request);
 
-        $appointment->identifier = (string) $appointmentId;
+        if ($confirmationForm->isSubmitted() && $confirmationForm->isValid()) {
+            $appointment->confirmed = $confirmationForm->get('confirm')->isClicked();
 
-        return $this->render('appointment/confirm.html.twig', [
-            'appointment' => $appointment,
-        ]);
-    }
+            $command->execute($appointment);
 
-    #[Route('/confirm/{appointmentId}/submit', name: 'confirm_submit', methods: ['POST'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
-    public function confirmSubmit(
-        int $appointmentId,
-        Request $request,
-        AppointmentService $appointmentService,
-        #[Autowire(service: ConfirmAppointmentCommand::class)]
-        ConfirmAppointmentCommand $command,
-        #[ValueResolver(resolver: AppointmentInputResolver::class)]
-        Appointment $appointment,
-    ): Response {
-        $appointment->identifier = (string) $appointmentId;
-        $appointment->action = $request->request->get('action');
+            $this->addFlash('info',
+                $appointment->confirmed ? 'Votre présence a été confirmée.' : 'Vous avez décliné le rendez-vous.'
+            );
 
-        if (!$this->isCsrfTokenValid('confirm_'.$appointmentId, $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token invalide. Veuillez réessayer.');
-            $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
+            $signedUrl = $confirmationHandler->generateConfirmationLink($appointment);
 
             return $this->redirect($signedUrl);
         }
 
-        $command->execute($appointment);
-
-        $this->addFlash(
-            'confirm' === $appointment->action ? 'success' : 'info',
-            'confirm' === $appointment->action ? 'Votre présence a été confirmée.' : 'Vous avez décliné le rendez-vous.'
-        );
-
-        $signedUrl = $appointmentService->generateConfirmationLink($appointmentId);
-
-        return $this->redirect($signedUrl);
+        return $this->render('appointment/confirm.html.twig', [
+            'appointment' => $appointment,
+            'confirmForm' => $confirmationForm,
+        ]);
     }
 
     // note l3echran: this route is used for testing purposes to generate a confirmation link, it should be deleted later
-    #[Route('/test/generate-link', name: 'test_generate_link')]
-    public function generateLink(AppointmentService $appointmentService): Response
-    {
+    #[Route('/test/{appoinement}/generate-link', name: 'test_generate_link')]
+    public function generateLink(
+        ConfirmationHandler $confirmationHandler,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
+    ): Response {
         try {
-            $link = $appointmentService->generateConfirmationLink(9);
+            $link = $confirmationHandler->generateConfirmationLink($appointment);
 
             return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
         } catch (\Exception $e) {

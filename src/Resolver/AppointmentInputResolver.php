@@ -27,7 +27,7 @@ class AppointmentInputResolver implements ValueResolverInterface
             return [];
         }
 
-        $value = $request->attributes->get('appointmentId');
+        $value = $request->attributes->get($argument->getName());
 
         if (!\is_string($value)) {
             return [];
@@ -36,10 +36,6 @@ class AppointmentInputResolver implements ValueResolverInterface
         $query = new AppointmentGetByIdentifierQueryGetItem($value);
 
         $appointment = $this->handler->handle($query);
-
-        if (!$appointment) {
-            return [];
-        }
 
         return [$appointment];
     }
