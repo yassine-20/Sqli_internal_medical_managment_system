@@ -21,6 +21,8 @@ parameters:
     app.files.allowed_file_size: '2M'
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
 
+    app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -57,3 +59,8 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
+
+    App\Command\SendAppointmentReminderCommand:
+        arguments:
+            $NOREPLY_EMAIL: '%app.noreply_email%'
+    

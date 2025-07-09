@@ -23,8 +23,9 @@ class SendAppointmentReminderCommand extends Command
         private AppointmentRepository $repository,
         private Mailer $mailer,
         private GetSegregatedUsersQueryHandler $queryHandler,
+        private string $NOREPLY_EMAIL , 
     ) {
-        parent::__construct('app:send-appointment-reminders');
+        parent::__construct('app:send-appointment-reminders'); 
     }
 
     protected function configure(): void
@@ -56,7 +57,6 @@ class SendAppointmentReminderCommand extends Command
         $output->writeln("target : " . $target->format('d/m/y h:i:s') ) ;
         if (empty($appointments)) {
             $output->writeln("<info>Aucun rendez-vous dans + $amount " . ($unit === 'd' ? 'day(s)' : 'hour(s)')."</info>");
-
             return Command::SUCCESS;
         }
 
@@ -78,12 +78,11 @@ class SendAppointmentReminderCommand extends Command
                 $output->writeln("<error>Utilisateur non trouvé pour CN : {$collabCn}</error>");
                 continue;
             }
-            $from = 'noreply@sqli.com' ;
             $emailAddr = $selectedUser->mail;
             $displayName = $selectedUser->displayName;
             $when = $appt->getVisitDate()->format('Y-m-d H:i');
             
-            $this->mailer->send($from , $emailAddr , "Rappel : rendez-vous le {$when}", 'emails/reminder_email.html.twig' ,['displayName'=>$displayName , 'when'=>$when]) ;
+            $this->mailer->send($this->NOREPLY_EMAIL , $emailAddr , "Rappel : rendez-vous le {$when}", 'emails/reminder_email.html.twig' ,['displayName'=>$displayName , 'when'=>$when]) ;
             ++$sent;
         }
 
