@@ -20,6 +20,8 @@ parameters:
     
     app.files.allowed_file_size: '2M'
 
+    app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:
