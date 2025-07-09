@@ -105,23 +105,6 @@ class AppointmentRepository extends ServiceEntityRepository
     /**
      * @return Appointment[]
      */
-    public function findByDate(\DateTimeInterface $date): array
-    {
-        $start = (clone $date instanceof \DateTime ? $date : new \DateTime($date->format('c')))
-            ->setTime(0, 0, 0);
-        $end = (clone $start)->setTime(23, 59, 59);
-
-        return $this->createQueryBuilder('a')
-            ->andWhere('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $start)
-            ->setParameter('end', $end)
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @return Appointment[]
-     */
     public function findByExactTimestamp(\DateTimeInterface $timestamp): array
     {
         $baseTime = \DateTimeImmutable::createFromInterface($timestamp);
@@ -224,5 +207,17 @@ class AppointmentRepository extends ServiceEntityRepository
             ->setParameter('nextWeek', $nextWeek)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    public function findConfirmedBetween(\DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('a')
+        ->andWhere('a.confirmed = true')
+        ->andWhere('a.visitDate BETWEEN :start AND :end')
+        ->setParameter('start', $start)
+        ->setParameter('end', $end)
+        ->orderBy('a.visitDate', 'ASC')
+        ->getQuery()
+        ->getResult();
     }
 }
