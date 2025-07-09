@@ -8,6 +8,9 @@ parameters:
         - { group_name: 'USER', equivalent_roles: 'ROLE_USER' }
         - { group_name: 'ADMIN',  equivalent_roles: 'ROLE_ADMIN' }
         - { group_name: 'TLRH', equivalent_roles: 'ROLE_TLRH' }
+    
+    env(MAILER_DSN): 'smtp://mailcatcher:1025'
+    env(DAILY_RDV_RECIPIENTS): ''
 
 services:
     # default configuration for services in *this* file
@@ -43,4 +46,7 @@ services:
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
     App\Mailer\Mailer:
-    
+
+    App\Command\SendDailyConfirmedAppointmentsReportCommand:
+        arguments:
+            $emails: '%env(DAILY_RDV_RECIPIENTS)%'
