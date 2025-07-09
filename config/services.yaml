@@ -58,3 +58,9 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
+
+    App\Mailer\Mailer:
+
+    App\Command\SendDailyConfirmedAppointmentsReportCommand:
+        arguments:
+            $emails: '%env(DAILY_RDV_RECIPIENTS)%'
