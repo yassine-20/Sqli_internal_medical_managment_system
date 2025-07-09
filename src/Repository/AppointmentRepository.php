@@ -137,8 +137,8 @@ class AppointmentRepository extends ServiceEntityRepository
                     ->getResult();
     }
 
-     /* Count today's appointments.
-     */
+    /* Count today's appointments.
+    */
     public function findTodayAppointmentsCount(): int
     {
         $today = new \DateTime('today');
@@ -268,5 +268,17 @@ class AppointmentRepository extends ServiceEntityRepository
             ->setParameter('end', $end)
             ->getQuery()
             ->getResult();
+    }
+
+    public function findConfirmedBetween(\DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('a')
+        ->andWhere('a.confirmed = true')
+        ->andWhere('a.visitDate BETWEEN :start AND :end')
+        ->setParameter('start', $start)
+        ->setParameter('end', $end)
+        ->orderBy('a.visitDate', 'ASC')
+        ->getQuery()
+        ->getResult();
     }
 }

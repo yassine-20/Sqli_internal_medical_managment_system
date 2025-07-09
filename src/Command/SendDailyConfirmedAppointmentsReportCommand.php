@@ -2,8 +2,6 @@
 
 namespace App\Command;
 
-use App\Appointment\Query\Collection\GetAppointmentsByDateQuery;
-use App\Appointment\Query\Collection\Handler\GetAppointmentsByDateQueryHandler;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -16,49 +14,55 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
 {
     public function __construct(
         private AppointmentRepository $appointmentRepository,
-        private GetAppointmentsByDateQueryHandler $getAppointmentsHandler,
         private Mailer $mailer,
-        private array $emails,
-        private string $noReplyEmail,
+        private string $emails,
     ) {
         parent::__construct();
     }
 
     protected function configure(): void
     {
-        $this->setDescription('Envoie le rapport quotidien des rendez-vous confirmés aux RHs (00:00 - 23:59).');
+        $this
+            ->setDescription('Envoie le rapport quotidien des rendez-vous confirmés aux RHs (00:00 - 23:59).');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $appointments = $this->getAppointmentsHandler->handleByTime(new GetAppointmentsByDateQuery('today'));
+        $output->writeln("Emails configurés : {$this->emails}");
+
+        $todayStart = new \DateTimeImmutable('today 00:00:00');
+        $todayEnd = new \DateTimeImmutable('today 23:59:59');
+
+        $appointments = $this->appointmentRepository->findConfirmedBetween($todayStart, $todayEnd);
 
         if (empty($appointments)) {
-            $output->writeln('<info>Aucun rendez-vous confirmé aujourd’hui. Aucun email envoyé.</info>');
+            $output->writeln('<info> Aucun rendez-vous confirmé aujourd’hui. Aucun email envoyé.</info>');
 
             return Command::SUCCESS;
         }
 
-        $to = $this->emails;
+        $to = array_filter(array_map('trim', explode(',', $this->emails)));
+
         if (empty($to)) {
-            $output->writeln('<error>Aucun destinataire défini dans DAILY_RDV_RECIPIENTS</error>');
+            $output->writeln('<error> Aucun destinataire défini dans DAILY_RDV_RECIPIENTS</error>');
 
             return Command::FAILURE;
         }
-        $data = [];
-        foreach ($appointments as $appt) {
-            \array_push($data, ['displayName' => $appt->collaborator->displayName, 'date' => $appt->visitDate, 'displayNameDoctor' => $appt->doctor->displayName, 'visitType' => $appt->visitType]);
-        }
-        $todayDate = (new \DateTime('now'))->format('H:i');
+
+        $data = [
+            'appointments' => $appointments,
+            'date' => (new \DateTimeImmutable())->format('d/m/Y'),
+        ];
+
         $this->mailer->send(
-            $this->noReplyEmail,
+            'noreply@sqli.com',
             $to,
-            "Rapport des rendez-vous confirmés – {$todayDate}",
+            "Rapport des rendez-vous confirmés – {$data['date']}",
             'emails/daily_appointments_report.html.twig',
-            ['appointments' => $data, 'date' => $todayDate]
+            $data
         );
 
-        $output->writeln('<info>Email envoyé à : '.\implode(', ', $to).'</info>');
+        $output->writeln('<info>Email envoyé à : '.implode(', ', $to).'</info>');
 
         return Command::SUCCESS;
     }
