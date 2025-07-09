@@ -1,10 +1,19 @@
-{# templates/emails/reminder_email.html.twig #}
-{% extends 'emails/base_email.html.twig' %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Rappel de rendez-vous</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #333;">
+    <div style="max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee;">
+        <img src="{{ absolute_url(asset('assets/img/logo.jpg')) }}" alt="Logo" style="max-height: 80px; margin-bottom: 20px;">
 
-{% block title %}Rappel de rendez-vous{% endblock %}
+        <h2>Bonjour {{ displayName }},</h2>
 
-{% block content %}
-    <h2>Bonjour {{ displayName }},</h2>
+        <p>Ceci est un rappel pour votre rendez-vous programmé le <strong>{{ when }}</strong>.</p>
 
-    <p>Ceci est un rappel pour votre rendez-vous programmé avec Dr.<strong>{{ doctorName }}</strong> le <strong>{{ when }}</strong> . </p>
-{% endblock %}
+        <p>Cordialement,<br>
+        SQLI</p>
+    </div>
+</body>
+</html>
