@@ -222,4 +222,16 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findConfirmedBetween(\DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('a')
+        ->andWhere('a.confirmed = true')
+        ->andWhere('a.visitDate BETWEEN :start AND :end')
+        ->setParameter('start', $start)
+        ->setParameter('end', $end)
+        ->orderBy('a.visitDate', 'ASC')
+        ->getQuery()
+        ->getResult();
+    }
 }
