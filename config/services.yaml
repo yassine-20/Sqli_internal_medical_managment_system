@@ -22,6 +22,8 @@ parameters:
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
     app.cache.ttl: 3600
 
+    app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -65,3 +67,8 @@ services:
         parent: 'cache.adapter.apcu'
         arguments:
             $defaultLifetime: '%app.cache.ttl%'
+
+    App\Command\SendAppointmentReminderCommand:
+        arguments:
+            $NOREPLY_EMAIL: '%app.noreply_email%'
+    

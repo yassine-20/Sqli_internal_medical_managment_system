@@ -1,0 +1,35 @@
+{# templates/emails/base_email.html.twig #}
+{% apply inline_css %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #eee;
+        }
+
+        .logo {
+            max-height: 80px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            margin-top: 30px;
+        }
+    </style>
+
+    <body>
+        <div class="container">
+            <img src="{{ absolute_url(asset('assets/img/logo.jpg')) }}" alt="Logo" class="logo">
+
+            {% block content %}{% endblock %}
+
+            <p class="footer">Cordialement,<br>SQLI</p>
+        </div>
+    </body>
+{% endapply %}
