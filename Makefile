@@ -99,3 +99,6 @@ cs-fixer-single-file:
 
 compile-assets:
 	$(PHP_EXEC) sh -c 'php bin/console asset-map:compile'
+
+phpunit:
+	$(PHP_EXEC) sh -c 'php bin/phpunit tests/'
