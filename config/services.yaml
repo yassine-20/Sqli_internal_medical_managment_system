@@ -8,6 +8,7 @@ parameters:
         - { group_name: 'USER', equivalent_roles: 'ROLE_COLLABORATOR' }
         - { group_name: 'DOCTOR', equivalent_roles: 'ROLE_DOCTOR' }
         - { group_name: 'HR', equivalent_roles: 'ROLE_HR' }
+    env(DAILY_RDV_RECIPIENTS): ''
 
     app.files.allowed_mimtypes:
         - 'application/pdf'
@@ -72,3 +73,6 @@ services:
         arguments:
             $NOREPLY_EMAIL: '%app.noreply_email%'
     
+    App\Command\SendDailyConfirmedAppointmentsReportCommand:
+        arguments:
+            $emails: '%env(DAILY_RDV_RECIPIENTS)%'
