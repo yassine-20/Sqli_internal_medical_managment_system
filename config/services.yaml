@@ -9,6 +9,8 @@ parameters:
         - { group_name: 'ADMIN',  equivalent_roles: 'ROLE_ADMIN' }
         - { group_name: 'TLRH', equivalent_roles: 'ROLE_TLRH' }
 
+    app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -43,4 +45,8 @@ services:
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
     App\Mailer\Mailer:
+    
+    App\Command\SendAppointmentReminderCommand:
+        arguments:
+            $NOREPLY_EMAIL: '%app.noreply_email%'
     
