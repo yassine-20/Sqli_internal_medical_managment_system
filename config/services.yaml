@@ -22,6 +22,8 @@ parameters:
 
     app.noreply_email: '%env(NOREPLY_EMAIL)%'
 
+    app.DAILY_RDV_RECIPIENTS: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -63,4 +65,6 @@ services:
 
     App\Command\SendDailyConfirmedAppointmentsReportCommand:
         arguments:
-            $emails: '%env(DAILY_RDV_RECIPIENTS)%'
+            $emails: '%app.DAILY_RDV_RECIPIENTS%'
+            $NOREPLY_EMAIL: '%app.noreply_email%'
+
