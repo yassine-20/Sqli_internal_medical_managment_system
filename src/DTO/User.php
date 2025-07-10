@@ -2,8 +2,6 @@
 
 namespace App\DTO;
 
-namespace App\DTO;
-
 class User
 {
     public ?string $displayName = null;
