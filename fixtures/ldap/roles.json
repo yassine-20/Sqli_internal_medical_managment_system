@@ -20,6 +20,7 @@
                 "groupOfNames"
             ],
             "member": [
+                "cn=tahacollab,ou=users,dc=ldaplocal,dc=com",
                 "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
                 "cn=oelamrani,ou=users,dc=ldaplocal,dc=com",
                 "cn=aaouissi,ou=users,dc=ldaplocal,dc=com",
@@ -37,6 +38,7 @@
                 "groupOfNames"
             ],
             "member": [
+                "cn=taharh,ou=users,dc=ldaplocal,dc=com",
                 "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
             ]
         }
@@ -66,6 +68,7 @@
                 "groupOfNames"
             ],
             "member": [
+                "cn=tahadoc,ou=users,dc=ldaplocal,dc=com",
                 "cn=ytbibi,ou=users,dc=ldaplocal,dc=com"
             ]
         }

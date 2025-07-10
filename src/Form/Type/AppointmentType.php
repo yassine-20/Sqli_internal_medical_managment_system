@@ -71,11 +71,11 @@ class AppointmentType extends AbstractType
 
     private function retrieveCollaborators(): array
     {
-        return $this->queryHandler->handle(new GetUsersQueryQuery());
+        return $this->queryHandler->handle(new GetUsersQuery());
     }
 
     private function retrieveDoctors(): array
     {
-        return $this->queryHandler->handle(new GetDoctorsQueryQuery());
+        return $this->queryHandler->handle(new GetDoctorsQuery());
     }
 }

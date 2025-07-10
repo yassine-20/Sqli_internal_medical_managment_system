@@ -183,7 +183,17 @@
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="{{ path('app.appointment.list') }}" class="nav-link">
+                                    <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
+                                        {% if app.request.get('_route') == 'app_calendar' %}
+                                            <i class="fa-solid fa-arrow-right  nav-icon"></i>
+                                        {% else  %}
+                                            <i class="fa-regular fa-circle nav-icon"></i>
+                                        {% endif %}
+                                        <p>Calendar</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a  href="{{ path('app.appointment.list') }}" class="nav-link {{ app.request.get('_route') == 'app.appointment.list' ? 'active' : '' }}">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>All Appointments</p>
                                     </a>
