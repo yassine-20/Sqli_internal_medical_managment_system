@@ -1,0 +1,19 @@
+{# templates/appointment/pick_time.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisissez votre créneau{% endblock %}
+
+{% block body %}
+    <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
+        <h2>Bonjour ! Veuillez choisir votre heure de rendez-vous :</h2>
+
+        {{ form_start(form) }}
+        <div style="margin: 1rem 0;">
+            {{ form_widget(form.slot) }}
+        </div>
+        <button type="submit" style="padding: 0.6rem 1.2rem; font-size: 1.1rem; cursor: pointer;">
+            Confirmer
+        </button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
