@@ -5,10 +5,7 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.security.role_mapping:
-        - { group_name: 'USER', equivalent_roles: 'ROLE_COLLABORATOR' }
         - { group_name: 'DOCTOR', equivalent_roles: 'ROLE_DOCTOR' }
-        - { group_name: 'HR', equivalent_roles: 'ROLE_HR' }
-    env(DAILY_RDV_RECIPIENTS): ''
 
     app.files.allowed_mimtypes:
         - 'application/pdf'
@@ -23,6 +20,8 @@ parameters:
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
 
     app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
+    app.DAILY_RDV_RECIPIENTS: '%env(csv:DAILY_RDV_RECIPIENTS)%'
 
 services:
     # default configuration for services in *this* file
@@ -68,3 +67,4 @@ services:
     App\Command\SendDailyConfirmedAppointmentsReportCommand:
         arguments:
             $emails: '%env(DAILY_RDV_RECIPIENTS)%'
+            $NOREPLY_EMAIL: '%app.noreply_email%'

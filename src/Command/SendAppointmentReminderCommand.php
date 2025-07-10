@@ -7,14 +7,13 @@ namespace App\Command;
 use App\CustomOptionsResolver\ReminderCommandOptions;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
-use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\GetUsersQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
-use Twig\Template;
 
 #[AsCommand(name: 'app:send-appointment-reminders')]
 class SendAppointmentReminderCommand extends Command
@@ -60,7 +59,7 @@ class SendAppointmentReminderCommand extends Command
             return Command::SUCCESS;
         }
 
-        $users = $this->queryHandler->handle(new GetUsersQueryQuery());
+        $users = $this->queryHandler->handle(new GetUsersQuery());
         $sent = 0;
 
         foreach ($appointments as $appt) {
