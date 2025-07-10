@@ -10,9 +10,10 @@ parameters:
         - { group_name: 'TLRH', equivalent_roles: 'ROLE_TLRH' }
     
     env(MAILER_DSN): 'smtp://mailcatcher:1025'
-    env(DAILY_RDV_RECIPIENTS): ''
 
     app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
+    app.DAILY_RDV_RECIPIENTS: '%env(csv:DAILY_RDV_RECIPIENTS)%'
 
 services:
     # default configuration for services in *this* file
@@ -53,5 +54,6 @@ services:
             $NOREPLY_EMAIL: '%app.noreply_email%'
     App\Command\SendDailyConfirmedAppointmentsReportCommand:
         arguments:
-            $emails: '%env(DAILY_RDV_RECIPIENTS)%'
+            $emails: '%app.DAILY_RDV_RECIPIENTS%'
+            $NOREPLY_EMAIL: '%app.noreply_email%'
 

@@ -4,32 +4,75 @@
         body {
             font-family: Arial, sans-serif;
             color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 30px;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 800px;
             margin: auto;
-            padding: 20px;
-            border: 1px solid #eee;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            padding: 30px;
         }
 
-        .logo {
-            max-height: 80px;
-            margin-bottom: 20px;
+        .header {
+            background-color: #f9f9f9;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header img {
+            max-height: 60px;
+            display: block;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f0f2f5;
+        }
+
+        .no-data {
+            padding: 15px;
+            text-align: center;
+            font-style: italic;
+            color: #888;
         }
 
         .footer {
-            margin-top: 30px;
+            margin-top: 40px;
+            font-size: 13px;
+            color: #888;
         }
     </style>
 
     <body>
         <div class="container">
-            <img src="{{ absolute_url(asset('assets/img/logo.jpg')) }}" alt="Logo" class="logo">
+            <div class="header">
+                <img src="{{ absolute_url(asset('assets/img/logo.jpg')) }}" alt="Logo">
+            </div>
 
             {% block content %}{% endblock %}
 
-            <p class="footer">Cordialement,<br>SQLI</p>
+            <p class="footer">Cordialement,<br><strong>SQLI</strong></p>
         </div>
     </body>
 {% endapply %}

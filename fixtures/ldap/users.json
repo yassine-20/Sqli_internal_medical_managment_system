@@ -80,7 +80,7 @@
         }
     },
     {
-        "dn": "cn=aaouissi,ou=users,dc=ldaplocal,dc=co",
+        "dn": "cn=aaouissi,ou=users,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
                 "aaouissi"
@@ -95,7 +95,7 @@
                 "aaouissi@sqli.com"
             ],
             "displayName": [
-                "Anas AOUISSI"
+                "Anass AOUISSI"
             ],
             "objectClass": [
                 "inetOrgPerson"
