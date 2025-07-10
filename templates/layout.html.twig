@@ -193,34 +193,43 @@
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
-                                        {% if app.request.get('_route') == 'app_calendar' %}
-                                            <i class="fa-solid fa-arrow-right  nav-icon"></i>
-                                        {% else  %}
-                                            <i class="fa-regular fa-circle nav-icon"></i>
-                                        {% endif %}
-                                        <p>Calendar</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
+                                    <a href="{{ path('app.appointment.list') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>All Appointments</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{ path('app.appointment.add') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Add Appointments</p>
                                     </a>
                                 </li>
                             </ul>
                         </li>
 
-                        {# HR Management #}
-                        <li class="nav-item {{ app.request.get('_route') starts with 'hr' ? 'menu-open' : '' }}">
-                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'hr' ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-users"></i>
-                                <p>
-                                    HR Management
-                                    <i class="right fas fa-angle-left"></i>
-                                </p>
+
+                        {# Calendar #}  <li class="nav-item">
+                            <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
+                                {% if app.request.get('_route') == 'app_calendar' %}
+                                    <i class="fa-solid fa-arrow-right  nav-icon"></i>
+                                {% else  %}
+                                    <i class="fa-regular fa-calendar nav-icon"></i>
+                                {% endif %}
+                                <p>Calendar</p>
                             </a>
-                            <ul class="nav nav-treeview">
+                        </li>
+
+                        {# HR Management #}
+{#                        <li class="nav-item {{ app.request.get('_route') starts with 'hr' ? 'menu-open' : '' }}">#}
+{#                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'hr' ? 'active' : '' }}">#}
+{#                                <i class="nav-icon fas fa-users"></i>#}
+{#                                <p>#}
+{#                                    HR Management#}
+{#                                    <i class="right fas fa-angle-left"></i>#}
+{#                                </p>#}
+{#                            </a>#}
+{#                            <ul class="nav nav-treeview">#}
 {#                                <li class="nav-item">#}
 {#                                    <a href="{{ path('hr_index') }}" class="nav-link {{ app.request.get('_route') == 'hr_index' ? 'active' : '' }}">#}
 {#                                        <i class="far fa-circle nav-icon"></i>#}
@@ -233,47 +242,47 @@
 {#                                        <p>HR Calendar</p>#}
 {#                                    </a>#}
 {#                                </li>#}
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>Employees</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
+{#                                <li class="nav-item">#}
+{#                                    <a href="#" class="nav-link">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>Employees</p>#}
+{#                                    </a>#}
+{#                                </li>#}
+{#                            </ul>#}
+{#                        </li>#}
 
                         {# Patients #}
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-user-injured"></i>
-                                <p>
-                                    Patients
-                                    <i class="right fas fa-angle-left"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>All Patients</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>Medical Records</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
+{#                        <li class="nav-item">#}
+{#                            <a href="#" class="nav-link">#}
+{#                                <i class="nav-icon fas fa-user-injured"></i>#}
+{#                                <p>#}
+{#                                    Patients#}
+{#                                    <i class="right fas fa-angle-left"></i>#}
+{#                                </p>#}
+{#                            </a>#}
+{#                            <ul class="nav nav-treeview">#}
+{#                                <li class="nav-item">#}
+{#                                    <a href="#" class="nav-link">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>All Patients</p>#}
+{#                                    </a>#}
+{#                                </li>#}
+{#                                <li class="nav-item">#}
+{#                                    <a href="#" class="nav-link">#}
+{#                                        <i class="far fa-circle nav-icon"></i>#}
+{#                                        <p>Medical Records</p>#}
+{#                                    </a>#}
+{#                                </li>#}
+{#                            </ul>#}
+{#                        </li>#}
 
                         {# Reports #}
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-chart-bar"></i>
-                                <p>Reports</p>
-                            </a>
-                        </li>
+{#                        <li class="nav-item">#}
+{#                            <a href="#" class="nav-link">#}
+{#                                <i class="nav-icon fas fa-chart-bar"></i>#}
+{#                                <p>Reports</p>#}
+{#                            </a>#}
+{#                        </li>#}
 
                         {# Settings #}
                         <li class="nav-item">
@@ -282,6 +291,8 @@
                                 <p>Settings</p>
                             </a>
                         </li>
+
+
                          #
 {#                        {% if is_granted('ROLE_TLRH') %}#}
 {#                            <li class="nav-item">#}
