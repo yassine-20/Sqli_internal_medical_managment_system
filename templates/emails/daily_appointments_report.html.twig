@@ -6,7 +6,8 @@
 
     <p>
         Veuillez trouver ci-dessous la liste des rendez-vous
-        <strong>confirmés</strong> pour la journée
+        <strong>confirmés</strong> pour la journée du
+        <strong>{{ date }}</strong>.
     </p>
 
     <table>
@@ -22,9 +23,9 @@
             {% for appt in appointments %}
                 <tr>
                     <td>{{ appt.displayName }}</td>
-                    <td>{{ appt.date.format('H:i') }}</td>
+                    <td>{{ appt.appointment.getVisitDate().format('H:i') }}</td>
                     <td>{{ appt.displayNameDoctor ?? '—' }}</td>
-                    <td>{{ enum('App\\Enum\\VisitType').label(appt.visitType) ?? '—' }}</td> 
+                    <td>{{ enum('App\\Enum\\VisitType').label(appt.appointment.getVisitType()) ?? '—' }}</td> 
                 </tr>
             {% else %}
                 <tr>
