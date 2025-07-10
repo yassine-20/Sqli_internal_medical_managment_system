@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        a {
+            color: #1a73e8;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p>
+            La date <strong>{{ Date }} </strong> est confirmé par le collaborateur par <strong>{{ collabName }}</strong> et le docteur <strong>{{ DocName }}</strong> !
+        </p>
+
+        {% include 'emails/partials/email_footer.html.twig' %}
+
+    </div>
+</body>
+</html>

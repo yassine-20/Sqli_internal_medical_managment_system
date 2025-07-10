@@ -1,0 +1,17 @@
+{# templates/appointment/pick_time.html.twig #}
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmation de visite{% endblock %}
+
+{% block body %}
+    <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
+        <h2>Veuillez confirmer votre visite avec <strong>{{ collabName }}</strong> à cette date <strong>{{ slot }}</strong> en cliquant sur le lien ci-dessous :</h2>
+
+        <form method="POST" style="margin-top: 1.5rem;">
+            <button type="submit" style="padding: 0.6rem 1.2rem; font-size: 1.1rem; cursor: pointer;">
+                Confirmer ma visite !
+            </button>
+        </form>
+    </div>
+{% endblock %}
