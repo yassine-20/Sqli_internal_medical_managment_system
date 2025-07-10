@@ -36,6 +36,9 @@ class Appointment
     #[Map(target: 'visitDate')]
     private ?\DateTime $visitDate = null;
 
+    #[ORM\Column(type: 'boolean', options: ['default' => false], nullable: true)]
+    private ?bool $confirmed = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -85,6 +88,18 @@ class Appointment
     public function setVisitDate(\DateTime $visitDate): static
     {
         $this->visitDate = $visitDate;
+
+        return $this;
+    }
+
+    public function isConfirmed(): bool
+    {
+        return $this->confirmed;
+    }
+
+    public function setConfirmed(bool $confirmed): static
+    {
+        $this->confirmed = $confirmed;
 
         return $this;
     }
