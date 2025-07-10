@@ -5,7 +5,6 @@ namespace App\Entity;
 use App\Repository\InvitationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
 class Invitation
 {
@@ -13,6 +12,9 @@ class Invitation
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(length: 255, unique: true)]
+    private ?string $token;
 
     #[ORM\Column(length: 255)]
     private string $CollabEmail;
@@ -107,7 +109,6 @@ class Invitation
 
         return $this;
     }
-
 
     public function isCollaboratorConfirmed(): bool
     {
