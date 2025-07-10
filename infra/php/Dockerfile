@@ -69,11 +69,6 @@ RUN mkdir -p /usr/src/php/ext/apcu && \
 RUN pecl install xdebug-3.3.1 && \
     docker-php-ext-enable xdebug
 
-# Enable coverage mode for Xdebug
-RUN echo "xdebug.mode=coverage" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && \
-    echo "xdebug.start_with_request=yes" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
-
-
 # Additional security updates
 RUN echo "deb http://security.debian.org/debian-security bullseye-security main contrib non-free" > /etc/apt/sources.list && \
     apt-get update && apt-get upgrade -y
