@@ -46,7 +46,6 @@ class TestEmailCommand extends Command
         $this->dispatcher->dispatch($event);
 
         $output->writeln('email sent!');
-
         return Command::SUCCESS;
     }
 }
