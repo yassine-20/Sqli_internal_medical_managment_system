@@ -1,0 +1,27 @@
+@import './sqli/_colors.css';
+
+.login-page {
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-color: var(--sqli-primary-color);
+    background-size: cover;
+    background-attachment: fixed;
+}
+.login-box .btn-primary {
+    background-color: var(--sqli-primary-color);
+}
+
+.login-box .btn-primary:hover {
+    color: var(--sqli-text-light-color);
+    background-color: var(--sqli-primary-color);
+    border-color: var(--sqli-primary-color);
+}
+
+.login-box .btn-primary:not(:disabled):not(.disabled).active,
+.login-box .btn-primary:not(:disabled):not(.disabled):active,
+.login-box .show>.btn-primary.dropdown-toggle
+{
+    color: var(--sqli-text-light-color);
+    background-color: var(--sqli-primary-color);
+    border-color: var(--sqli-primary-color);
+}

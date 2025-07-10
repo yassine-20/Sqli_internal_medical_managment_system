@@ -54,6 +54,8 @@ class AppointmentRepository extends ServiceEntityRepository
                 ->setParameter('collaborator', $collaboratorCn);
         }
 
+        $listOfAppointments  = $qb->getQuery()->getResult();
+
         return (bool) $qb->getQuery()->getOneOrNullResult();
     }
 

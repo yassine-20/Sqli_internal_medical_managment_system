@@ -1,45 +1,51 @@
+@import './_colors.css';
+
 /* Primary Buttons */
-.btn-outline-primary, .btn-outline-primary:hover {
-    color: #0F0E2B;
-    border-color: #0F0E2B;
+.btn-outline-primary {
+    color: var(--sqli-primary-color);
+    border-color: var(--sqli-primary-color);
 }
-.btn-outline-primary:hover, .btn-outline-primary:focus {
-    background-color: #0F0E2B;
-    color: #FFFAF0;
-}
-.btn-outline-primary:not(:disabled):not(.disabled):active {
-    background-color: #0F0E2B;
-    color: #FFFAF0;
+
+.btn-outline-primary:not(:disabled):not(.disabled):active,
+.btn-outline-primary:focus,
+.btn-outline-primary:hover {
+    background-color: var(--sqli-primary-color);
+    color: var(--sqli-text-light-color);
+    border-color: var(--sqli-primary-color);
 }
 
 /* Danger Buttons */
-.btn.btn-outline-danger, .btn.btn-outline-danger:hover {
-    color: rgb(166, 43, 43);
-    border-color: rgb(166, 43, 43);
+.btn.btn-outline-danger,
+.btn.btn-outline-danger:hover {
+    color: var(--sqli-error-color);
+    border-color: var(--sqli-error-color);
 }
-.btn.btn-outline-danger:hover, .btn.btn-outline-danger:focus {
-    color: #FFFAF0;
-    border-color: rgb(166, 43, 43);
-    background-color: rgb(166, 43, 43);
+.btn.btn-outline-danger:hover,
+.btn.btn-outline-danger:focus {
+    color: var(--sqli-text-light-color);
+    border-color: var(--sqli-error-color);
+    background-color: var(--sqli-error-color);
 }
 .btn-outline-danger:not(:disabled):not(.disabled):active {
-    color: #FFFAF0;
-    border-color: rgb(166, 43, 43);
-    background-color: rgb(166, 43, 43);
+    color: var(--sqli-text-light-color);
+    border-color: var(--sqli-error-color);
+    background-color: var(--sqli-error-color);
 }
 
 /* Success Buttons */
-.btn.btn-outline-info, .btn.btn-outline-info:hover {
-    color: rgb(62, 121, 60);
-    border-color: rgb(62, 121, 60);
+.btn.btn-outline-info,
+.btn.btn-outline-info:hover {
+    color: var(--sqli-success-color);
+    border-color: var(--sqli-success-color);
 }
-.btn.btn-outline-info:hover, .btn.btn-outline-info:focus {
-    color: #FFFAF0;
-    border-color: rgb(62, 121, 60);
-    background-color: rgb(62, 121, 60);
+.btn.btn-outline-info:hover,
+.btn.btn-outline-info:focus {
+    color: var(--sqli-text-light-color);
+    border-color: var(--sqli-success-color);
+    background-color: var(--sqli-success-color);
 }
 .btn-outline-info:not(:disabled):not(.disabled):active {
-    color: #FFFAF0;
-    background-color: rgb(62, 121, 60);
-    border-color: rgb(62, 121, 60);
+    color: var(--sqli-text-light-color);
+    background-color: var(--sqli-success-color);
+    border-color: var(--sqli-success-color);
 }

@@ -57,3 +57,10 @@ services:
             $emails: '%app.DAILY_RDV_RECIPIENTS%'
             $NOREPLY_EMAIL: '%app.noreply_email%'
 
+    App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler:
+        autowire: true
+
+    App\Appointment\Command\ConfirmAppointmentCommand:
+        autowire: true
+        autoconfigure: true
+

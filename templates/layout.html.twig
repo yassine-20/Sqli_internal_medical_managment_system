@@ -10,7 +10,7 @@
                     </a>
                 </li>
                 <li class="nav-item d-none d-sm-inline-block">
-                    <a href="" class="nav-link">Home</a>
+                    <a href="{{ url('app_profile') }}" class="nav-link"><i class="fa-solid fa-address-card"></i> Profile</a>
                 </li>
                 <li class="nav-item d-none d-sm-inline-block">
                     <a href="#" class="nav-link">Contact</a>
@@ -194,7 +194,11 @@
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
                                     <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
-                                        <i class="far fa-circle nav-icon"></i>
+                                        {% if app.request.get('_route') == 'app_calendar' %}
+                                            <i class="fa-solid fa-arrow-right  nav-icon"></i>
+                                        {% else  %}
+                                            <i class="fa-regular fa-circle nav-icon"></i>
+                                        {% endif %}
                                         <p>Calendar</p>
                                     </a>
                                 </li>
@@ -295,12 +299,15 @@
 
         <div class="content-wrapper">
             <div class="container-fluid">
-            {% for message in app.flashes('success') %}
-                <div class="alert alert-success alert-dismissible fade show">
-                    {{ message }}
+            {% for key,messages in app.flashes %}
+                <div class="alert alert-{{ key }} alert-dismissible fade show">
+                    {% for message in messages %}
+                        {{ message }}
+                     {% endfor %}
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
             {% endfor %}
+
             </div>
             {% block content %}{% endblock %}
         </div>

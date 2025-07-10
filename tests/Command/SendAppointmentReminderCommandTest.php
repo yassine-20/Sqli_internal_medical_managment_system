@@ -3,17 +3,14 @@
 namespace App\Tests\Command;
 
 use App\Command\SendAppointmentReminderCommand;
-use App\CustomOptionsResolver\ReminderCommandOptions;
+
 use App\Mailer\Mailer;
-use App\Repository\AppointmentRepository;
-use App\User\Query\Collection\GetUsersQueryQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use App\Entity\Appointment;
-use App\Entity\User;
+use App\Repository\AppointmentRepository;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
+
 
 class SendAppointmentReminderCommandTest extends TestCase
 {
@@ -29,7 +26,7 @@ class SendAppointmentReminderCommandTest extends TestCase
 
         /** @var \App\Mailer\Mailer&\PHPUnit\Framework\MockObject\MockObject */
         $this->mailer = $this->createMock(Mailer::class);
-        
+
         /** @var \App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler&\PHPUnit\Framework\MockObject\MockObject */
         $this->queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
 
