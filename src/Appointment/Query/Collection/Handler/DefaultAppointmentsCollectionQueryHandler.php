@@ -16,9 +16,6 @@ class DefaultAppointmentsCollectionQueryHandler extends AbstractDoctrineUserAppo
         parent::__construct($entityManager, $mapper);
     }
 
-    /**
-     * @return Appointment[]
-     */
     public function handle(AppointmentsQueryInterface $query): array
     {
         /** @var AppointmentRepository $repository */

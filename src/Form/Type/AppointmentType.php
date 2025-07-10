@@ -5,8 +5,8 @@ namespace App\Form\Type;
 use App\DTO\Appointment;
 use App\DTO\User;
 use App\Enum\VisitType;
-use App\User\Query\Collection\GetDoctorsQueryQuery;
-use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\GetDoctorsQuery;
+use App\User\Query\Collection\GetUsersQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -70,11 +70,11 @@ class AppointmentType extends AbstractType
 
     private function retrieveCollaborators(): array
     {
-        return $this->queryHandler->handle(new GetUsersQueryQuery());
+        return $this->queryHandler->handle(new GetUsersQuery());
     }
 
     private function retrieveDoctors(): array
     {
-        return $this->queryHandler->handle(new GetDoctorsQueryQuery());
+        return $this->queryHandler->handle(new GetDoctorsQuery());
     }
 }

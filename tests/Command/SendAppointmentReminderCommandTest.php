@@ -7,7 +7,7 @@ use App\DTO\User;
 use App\Entity\Appointment;
 use App\Repository\AppointmentRepository;
 use App\Service\UserDataProviderInterface;
-use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\GetUsersQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -33,7 +33,7 @@ class SendAppointmentReminderCommandTest extends TestCase
 
         // Mock query handler
         $queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
-        $queryHandler->method('handle')->with($this->isInstanceOf(GetUsersQueryQuery::class))->willReturn([$user]);
+        $queryHandler->method('handle')->with($this->isInstanceOf(GetUsersQuery::class))->willReturn([$user]);
 
         // Mock mailer
         $mailer = $this->createMock(MailerInterface::class);

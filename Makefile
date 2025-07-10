@@ -67,7 +67,9 @@ stan:
 	$(PHP_EXEC) ./vendor/bin/phpstan analyze
 
 cs-fixer:
-	$(PHP_EXEC) sh -c "git diff --cached --name-only | xargs ./vendor/bin/php-cs-fixer fix --diff --config=.php-cs-fixer.php"
+	$(PHP_EXEC) sh -c "git diff --cached --name-only -- '*.php' \
+	| while read file; do [ -f \"$$file\" ] && echo \"$$file\"; done \
+	| xargs -r ./vendor/bin/php-cs-fixer fix --diff --config=.php-cs-fixer.php"
 
 security:
 	$(PHP_EXEC) sh -c 'symfony check:security'

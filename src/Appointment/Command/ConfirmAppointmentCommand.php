@@ -24,7 +24,7 @@ class ConfirmAppointmentCommand extends AbstractAppointmentCommand
             ->getRepository(AppointmentEntity::class)
             ->find($appointment->identifier);
 
-        if (!$entity) {
+        if ($entity==false) {
             throw new NotFoundHttpException('Appointment not found');
         }
 
