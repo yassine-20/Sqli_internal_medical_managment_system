@@ -12,7 +12,7 @@ PHP_EXEC = $(COMPOSE) exec php
 		update-schema load-fixtures install-database fixtures-ldap \
 		down drop-database create-database migrations clean stan cs-fixer security qa \
 		install-git-hooks generate-dev-local-file generate-local-qa-files \
-		coverage
+		coverage cache-clear
 
 all: install
 
@@ -106,3 +106,6 @@ coverage:
 
 open-coverage: 
 	xdg-open var/coverage/index.html || open var/coverage/index.html || start var/coverage/index.html
+
+cache-clear:
+	$(PHP_EXEC) php bin/console cache:clear

@@ -8,14 +8,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Ldap\Entry;
 use Symfony\Component\Ldap\Ldap;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
-use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Cache\ItemInterface;
 
 final readonly class UserEntryProvider implements LdapEntryProviderInterface
 {
     public function __construct(
-        private Ldap $ldap,
-        private CacheInterface $cache,
+        private readonly Ldap $ldap,
         #[Autowire(env: 'SEARCH_DN')] private string $searchDn,
         #[Autowire(env: 'LDAP_ADMIN_PASSWORD')] private string $searchPassword,
         #[Autowire(env: 'LDAP_BASE_DN')] private string $baseDn,
@@ -24,19 +21,18 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
 
     public function getUserEntry(string $identifier): Entry
     {
-        return $this->cache->get('ldap_user_'.$identifier, function (ItemInterface $item) use ($identifier) {
-            $item->expiresAfter(3600);
+        $this->ldap->bind(dn: $this->searchDn, password: $this->searchPassword);
 
-            $this->ldap->bind(dn: $this->searchDn, password: $this->searchPassword);
-            $search = $this->ldap->query($this->baseDn, \sprintf('(cn=%s)', $identifier));
-            $entries = $search->execute()->toArray();
+        $search = $this->ldap->query($this->baseDn, \sprintf('(cn=%s)', $identifier));
 
-            if (1 !== \count($entries)) {
-                throw new UserNotFoundException('User not found.');
-            }
+        $entries = $search->execute()->toArray();
 
-            return \reset($entries);
-        });
+        if (1 !== \count($entries)) {
+            throw new UserNotFoundException('User not found.');
+        }
+
+        /* @var Entry $entry */
+        return \reset($entries);
     }
 
     /**
