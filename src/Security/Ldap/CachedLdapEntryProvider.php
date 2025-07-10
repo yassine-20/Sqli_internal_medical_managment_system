@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Security\Ldap;
 
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Ldap\Entry;
 use Symfony\Component\Ldap\Exception\LdapException;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -19,29 +18,19 @@ final readonly class CachedLdapEntryProvider implements LdapEntryProviderInterfa
     public function __construct(
         private LdapEntryProviderInterface $inner,
         private CacheInterface $cache,
-        private LoggerInterface $logger,
     ) {
     }
 
     public function getUserEntry(string $identifier): Entry
     {
         $cacheKey = self::USER_CACHE_PREFIX.strtolower($identifier);
-        $this->logger->debug("🔍 Recherche utilisateur LDAP [{$identifier}] avec cache key [{$cacheKey}]");
 
         try {
             return $this->cache->get($cacheKey, function (ItemInterface $item) use ($identifier) {
                 $item->expiresAfter(self::TTL_SECONDS);
-
-                $this->logger->info("📡 Cache MISS → appel LDAP pour utilisateur [{$identifier}]");
-
-                $entry = $this->inner->getUserEntry($identifier);
-
-                $this->logger->debug("✅ Utilisateur LDAP [{$identifier}] trouvé : ".json_encode($entry->getAttributes()));
-
-                return $entry;
+                return $this->inner->getUserEntry($identifier);
             });
         } catch (LdapException $e) {
-            $this->logger->error("❌ Échec de récupération LDAP pour l'utilisateur [{$identifier}]: {$e->getMessage()}");
             throw $e;
         }
     }
@@ -52,22 +41,13 @@ final readonly class CachedLdapEntryProvider implements LdapEntryProviderInterfa
     public function getUsersByGroup(string $groupCn): array
     {
         $cacheKey = self::GROUP_CACHE_PREFIX.strtolower($groupCn);
-        $this->logger->debug("🔍 Recherche membres du groupe LDAP [{$groupCn}] avec cache key [{$cacheKey}]");
 
         try {
             return $this->cache->get($cacheKey, function (ItemInterface $item) use ($groupCn) {
                 $item->expiresAfter(self::TTL_SECONDS);
-
-                $this->logger->info("📡 Cache MISS → appel LDAP pour groupe [{$groupCn}]");
-
-                $entries = $this->inner->getUsersByGroup($groupCn);
-
-                $this->logger->debug("✅ Groupe LDAP [{$groupCn}] contient ".count($entries).' utilisateurs');
-
-                return $entries;
+                return $this->inner->getUsersByGroup($groupCn);
             });
         } catch (LdapException $e) {
-            $this->logger->error("❌ Échec de récupération LDAP pour le groupe [{$groupCn}]: {$e->getMessage()}");
             throw $e;
         }
     }

@@ -30,7 +30,7 @@ final class CachedLdapEntryProviderTest extends TestCase
 
     public function testGetUserEntryReturnsFromCache(): void
     {
-        $identifier = 'jdoe';
+        $identifier = 'yassir';
         $entry = $this->createMock(Entry::class);
 
         $this->cache
@@ -46,7 +46,7 @@ final class CachedLdapEntryProviderTest extends TestCase
 
     public function testGetUserEntryFetchesAndCachesOnMiss(): void
     {
-        $identifier = 'jdoe';
+        $identifier = 'yassir';
         $entry = $this->createMock(Entry::class);
 
         $this->cache

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Security\Ldap;
 
-use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Ldap\Entry;
 use Symfony\Component\Ldap\Ldap;
@@ -17,7 +16,6 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
     public function __construct(
         private Ldap $ldap,
         private CacheInterface $cache,
-        private LoggerInterface $logger,
         #[Autowire(env: 'SEARCH_DN')] private string $searchDn,
         #[Autowire(env: 'LDAP_ADMIN_PASSWORD')] private string $searchPassword,
         #[Autowire(env: 'LDAP_BASE_DN')] private string $baseDn,
@@ -28,14 +26,12 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
     {
         return $this->cache->get('ldap_user_'.$identifier, function (ItemInterface $item) use ($identifier) {
             $item->expiresAfter(3600);
-            $this->logger->info("🔍 Appel LDAP réel → récupération de l'utilisateur [{$identifier}]");
 
             $this->ldap->bind(dn: $this->searchDn, password: $this->searchPassword);
             $search = $this->ldap->query($this->baseDn, \sprintf('(cn=%s)', $identifier));
             $entries = $search->execute()->toArray();
 
             if (1 !== \count($entries)) {
-                $this->logger->warning("❌ Utilisateur LDAP introuvable : [{$identifier}]");
                 throw new UserNotFoundException('User not found.');
             }
 
@@ -48,8 +44,6 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
      */
     public function getUsersByGroup(string $groupCn): array
     {
-        $this->logger->info("🔍 Appel LDAP réel → récupération des membres du groupe [{$groupCn}]");
-
         $this->ldap->bind(dn: $this->searchDn, password: $this->searchPassword);
 
         $groupQuery = $this->ldap->query(
@@ -58,8 +52,6 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
         );
         $groups = $groupQuery->execute()->toArray();
         if (empty($groups)) {
-            $this->logger->warning("❌ Groupe LDAP introuvable : [{$groupCn}]");
-
             return [];
         }
 

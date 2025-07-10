@@ -11,7 +11,8 @@ PHP_EXEC = $(COMPOSE) exec php
 		install-packages install \
 		update-schema load-fixtures install-database fixtures-ldap \
 		down drop-database create-database migrations clean stan cs-fixer security qa \
-		install-git-hooks generate-dev-local-file generate-local-qa-files
+		install-git-hooks generate-dev-local-file generate-local-qa-files \
+		coverage
 
 all: install
 
@@ -99,3 +100,9 @@ cs-fixer-single-file:
 
 compile-assets:
 	$(PHP_EXEC) sh -c 'php bin/console asset-map:compile'
+
+coverage: 
+	$(PHP_EXEC) php -d xdebug.mode=coverage ./vendor/bin/phpunit --coverage-html var/coverage
+
+open-coverage: 
+	xdg-open var/coverage/index.html || open var/coverage/index.html || start var/coverage/index.html
