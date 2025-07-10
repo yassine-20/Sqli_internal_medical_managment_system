@@ -4,37 +4,37 @@ namespace App\Tests\Command;
 
 use App\Command\SendDailyConfirmedAppointmentsReportCommand;
 use App\Entity\Appointment;
+use App\DTO\User;
+use App\Mailer\Mailer;
+use App\Repository\AppointmentRepository;
+use App\User\Query\Collection\GetDoctorsQuery;
+use App\User\Query\Collection\GetUsersQuery;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use App\User\View\UserView;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
-use App\Mailer\Mailer;
-use App\Repository\AppointmentRepository;
-use App\User\Query\Collection\GetDoctorsQueryQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
-use App\User\Query\Collection\GetUsersQueryQuery;
-use App\DTO\User ;
-use App\DTO\Doctor ;
-
 
 class SendDailyConfirmedAppointmentsReportCommandTest extends TestCase
 {
-    private  $appointmentRepository;
-    private  $queryHandler;
-    private  $mailer;
-    private string $recipients = 'rh1@example.com, rh2@example.com';
-    private string $noreply = 'noreply@example.com';
+    private $appointmentRepository;
+    private $queryHandler;
+    private $mailer;
+    private array $recipients;
+    private string $noreply;
 
     protected function setUp(): void
-    {   
-         /** @var \App\Repository\AppointmentRepository&\PHPUnit\Framework\MockObject\MockObject */
+    {
+        /** @var \App\Repository\AppointmentRepository&\PHPUnit\Framework\MockObject\MockObject */
         $this->appointmentRepository = $this->createMock(AppointmentRepository::class);
 
         /** @var \App\Mailer\Mailer&\PHPUnit\Framework\MockObject\MockObject */
         $this->mailer = $this->createMock(Mailer::class);
-        
+
         /** @var \App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler&\PHPUnit\Framework\MockObject\MockObject */
         $this->queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
 
+        $this->recipients = ['hr1@example.com', 'hr2@example.com'];
+        $this->noreply = 'noreply@example.com';
     }
 
     public function testNoAppointmentsFound(): void
@@ -60,11 +60,13 @@ class SendDailyConfirmedAppointmentsReportCommandTest extends TestCase
     public function testNoRecipientsConfigured(): void
     {
         $this->appointmentRepository->method('findConfirmedBetween')->willReturn([new Appointment()]);
+        $this->mailer->expects($this->never())->method('send');
+
         $command = new SendDailyConfirmedAppointmentsReportCommand(
             $this->appointmentRepository,
             $this->queryHandler,
             $this->mailer,
-            '', // no recipients
+            [], // empty recipients
             $this->noreply
         );
 
@@ -83,28 +85,26 @@ class SendDailyConfirmedAppointmentsReportCommandTest extends TestCase
 
         $this->appointmentRepository->method('findConfirmedBetween')->willReturn([$appointment]);
 
-        $userView = new User();
-        $userView->cn = 'ikhadiri';
-        $userView->displayName = 'Kakashi Hatake';
-        $userView->mail = 'Kakashi Hatake';
+        $user = new User('John Doe', 'john@example.com', 'user123');
+        $doctor = new User('Dr. Smith', 'smith@example.com', 'doc456');
 
-        $doctorView = new User();
-        $doctorView->cn = 'ytbibi';
-        $doctorView->displayName = 'Yassine TBIBI';
+        $this->queryHandler->method('handle')->willReturnCallback(function ($query) use ($user, $doctor) {
+            if ($query instanceof GetUsersQuery) {
+                return [$user];
+            } elseif ($query instanceof GetDoctorsQuery) {
+                return [$doctor];
+            }
 
-        $this->queryHandler->method('handle')
-            ->willReturnMap([
-                [new GetUsersQueryQuery(), [$userView]],
-                [new GetDoctorsQueryQuery(), [$doctorView]],
-            ]);
+            return []; // fallback for unexpected query
+        });
 
         $this->mailer->expects($this->once())->method('send')
             ->with(
                 $this->noreply,
-                ['rh1@example.com', 'rh2@example.com'],
+                $this->recipients,
                 $this->stringContains('Rapport des rendez-vous confirmés'),
                 'emails/daily_appointments_report.html.twig',
-                $this->arrayHasKey('appointments')
+                $this->callback(fn($data) => isset($data['appointments']) && isset($data['date']))
             );
 
         $command = new SendDailyConfirmedAppointmentsReportCommand(
@@ -119,6 +119,6 @@ class SendDailyConfirmedAppointmentsReportCommandTest extends TestCase
         $exitCode = $tester->execute([]);
 
         $this->assertSame(0, $exitCode);
-        $this->assertStringContainsString('Email envoyé à', $tester->getDisplay());
+        $this->assertStringContainsString('Email envoyé à : hr1@example.com, hr2@example.com', $tester->getDisplay());
     }
 }
