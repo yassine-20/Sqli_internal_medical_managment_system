@@ -6,7 +6,8 @@ use AllowDynamicProperties;
 use App\Repository\InvitationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[AllowDynamicProperties] #[ORM\Entity(repositoryClass: InvitationRepository::class)]
+#[AllowDynamicProperties]
+#[ORM\Entity(repositoryClass: InvitationRepository::class)]
 class Invitation
 {
     #[ORM\Id]

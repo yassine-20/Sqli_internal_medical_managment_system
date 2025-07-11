@@ -28,7 +28,6 @@ class TestEmailCommand extends Command
     {
         //simulation de creation d'un invitation par le RH
         $invite = new Invitation();
-        $invite->created_at = new \DateTimeImmutable();
         $invite->setCollaboratorId(1)
                 ->setDoctorId(1)
                 ->setCollabEmail('collab@sqli.com')
