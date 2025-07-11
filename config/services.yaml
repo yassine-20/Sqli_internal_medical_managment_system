@@ -46,7 +46,7 @@ services:
             - ldap
 
     # autowire UrlSigner service
-    Symfony\Component\UrlSigner\UrlSigner:
+    Symfony\Component\HttpFoundation\UriSigner:
         arguments:
             $secret: '%env(APP_SECRET)%'
 
