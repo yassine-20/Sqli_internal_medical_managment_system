@@ -1,0 +1,25 @@
+<div {{ attributes }}>
+    {% for invitation in form.invitations %}
+        <div class="slot-item mb-3">
+            {{ form_row(invitation.startTime, { label: 'Heure de début' }) }}
+            {{ form_row(invitation.endTime, { label: 'Heure de fin' }) }}
+
+            <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    data-action="click->live#removeItem"
+                    data-live-target="item"
+            >
+                Supprimer
+            </button>
+        </div>
+    {% endfor %}
+
+    <button
+            type="button"
+            class="btn btn-outline-primary"
+            data-action="click->live#addItem"
+    >
+        + Ajouter un créneau
+    </button>
+</div>

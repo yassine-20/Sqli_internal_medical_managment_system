@@ -7,6 +7,8 @@ use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 
@@ -38,6 +40,14 @@ class Appointment
 
     #[ORM\Column(type: 'boolean', options: ['default' => false], nullable: true)]
     private ?bool $confirmed = false;
+
+    #[ORM\OneToMany(mappedBy: 'appointment', targetEntity: Invitation::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $invitations;
+
+    public function __construct()
+    {
+        $this->invitations = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -100,6 +110,35 @@ class Appointment
     public function setConfirmed(bool $confirmed): static
     {
         $this->confirmed = $confirmed;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection|Invitation[]
+     */
+    public function getInvitations(): Collection
+    {
+        return $this->invitations;
+    }
+
+    public function addInvitation(Invitation $invitation): static
+    {
+        if (!$this->invitations->contains($invitation)) {
+            $this->invitations->add($invitation);
+            $invitation->setAppointment($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInvitation(Invitation $invitation): static
+    {
+        if ($this->invitations->removeElement($invitation)) {
+            if ($invitation->getAppointment() === $this) {
+                $invitation->setAppointment(null);
+            }
+        }
 
         return $this;
     }

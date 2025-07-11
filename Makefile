@@ -63,6 +63,9 @@ clean: stop down ## Stop and remove all Docker containers, networks, and volumes
 	docker network prune -f
 	docker system prune -f
 
+test:
+	$(PHP_EXEC) ./vendor/bin/phpunit --colors=always
+
 stan:
 	$(PHP_EXEC) ./vendor/bin/phpstan analyze
 

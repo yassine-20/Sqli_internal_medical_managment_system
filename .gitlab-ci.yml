@@ -1,0 +1,44 @@
+stages:
+  - build
+  - test
+  - qa
+  # - deploy  # Commented out for now
+
+variables:
+  COMPOSE_DOCKER_CLI_BUILD: 1
+  DOCKER_BUILDKIT: 1
+
+build:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - docker:dind
+  script:
+    - apk add --no-cache make
+    - make build
+
+test:
+  stage: test
+  image: docker/compose:1.29.2
+  script:
+    - make test
+
+qa:
+  stage: qa
+  image: docker/compose:1.29.2
+  script:
+    - make qa
+
+# deploy:
+#   stage: deploy
+#   image: williamyeh/ansible:debian11
+#   before_script:
+#     - mkdir -p ~/.ssh
+#     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+#     - chmod 600 ~/.ssh/id_rsa
+#     - eval $(ssh-agent -s)
+#     - ssh-add ~/.ssh/id_rsa
+#     - ssh-keyscan -H 192.168.1.110 >> ~/.ssh/known_hosts
+#   script:
+#     - ansible-playbook -i inventory/hosts playbook.yml
+#   when: manual

@@ -1,96 +1,55 @@
-{% extends 'layout.html.twig' %}
+{# templates/hr/appointment/add_appointment.html.twig #}
 
-{% block title %}Gestion RH - Add an appointment{% endblock %}
+{% extends 'base.html.twig' %}
 
-{% block content %}
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1><i class="fa-solid fa-calendar-plus"></i> Planifier une nouvelle visite médicale</h1>
+{% block title %}Ajouter un rendez-vous{% endblock %}
+
+{% block body %}
+    <h1>Ajouter un rendez-vous</h1>
+
+    {{ form_start(form) }}
+
+    <div class="mb-3">
+        {{ form_row(form.collaborator) }}
+    </div>
+    <div class="mb-3">
+        {{ form_row(form.doctor) }}
+    </div>
+    <div class="mb-3">
+        {{ form_row(form.visitType) }}
+    </div>
+    <div class="mb-3">
+        {{ form_row(form.visitDate) }}
+    </div>
+
+    <h3>Créneaux horaires</h3>
+
+    <div id="invitations-list">
+        {% for invitationForm in form.invitations %}
+            <div class="d-flex gap-3 mb-2">
+                <div>
+                    {{ form_row(invitationForm.startTime) }}
                 </div>
-                <div class="col-sm-6">
+                <div>
+                    {{ form_row(invitationForm.endTime) }}
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="content">
-        <div class="container-fluid">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-plus-circle mr-2"></i>Nouveau</h3>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
-                        <button type="button" class="btn btn-tool" data-card-widget="maximize"><i class="fas fa-expand"></i></button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% for message in app.flashes('error') %}
-                        <div class="alert alert-danger alert-dismissible fade show">
-                            {{ message }}
-                            <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        </div>
-                    {% endfor %}
-
-                    {{ form_start(form, {'attr': {'id': 'appointmentForm'}}) }}
-                    <div class="form-group">
-                        {{ form_label(form.collaborator, "Collaborateur *") }}
-                        {{ form_widget(form.collaborator, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Sélectionnez le collaborateur concerné'}}) }}
-                        {{ form_errors(form.collaborator) }}
-                    </div>
-
-                    <div class="form-group">
-                        {{ form_label(form.doctor, "Médecin *") }}
-                        {{ form_widget(form.doctor, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Choisissez le médecin assigné'}}) }}
-                        {{ form_errors(form.doctor) }}
-                    </div>
-
-                    <div class="form-group">
-                        {{ form_label(form.visitDate, "Date & Heure *") }}
-                        {{ form_widget(form.visitDate) }}
-                        {{ form_errors(form.visitDate) }}
-                        <small class="form-text text-muted">
-                            <i class="fas fa-info-circle"></i> Les dates passées ne sont pas autorisées
-                        </small>
-                    </div>
-
-                    <div class="form-group">
-                        {{ form_label(form.visitType, "Type de Visite *") }}
-                        {{ form_widget(form.visitType, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Sélectionnez le type de visite'}}) }}
-                        {{ form_errors(form.visitType) }}
-                    </div>
-
-                    <button type="submit" class="btn btn-outline-primary">
-                        <i class="fas fa-save mr-1"></i> Enregistrer
-                    </button>
-
-                    {{ form_end(form) }}
+                <div class="align-self-center">
+                    {# Pour supprimer un créneau, ajoute un bouton submit avec un name spécifique ici, si tu gères ça côté serveur #}
                 </div>
             </div>
-        </div>
-    </section>
-{% endblock %}
+        {% else %}
+            <p>Aucun créneau ajouté.</p>
+        {% endfor %}
+    </div>
 
-{% block custom_javascripts %}
-    <script src="{{ asset('controllers/add-appointment.js') }}"></script>
-    <script>
+    <div class="mb-3">
+        <button type="submit" name="{{ form.invitations.vars.full_name ~ '[add]' }}" class="btn btn-outline-primary">
+            Ajouter un créneau
+        </button>
+    </div>
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const dateInput = document.querySelector('input[type="datetime-local"]');
-            if (dateInput) {
+    <button type="submit" class="btn btn-success">Enregistrer le rendez-vous</button>
 
-                dateInput.addEventListener('change', function() {
-                    const selectedDate = new Date(this.value);
-                    const now = new Date();
+    {{ form_end(form) }}
 
-                    if (selectedDate <= now) {
-                        alert('Veuillez sélectionner une date et heure futures.');
-                        this.value = '';
-                        this.focus();
-                    }
-                });
-            }
-        });
-    </script>
 {% endblock %}

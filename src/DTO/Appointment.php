@@ -1,5 +1,7 @@
 <?php
 
+// src/DTO/Appointment.php
+
 namespace App\DTO;
 
 use App\Entity\Appointment as AppointmentEntity;
@@ -25,7 +27,12 @@ class Appointment
     #[FutureDate]
     public ?\DateTimeInterface $visitDate = null;
 
-    public string $identifier;
+    /**
+     * @var Invitation[]|null
+     */
+    public ?array $invitations = [];
+
+    public string $identifier = '';
 
     public ?bool $confirmed = false;
 }
