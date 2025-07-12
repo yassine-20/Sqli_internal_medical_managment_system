@@ -17,4 +17,9 @@ class User
         $this->mail = $mail;
         $this->cn = $this->identifier = $cn;
     }
+
+    public function getFullName(): string
+    {
+        return $this->displayName ?? $this->cn ?? 'N/A';
+    }
 }
