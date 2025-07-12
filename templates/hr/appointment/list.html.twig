@@ -30,9 +30,8 @@
                     <tr>
                         <th style="width: 20%">Collaborateur</th>
                         <th style="width: 30%">Médecin</th>
-                        <th style="width: 15%">Type de visite</th>
-                        <th style="width: 15%">Date de visite</th>
-                        <th style="width: 20%">Actions</th>
+                        <th style="width: 15%">Détails de la visite</th>
+                        <th>Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -41,27 +40,36 @@
                             <td>{{ appointment.collaborator.fullName }}</td>
                             <td>{{ appointment.doctor.fullName }}</td>
                             <td>
-                                <span class="badge badge-info">
-                                    {{ appointment.visitType }}
-                                </span>
+                                <p>
+                                    <i class="fa-regular fa-calendar-days"></i>
+                                    {{ appointment.visitDate ? appointment.visitDate|date('d/m/Y') : 'N/A' }} <br />
+
+                                    <i class="fa-solid fa-clock"></i>
+                                    {{ appointment.visitDate ? appointment.visitDate|date('H:i') : 'N/A' }}
+                                </p>
+                                <p>
+                                    <span class="badge badge-info">
+                                        {{ appointment.visitType }}
+                                    </span>
+                                </p>
                             </td>
-                            <td>{{ appointment.visitDate ? appointment.visitDate|date('Y-m-d H:i') : 'N/A' }}</td>
-                            <td class="project-actions text-right d-flex gap-2">
-                                <a class="btn btn-outline-primary btn-sm me-1"
+                            <td></td>
+                            <td class="project-actions ">
+                                <a class="btn btn-outline-primary btn-sm" title="voir les détails de la visite"
                                    href="{{ path('app.appointment.show', {appointment: appointment.identifier}) }}">
-                                    <i class="fa-regular fa-eye"></i> Voir
+                                    <i class="fa-regular fa-eye"></i>
                                 </a>
-                                <a class="btn btn-outline-info btn-sm me-1"
+                                <a class="btn btn-outline-primary btn-sm" title="Editer la visite"
                                    href="{{ path('app.appointment.edit', {appointment: appointment.identifier}) }}">
-                                    <i class="fas fa-pencil-alt"></i> Modifier
+                                    <i class="fas fa-pencil-alt"></i>
                                 </a>
-                                <form method="post"
+                                <form method="post" style="display: inline-block" title="Supprimer la visite"
                                       action="{{ path('app.appointment.delete', {appointment: appointment.identifier}) }}"
                                       onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce rendez-vous ?');">
                                     <input type="hidden" name="_token"
                                            value="{{ csrf_token('delete_appointment_' ~ appointment.identifier) }}">
-                                    <button class="btn btn-outline-danger btn-sm">
-                                        <i class="fas fa-trash"></i> Supprimer
+                                    <button class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
                             </td>
