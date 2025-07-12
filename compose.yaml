@@ -31,6 +31,7 @@ services:
             - ./var/log:/var/log
         depends_on:
             - database
+            - graylog
         networks:
             - internal_network
         expose:
@@ -103,11 +104,60 @@ services:
         networks:
             - internal_network
 
+    mongodb:
+        image: mongo:6.0
+        volumes:
+            - mongo_data:/data/db
+        networks:
+            - internal_network
+
+    elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:7.12.1
+        environment:
+            - node.name=elasticsearch
+            - cluster.name=docker-cluster
+            - bootstrap.memory_lock=true
+            - discovery.type=single-node
+            - xpack.security.enabled=false
+            - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+        ulimits:
+            memlock:
+                soft: -1
+                hard: -1
+        volumes:
+            - esdata:/usr/share/elasticsearch/data
+        ports:
+            - 9200:9200
+        networks:
+            - internal_network
+
+    graylog:
+        image: graylog/graylog:6.3
+        restart: always
+        environment:
+            - GRAYLOG_PASSWORD_SECRET=yKsDVSS9DzIz0ZOJvXdRRHkrlFCGY4FY
+            - GRAYLOG_ROOT_PASSWORD_SHA2=8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918
+            - GRAYLOG_HTTP_EXTERNAL_URI=http://localhost:9000/
+            - GRAYLOG_MONGODB_URI=mongodb://mongodb:27017/graylog
+            - GRAYLOG_ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+        ports:
+            - "9000:9000"
+        networks:
+            - internal_network
+        volumes:
+            - graylog_data:/usr/share/graylog/data
+        depends_on:
+            - mongodb
+            - elasticsearch
+
 volumes:
     db_admin_data:
     mysql:
     mysql_user:
     esdata:
+    mongo_data:
+    elasticsearch_data:
+    graylog_data:
 
 networks:
     internal_network:

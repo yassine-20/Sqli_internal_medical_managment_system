@@ -1,10 +1,31 @@
 monolog:
     channels:
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+    handlers:
+        graylog:
+            type: whatfailuregroup
+            members: [ gelf ]
+
+        gelf:
+            type: gelf
+            publisher:
+                hostname: '%env(GRAYLOG_HOST)%'
+                port: '%env(GRAYLOG_PORT)%'
+            level: debug
 
 when@dev:
     monolog:
         handlers:
+            graylog:
+                type: whatfailuregroup
+                members: [ gelf ]
+
+            gelf:
+                type: gelf
+                publisher:
+                    hostname: '%env(GRAYLOG_HOST)%'
+                    port: '%env(GRAYLOG_PORT)%'
+                level: debug
             main:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
@@ -26,6 +47,16 @@ when@dev:
 when@test:
     monolog:
         handlers:
+            graylog:
+                type: whatfailuregroup
+                members: [ gelf ]
+
+            gelf:
+                type: gelf
+                publisher:
+                    hostname: '%env(GRAYLOG_HOST)%'
+                    port: '%env(GRAYLOG_PORT)%'
+                level: debug
             main:
                 type: fingers_crossed
                 action_level: error
@@ -40,6 +71,16 @@ when@test:
 when@prod:
     monolog:
         handlers:
+            graylog:
+                type: whatfailuregroup
+                members: [ gelf ]
+
+            gelf:
+                type: gelf
+                publisher:
+                    hostname: '%env(GRAYLOG_HOST)%'
+                    port: '%env(GRAYLOG_PORT)%'
+                level: debug
             main:
                 type: fingers_crossed
                 action_level: error
