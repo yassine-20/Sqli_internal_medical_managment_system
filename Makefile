@@ -110,3 +110,9 @@ open-coverage:
 
 cache-clear:
 	$(PHP_EXEC) php bin/console cache:clear
+	$(PHP_EXEC) php bin/console cache:pool:clear cache.global_clearer
+
+restart: ## Restart a running service container (e.g., make restart service=php)
+	@if [ -n "$(service)" ]; then \
+		$(COMPOSE) restart $(service) ; \
+	fi

@@ -42,7 +42,3 @@ services:
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
-
-    App\Command\SendAppointmentReminderCommand:
-        arguments:
-            $queryHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler'
