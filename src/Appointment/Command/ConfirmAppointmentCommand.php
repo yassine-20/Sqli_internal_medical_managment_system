@@ -3,33 +3,25 @@
 namespace App\Appointment\Command;
 
 use App\DTO\Appointment;
-use App\Entity\Appointment as AppointmentEntity;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\ObjectMapper\ObjectMapperInterface;
+use App\Repository\AppointmentRepository;
 
 class ConfirmAppointmentCommand extends AbstractAppointmentCommand
 {
-    public function __construct(
-        EntityManagerInterface $em,
-        ObjectMapperInterface $mapper,
-    ) {
-        parent::__construct($em, $mapper);
-    }
-
     public function execute(Appointment $appointment): void
     {
-        /** @var AppointmentEntity $entity */
-        $entity = $this->em
-            ->getRepository(AppointmentEntity::class)
-            ->find($appointment->identifier);
+        /** @var AppointmentRepository $repostory */
+        $repostory = $this->em->getRepository(Appointment::class);
 
-        if (!$entity) {
-            throw new NotFoundHttpException('Appointment not found');
+        $visitDate = $appointment->visitDate;
+        $doctorCn = $appointment->doctor?->cn;
+        $collaboratorCn = $appointment->collaborator?->cn;
+
+        if (!$doctorCn || !$visitDate) {
+            throw new \InvalidArgumentException('Le medecin et la date sont obligatoires.');
         }
 
-        $entity->setConfirmed($appointment->confirmed);
-
-        $this->em->flush();
+        if ($repostory->hasConflictOnDate($visitDate, $doctorCn, $collaboratorCn)) {
+            throw new \RuntimeException('Le docteur ou le collaborateur a deja un rendez-vous a cette date.');
+        }
     }
 }

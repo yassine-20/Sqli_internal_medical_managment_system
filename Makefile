@@ -6,12 +6,14 @@ LDIF_DIR        = var/container/config
 
 # PHP container execution shortcut
 PHP_EXEC = $(COMPOSE) exec php
+PHP_COVERAGE = $(COMPOSE) exec php php -d xdebug.mode=coverage
 
 .PHONY: up init start stop build enter ps init \
 		install-packages install \
 		update-schema load-fixtures install-database fixtures-ldap \
 		down drop-database create-database migrations clean stan cs-fixer security qa \
-		install-git-hooks generate-dev-local-file generate-local-qa-files
+		install-git-hooks generate-dev-local-file generate-local-qa-files \
+		coverage cache-clear
 
 all: install
 
@@ -99,3 +101,18 @@ cs-fixer-single-file:
 
 compile-assets:
 	$(PHP_EXEC) sh -c 'php bin/console asset-map:compile'
+
+coverage: 
+	$(PHP_COVERAGE) ./vendor/bin/phpunit --coverage-html var/coverage
+
+open-coverage: 
+	xdg-open var/coverage/index.html || open var/coverage/index.html || start var/coverage/index.html
+
+cache-clear:
+	$(PHP_EXEC) php bin/console cache:clear
+	$(PHP_EXEC) php bin/console cache:pool:clear cache.global_clearer
+
+restart: ## Restart a running service container (e.g., make restart service=php)
+	@if [ -n "$(service)" ]; then \
+		$(COMPOSE) restart $(service) ; \
+	fi
