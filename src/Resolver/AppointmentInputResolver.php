@@ -35,6 +35,7 @@ class AppointmentInputResolver implements ValueResolverInterface
 
         $query = new AppointmentGetByIdentifierQueryGetItem($value);
 
+        /** @var Appointment|null $appointmentEntity */
         $appointment = $this->handler->handle($query);
 
         return [$appointment];

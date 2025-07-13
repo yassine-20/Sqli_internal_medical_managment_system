@@ -7,11 +7,13 @@ namespace App\User\Query\Collection\Handler;
 use App\DTO\User;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use App\User\Query\Collection\GetSegregatedUsersQueryInterface;
+use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
 
-class GetSegregatedUsersQueryHandler
+class GetSegregatedUsersQueryHandler implements GetSegregatedUsersHandlerInterface
 {
-    public function __construct(private LdapEntryProviderInterface $ldapEntryProvider)
-    {
+    public function __construct(
+        private LdapEntryProviderInterface $ldapEntryProvider,
+    ) {
     }
 
     public function handle(GetSegregatedUsersQueryInterface $query): array

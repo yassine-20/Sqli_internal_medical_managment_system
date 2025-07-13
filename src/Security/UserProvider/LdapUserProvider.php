@@ -27,10 +27,6 @@ final readonly class LdapUserProvider implements UserProviderInterface
         private LdapEntryProviderInterface $ldapEntryFetcher,
         #[Autowire('%app.security.role_mapping%')]
         private array $roleMapping,
-        #[Autowire(env: 'SEARCH_DN')]
-        private string $searchDn,
-        #[Autowire(env: 'LDAP_ADMIN_PASSWORD')]
-        private string $searchPassword,
     ) {
     }
 
@@ -71,8 +67,6 @@ final readonly class LdapUserProvider implements UserProviderInterface
      */
     private function fetchRoles(string $identifier): array
     {
-        $this->ldap->bind($this->searchDn, $this->searchPassword);
-
         $query = \sprintf('(member=cn=%s,ou=users,%s)', $identifier, $this->baseDn);
         $search = $this->ldap->query(\sprintf('ou=groups,%s', $this->baseDn), $query);
         $entries = $search->execute()->toArray();

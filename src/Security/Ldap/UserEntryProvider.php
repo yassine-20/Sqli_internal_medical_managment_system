@@ -71,3 +71,4 @@ final readonly class UserEntryProvider implements LdapEntryProviderInterface
         return $entries;
     }
 }
+

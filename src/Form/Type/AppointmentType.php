@@ -7,7 +7,7 @@ use App\DTO\User;
 use App\Enum\VisitType;
 use App\User\Query\Collection\GetDoctorsQueryQuery;
 use App\User\Query\Collection\GetUsersQueryQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -16,7 +16,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class AppointmentType extends AbstractType
 {
-    public function __construct(private GetSegregatedUsersQueryHandler $queryHandler)
+    public function __construct(private GetSegregatedUsersQueryHandlerDecorator $queryHandler)
     {
     }
 
@@ -62,9 +62,6 @@ class AppointmentType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Appointment::class,
-            'attr' => [
-                'novalidate' => 'novalidate',
-            ],
         ]);
     }
 

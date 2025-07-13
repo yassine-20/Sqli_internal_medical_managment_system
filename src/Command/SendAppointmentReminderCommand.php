@@ -1,12 +1,10 @@
 <?php
 
-// src/Appointment/Command/SendAppointmentReminderCommand.php
-
 namespace App\Command;
 
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetUsersQueryQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -19,7 +17,7 @@ class SendAppointmentReminderCommand extends Command
     public function __construct(
         private AppointmentRepository $repository,
         private MailerInterface $mailer,
-        private GetSegregatedUsersQueryHandler $queryHandler,
+        private GetSegregatedUsersHandlerInterface $queryHandler,
     ) {
         parent::__construct('app:send-appointment-reminders');
     }

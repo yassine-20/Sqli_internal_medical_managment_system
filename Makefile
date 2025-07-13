@@ -6,6 +6,7 @@ LDIF_DIR        = var/container/config
 
 # PHP container execution shortcut
 PHP_EXEC = $(COMPOSE) exec php
+PHP_COVERAGE = $(COMPOSE) exec php php -d xdebug.mode=coverage
 
 .PHONY: up init start stop build enter ps init \
 		install-packages install \
@@ -102,7 +103,7 @@ compile-assets:
 	$(PHP_EXEC) sh -c 'php bin/console asset-map:compile'
 
 coverage: 
-	$(PHP_EXEC) php -d xdebug.mode=coverage ./vendor/bin/phpunit --coverage-html var/coverage
+	$(PHP_COVERAGE) ./vendor/bin/phpunit --coverage-html var/coverage
 
 open-coverage: 
 	xdg-open var/coverage/index.html || open var/coverage/index.html || start var/coverage/index.html
