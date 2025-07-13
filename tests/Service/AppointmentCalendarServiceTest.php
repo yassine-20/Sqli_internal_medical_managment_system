@@ -29,5 +29,6 @@ class AppointmentCalendarServiceTest extends TestCase
         $this->assertEquals('2025-07-01T10:00:00', $events[0]['start']);
         $this->assertEquals('collab01', $events[0]['extendedProps']['collaborator']);
         $this->assertEquals('hiring', $events[0]['extendedProps']['visitType']);
+        
     }
 }

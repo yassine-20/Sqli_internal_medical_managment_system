@@ -1,0 +1,67 @@
+stages:
+  - security
+  - test
+  - analysis
+  - sonar
+  - deploy
+
+security:
+  stage: security
+  script:
+    - echo " Exécution de l'audit Composer..."
+    - composer install --no-interaction --prefer-dist
+    - composer audit
+  tags:
+    - symfony
+  only:
+    - main
+
+
+phpunit_tests:
+  stage: test
+  script:
+    - echo "Exécution des tests PHPUnit..."
+    - composer install --no-interaction
+    - ./vendor/bin/phpunit --configuration phpunit.xml
+  tags:
+    - symfony
+  only:
+    - main
+
+phpstan_linter:
+  stage: analysis
+  script:
+    - echo "Exécution de PHPStan et PHP-CS-Fixer..."
+    - composer install --no-interaction
+    - ./vendor/bin/phpstan analyse src --level=max
+    - ./vendor/bin/php-cs-fixer fix --dry-run --diff
+  tags:
+    - symfony
+  only:
+    - main
+
+
+sonar_analysis:
+  stage: sonar
+  script:
+    - echo " Exécution de SonarQube Scanner..."
+    - sonar-scanner \
+      -Dsonar.projectKey=internal_medical_managment_system \
+      -Dsonar.sources=src \
+      -Dsonar.php.coverage.reportPaths=coverage.xml \
+      -Dsonar.host.url=http://localhost:9000 \
+      -Dsonar.login=$SONAR_TOKEN
+  tags:
+    - symfony
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  script:
+    - echo " Déploiement vers la VM de préproduction via Ansible..."
+    - ansible-playbook -i inventory.ini playbook.yml
+  tags:
+    - symfony
+  only:
+    - main
