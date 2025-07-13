@@ -43,14 +43,13 @@ phpstan_linter:
 
 sonar_analysis:
   stage: sonar
+  image: sonarsource/sonar-scanner-cli:latest
   script:
-    - echo " Exécution de SonarQube Scanner..."
-    - sonar-scanner \
-      -Dsonar.projectKey=internal_medical_managment_system \
-      -Dsonar.sources=src \
-      -Dsonar.php.coverage.reportPaths=coverage.xml \
-      -Dsonar.host.url=http://localhost:9000 \
-      -Dsonar.login=$SONAR_TOKEN
+    sonar-scanner \
+    -Dsonar.projectKey=sqli_internal_medical_managment_system \
+    -Dsonar.sources=. \
+    -Dsonar.host.url=http://192.168.1.14:9000 \
+    -Dsonar.token=sqp_cd8b69fd03be48568ed186d2c43d7ed0726e33c4
   tags:
     - symfony
   only:
