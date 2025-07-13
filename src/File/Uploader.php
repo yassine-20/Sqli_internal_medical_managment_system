@@ -16,16 +16,17 @@ class Uploader
     /**
      * @throws FilesystemException
      */
-    public function upload(UploadedFile $file, string $directory = ''): string
+    public function upload(UploadedFile $file): string
     {
-        $filename = uniqid().'.'.$file->guessExtension();
-        $path = rtrim($directory, '/').'/'.$filename;
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $extension = $file->guessExtension();
+        $filename = $originalName.'_'.uniqid().'.'.$extension;
 
-        $stream = fopen($file->getPathname(), 'r');
-        $this->storage->writeStream($path, $stream);
-        fclose($stream);
+        $stream = \fopen($file->getPathname(), 'r');
+        $this->storage->writeStream($filename, $stream);
+        \fclose($stream);
 
-        return $path;
+        return $filename;
     }
 
     /**
