@@ -31,11 +31,6 @@ services:
         tags:
             - ldap
 
-    # autowire UrlSigner service
-    Symfony\Component\UrlSigner\UrlSigner:
-        arguments:
-            $secret: '%env(APP_SECRET)%'
-
     Symfony\Component\Ldap\Adapter\ExtLdap\Adapter:
         arguments:
             -   host: '%env(LDAP_HOST)%'
@@ -47,3 +42,11 @@ services:
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
+
+    App\EventListener\CreateInvitationSignedUriListener:
+        tags:
+            - { name: 'kernel.event_listener' }
+
+    App\EventListener\SendInvitationAfterPersistListener:
+        tags:
+            - { name: 'kernel.event_listener' }
