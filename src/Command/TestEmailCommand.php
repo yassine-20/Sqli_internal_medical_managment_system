@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Entity\Invitation;
+use App\Enum\RecipientType;
 use App\Service\SendConfirmationEmail;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,7 +38,7 @@ class TestEmailCommand extends Command
         $this->em->flush();
 
         // should pass invite
-        $this->emailService->sendToCollab($invite);
+        $this->emailService->sendInvitationConfirmation($invite , RecipientType::COLLABORATOR);
 
 
         $output->writeln('email sent!');

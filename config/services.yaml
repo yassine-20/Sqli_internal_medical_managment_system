@@ -31,11 +31,6 @@ services:
         tags:
             - ldap
 
-    # autowire UrlSigner service
-    Symfony\Component\HttpFoundation\UriSigner:
-        arguments:
-            $secret: '%env(APP_SECRET)%'
-
     Symfony\Component\Ldap\Adapter\ExtLdap\Adapter:
         arguments:
             -   host: '%env(LDAP_HOST)%'
