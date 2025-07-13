@@ -25,10 +25,10 @@ class Invitation
     private string $DocEmail;
 
     #[ORM\Column]
-    private int $collaboratorId;
+    private string $collaboratorId;
 
     #[ORM\Column]
-    private int $doctorId;
+    private string $doctorId;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $selectedSlot = null;
@@ -85,23 +85,23 @@ class Invitation
         return $this;
     }
 
-    public function getCollaboratorId(): int
+    public function getCollaboratorId(): string
     {
         return $this->collaboratorId;
     }
 
-    public function setCollaboratorId(int $collaboratorId): self
+    public function setCollaboratorId(string $collaboratorId): self
     {
         $this->collaboratorId = $collaboratorId;
         return $this;
     }
 
-    public function getDoctorId(): int
+    public function getDoctorId(): string
     {
         return $this->doctorId;
     }
 
-    public function setDoctorId(int $doctorId): self
+    public function setDoctorId(string $doctorId): self
     {
         $this->doctorId = $doctorId;
         return $this;
