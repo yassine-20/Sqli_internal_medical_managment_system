@@ -54,7 +54,6 @@ sonar_analysis:
     - symfony
   only:
     - main
-
 deploy:
   stage: deploy
   script:
