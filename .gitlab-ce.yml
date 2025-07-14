@@ -8,9 +8,7 @@ stages:
 security:
   stage: security
   script:
-    - echo " Exécution de l'audit Composer..."
-    - composer install --no-interaction --prefer-dist
-    - composer audit
+    - bash --noprofile --norc -c "composer install --no-interaction --prefer-dist && composer audit"
   tags:
     - symfony
   only:
