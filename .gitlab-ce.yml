@@ -63,3 +63,5 @@ deploy:
     - symfony
   only:
     - main
+    - test-push
+
