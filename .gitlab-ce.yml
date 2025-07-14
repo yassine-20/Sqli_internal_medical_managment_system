@@ -15,7 +15,7 @@ security:
     - symfony
   only:
     - main
-
+    - test-push
 
 phpunit_tests:
   stage: test
@@ -27,6 +27,7 @@ phpunit_tests:
     - symfony
   only:
     - main
+    - test-push
 
 phpstan_linter:
   stage: analysis
@@ -39,21 +40,23 @@ phpstan_linter:
     - symfony
   only:
     - main
-
+    - test-push
 
 sonar_analysis:
   stage: sonar
   image: sonarsource/sonar-scanner-cli:latest
   script:
-    sonar-scanner \
-    -Dsonar.projectKey=sqli_internal_medical_managment_system \
-    -Dsonar.sources=. \
-    -Dsonar.host.url=http://192.168.1.14:9000 \
-    -Dsonar.token=sqp_cd8b69fd03be48568ed186d2c43d7ed0726e33c4
+    - sonar-scanner \
+      -Dsonar.projectKey=sqli_internal_medical_managment_system \
+      -Dsonar.sources=. \
+      -Dsonar.host.url=http://192.168.1.14:9000 \
+      -Dsonar.token=$SONAR_TOKEN
   tags:
     - symfony
   only:
     - main
+    - test-push
+
 deploy:
   stage: deploy
   script:
@@ -64,4 +67,3 @@ deploy:
   only:
     - main
     - test-push
-
