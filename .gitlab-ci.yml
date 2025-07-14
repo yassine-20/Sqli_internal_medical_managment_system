@@ -1,5 +1,73 @@
-test_job:
+stages:
+  - security
+  - test
+  - analysis
+  - sonar
+  - deploy
+
+# Add default settings for all jobs
+default:
+  before_script:
+    - export SHELL=/bin/bash
+    - export PATH="/usr/local/bin:$PATH"
+
+security:
+  stage: security
   script:
-    - echo "Hello, GitLab CI"
+    - bash --noprofile --norc -c "composer install --no-interaction --prefer-dist && composer audit"
   tags:
     - symfony
+  only:
+    - main
+    - test-push
+
+phpunit_tests:
+  stage: test
+  script:
+    - bash --noprofile --norc -c "echo 'Exécution des tests PHPUnit...'"
+    - bash --noprofile --norc -c "composer install --no-interaction"
+    - bash --noprofile --norc -c "./vendor/bin/phpunit --configuration phpunit.xml"
+  tags:
+    - symfony
+  only:
+    - main
+    - test-push
+
+phpstan_linter:
+  stage: analysis
+  script:
+    - bash --noprofile --norc -c "echo 'Exécution de PHPStan et PHP-CS-Fixer...'"
+    - bash --noprofile --norc -c "composer install --no-interaction"
+    - bash --noprofile --norc -c "./vendor/bin/phpstan analyse src --level=max"
+    - bash --noprofile --norc -c "./vendor/bin/php-cs-fixer fix --dry-run --diff"
+  tags:
+    - symfony
+  only:
+    - main
+    - test-push
+
+sonar_analysis:
+  stage: sonar
+  image: sonarsource/sonar-scanner-cli:latest
+  script:
+    - sonar-scanner \
+      -Dsonar.projectKey=sqli_internal_medical_managment_system \
+      -Dsonar.sources=. \
+      -Dsonar.host.url=http://10.42.7.197:9000 \
+      -Dsonar.token=$SONAR_TOKEN
+  tags:
+    - symfony
+  only:
+    - main
+    - test-push
+
+deploy:
+  stage: deploy
+  script:
+    - bash --noprofile --norc -c "echo 'Déploiement vers la VM de préproduction via Ansible...'"
+    - bash --noprofile --norc -c "ansible-playbook -i inventory.ini playbook.yml"
+  tags:
+    - symfony
+  only:
+    - main
+    - test-push
