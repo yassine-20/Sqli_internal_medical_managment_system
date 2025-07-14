@@ -1,5 +1,0 @@
-test_no_profile:
-  script:
-    - bash --noprofile --norc -c "echo Hello from runner"
-  tags:
-    - symfony
