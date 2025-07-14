@@ -1,5 +1,5 @@
-test:
+test_shell:
   script:
-    - /bin/bash --noprofile --norc -c "echo hello from no profile"
+    - echo "Hello from sh shell"
   tags:
     - symfony
