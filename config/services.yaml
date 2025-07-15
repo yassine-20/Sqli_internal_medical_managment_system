@@ -65,3 +65,11 @@ services:
         parent: 'cache.adapter.apcu'
         arguments:
             $defaultLifetime: '%app.cache.ttl%'
+
+    App\Service\LdapUserHelper:
+        bind:
+            $baseDn: 'ou=users,dc=ldaplocal,dc=com'
+
+    Symfony\Component\Ldap\LdapInterface: '@Symfony\Component\Ldap\Ldap'
+
+
