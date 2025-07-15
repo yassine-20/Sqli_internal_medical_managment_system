@@ -54,7 +54,7 @@ sonar_analysis:
       -Dsonar.projectKey=sqli_internal_medical_managment_system \
       -Dsonar.sources=. \
       -Dsonar.host.url=http://10.42.7.197:9000 \
-      -Dsonar.token=sqp_cd8b69fd03be48568ed186d2c43d7ed0726e33c4
+      -Dsonar.token=$SONAR_TOKEN
   tags:
     - symfony
   only:
