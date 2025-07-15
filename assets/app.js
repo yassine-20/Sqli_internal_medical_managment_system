@@ -1,3 +1,4 @@
+import './styles/sqli/_colors.css';
 import './styles/sqli/content.css'
 import './styles/sqli/buttons.css'
 import './styles/sqli/alerts.css'
