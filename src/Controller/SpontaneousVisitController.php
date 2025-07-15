@@ -12,8 +12,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/visite-spontaneous', name: 'spontaneous_visit_')]
+#[IsGranted('ROLE_COLLABORATOR')]
 final class SpontaneousVisitController extends AbstractController
 {
     public function __construct(
