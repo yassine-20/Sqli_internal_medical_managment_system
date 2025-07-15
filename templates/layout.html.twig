@@ -211,6 +211,7 @@
                             </a>
                         </li>
 
+                        {% if is_granted('ROLE_COLLABORATOR') %}
                         <li class="nav-item">
                             <a href="{{ path('spontaneous_visit_new') }}" class="nav-link {{ app.request.get('_route') == 'spontaneous_visit_new' ? 'active' : '' }}">
                                 {% if app.request.get('_route') == 'spontaneous_visit_' %}
@@ -221,6 +222,7 @@
                                 <p>Visit Request</p>
                             </a>
                         </li>
+                        {% endif %}
 
 
                     </ul>
