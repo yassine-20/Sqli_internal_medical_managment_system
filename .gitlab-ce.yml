@@ -8,13 +8,21 @@ stages:
 # Add default settings for all jobs
 default:
   before_script:
+    - echo "=== Environment Debug ==="
+    - echo "SHELL: $SHELL"
+    - echo "PATH: $PATH"
+    - echo "PWD: $PWD"
+    - echo "USER: $USER"
+    - env | grep -i nrm || echo "No NRM environment variables found"
     - export SHELL=/bin/bash
-    - export PATH="/usr/local/bin:$PATH"
+    - export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
+    - unset NRM_DIR || true  # Clear any NRM environment variables
+    - which nrm > /dev/null 2>&1 || echo "nrm not found, continuing..."
 
 security:
   stage: security
   script:
-    - bash --noprofile --norc -c "composer install --no-interaction --prefer-dist && composer audit"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom && composer audit"
   tags:
     - symfony
   only:
@@ -24,9 +32,9 @@ security:
 phpunit_tests:
   stage: test
   script:
-    - bash --noprofile --norc -c "echo 'Exécution des tests PHPUnit...'"
-    - bash --noprofile --norc -c "composer install --no-interaction"
-    - bash --noprofile --norc -c "./vendor/bin/phpunit --configuration phpunit.xml"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution des tests PHPUnit...'"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpunit --configuration phpunit.xml"
   tags:
     - symfony
   only:
@@ -36,10 +44,10 @@ phpunit_tests:
 phpstan_linter:
   stage: analysis
   script:
-    - bash --noprofile --norc -c "echo 'Exécution de PHPStan et PHP-CS-Fixer...'"
-    - bash --noprofile --norc -c "composer install --no-interaction"
-    - bash --noprofile --norc -c "./vendor/bin/phpstan analyse src --level=max"
-    - bash --noprofile --norc -c "./vendor/bin/php-cs-fixer fix --dry-run --diff"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution de PHPStan et PHP-CS-Fixer...'"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpstan analyse src --level=max"
+    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/php-cs-fixer fix --dry-run --diff"
   tags:
     - symfony
   only:
