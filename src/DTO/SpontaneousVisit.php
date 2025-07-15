@@ -4,12 +4,8 @@ namespace App\DTO;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-class SpontaneousVisit
+class SpontaneousVisit extends VisiteRequest
 {
-    public ?string $motif = null;
-
     /** @var UploadedFile[]|null */
     public ?array $attachments = [];
-
-    public ?string $collaboratorName = null;
 }

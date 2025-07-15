@@ -24,11 +24,14 @@ class SpontaneousVisitType extends AbstractType
                 'mapped' => true,
                 'required' => false,
                 'multiple' => true,
+                'attr' => [
+                    'accept' => '.pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp',
+                ],
                 'constraints' => [
                     new All([
                         'constraints' => [
                             new File([
-                                'maxSize' => '5M',
+                                'maxSize' => '2M',
                                 'mimeTypes' => [
                                     'application/pdf',
                                     'application/msword',
