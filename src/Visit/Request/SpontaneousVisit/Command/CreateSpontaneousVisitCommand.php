@@ -1,6 +1,6 @@
 <?php
 
-namespace App\SpontaneousVisit\Command;
+namespace App\Visit\Request\SpontaneousVisit\Command;
 
 use App\DTO\SpontaneousVisit;
 use App\File\Uploader;

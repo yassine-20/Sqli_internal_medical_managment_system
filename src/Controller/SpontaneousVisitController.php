@@ -4,9 +4,9 @@ namespace App\Controller;
 
 use App\DTO\SpontaneousVisit;
 use App\Form\Type\SpontaneousVisitType;
-use App\SpontaneousVisit\Command\CreateSpontaneousVisitCommand;
-use App\SpontaneousVisit\Command\Handler\SpontaneousVisitCommandHandlerInterface;
-use App\SpontaneousVisit\Command\SpontaneousVisitCommandInterface;
+use App\Visit\Request\SpontaneousVisit\Command\CreateSpontaneousVisitCommand;
+use App\Visit\Request\SpontaneousVisit\Command\Handler\SpontaneousVisitCommandHandlerInterface;
+use App\Visit\Request\SpontaneousVisit\Command\SpontaneousVisitCommandInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;

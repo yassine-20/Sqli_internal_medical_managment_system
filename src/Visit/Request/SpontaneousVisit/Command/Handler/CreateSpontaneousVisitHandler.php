@@ -1,9 +1,9 @@
 <?php
 
-namespace App\SpontaneousVisit\Command\Handler;
+namespace App\Visit\Request\SpontaneousVisit\Command\Handler;
 
 use App\DTO\SpontaneousVisit;
-use App\SpontaneousVisit\Command\SpontaneousVisitCommandInterface;
+use App\Visit\Request\SpontaneousVisit\Command\SpontaneousVisitCommandInterface;
 
 final class CreateSpontaneousVisitHandler implements SpontaneousVisitCommandHandlerInterface
 {
