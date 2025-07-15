@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/visite-spontanee', name: 'spontaneous_visit_')]
+#[Route('/visite-spontaneous', name: 'spontaneous_visit_')]
 final class SpontaneousVisitController extends AbstractController
 {
     public function __construct(
@@ -21,7 +21,7 @@ final class SpontaneousVisitController extends AbstractController
     ) {
     }
 
-    #[Route('/nouvelle', name: 'new')]
+    #[Route('/new', name: 'new')]
     public function new(
         Request $request,
         #[Autowire(service: CreateSpontaneousVisitCommand::class)]
