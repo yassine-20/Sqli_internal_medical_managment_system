@@ -1,0 +1,86 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Historique des rendez-vous{% endblock %}
+
+{% block content %}
+
+<div class="container">
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1><i class="fas fa-history"></i> Historique des rendez-vous</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form method="get" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text" name="collaborator" class="form-control"
+                   placeholder="Collaborateur CN"
+                   value="{{ filters.collaborator }}">
+        </div>
+        <div class="col-md-4">
+          <select name="visitType" class="form-control">
+    <option value="">-- Type de visite --</option>
+    {% for label, value in visitTypeChoices %}
+        <option value="{{ value }}" {{ filters.visitType == value ? 'selected' : '' }}>
+            {{ label }}
+        </option>
+    {% endfor %}
+</select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+        </div>
+    </div>
+</form>
+
+<section class="content">
+    <div class="card card-primary card-outline">
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover text-nowrap">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Collaborateur</th>
+                        <th>Médecin</th>
+                        <th>Type de visite</th>
+                        <th>Date</th>
+                        {# <th>Confirmé ?</th> #}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.id }}</td>
+                            <td>{{ appointment.collaboratorCn }}</td>
+                            <td>{{ appointment.doctor }}</td>
+                            <td>{{ appointment.visitType.value }}</td>
+                            <td>{{ appointment.visitDate|date('d/m/Y H:i') }}</td>
+                            {# <td>
+                                {% if appointment.confirmed %}
+                                    <span class="badge badge-success">Oui</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Non</span>
+                                {% endif %}
+                            </td> #}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">Aucun rendez-vous passé</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+</div>
+
+{% endblock %}
