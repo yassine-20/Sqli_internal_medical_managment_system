@@ -2,9 +2,9 @@
 namespace App\Invitation\Query\Handler;
 
 use App\Entity\Invitation;
-use App\Invitation\Query\GetInvitationByTokenQuery;
+use App\Invitation\Query\GetInvitationByIdQuery;
 
 interface InvitationGetItemQueryHandlerInterface
 {
-    public function handle(GetInvitationByTokenQuery $query): ?Invitation;
+    public function handle(GetInvitationByIdQuery $query): ?Invitation;
 }
