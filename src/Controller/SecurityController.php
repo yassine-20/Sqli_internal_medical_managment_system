@@ -21,7 +21,6 @@ final class SecurityController extends AbstractController
         ]);
     }
 
-
     #[Route('/access-denied', name: 'app_access_denied')]
     public function accessDenied(): Response
     {

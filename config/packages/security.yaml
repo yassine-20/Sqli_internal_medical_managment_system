@@ -14,13 +14,14 @@ security:
         main:
             lazy: true
             provider: custom_ldap_user_provider
+            access_denied_handler : App\Security\CustomAccessDeniedHandler
             form_login_ldap:
                 service: Symfony\Component\Ldap\Ldap
                 login_path: app.security.login
                 check_path: app.security.login
                 enable_csrf: true
                 dn_string: '%env(DN_STRING)%'
-                default_target_path: /redirect-by-role
+                default_target_path: /
             logout:
                 path: /logout
                 target: app.security.login
