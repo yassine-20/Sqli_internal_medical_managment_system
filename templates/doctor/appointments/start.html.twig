@@ -1,0 +1,63 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Rapport Rendez-vous{% endblock %}
+
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1>
+                <i class="fa-regular fa-file-medical"></i> Rapport pour le rendez-vous du {{ appointment.visitDate|date('d/m/Y H:i') }}
+            </h1>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Informations du rendez-vous</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Patient :</strong> {{ appointment.collaboratorCn }}</p>
+                <p><strong>Médecin :</strong> {{ appointment.doctor }}</p>
+                <p><strong>Date et heure :</strong> {{ appointment.visitDate|date('d/m/Y H:i') }}</p>
+                <p><strong>Type de visite :</strong>
+                    <span class="badge badge-info">{{ appointment.visitType.name }}</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title">Rapport de visite</h3>
+            </div>
+            <div class="card-body">
+                {{ form_start(form) }}
+
+                <div class="form-group">
+                    {{ form_label(form.content) }}
+                    {{ form_widget(form.content, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.content) }}
+                </div>
+
+                <div class="form-group mt-3">
+                    {{ form_label(form.attachment) }}
+                    {{ form_widget(form.attachment, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.attachment) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    <i class="fa fa-save"></i> Enregistrer
+                </button>
+
+
+                {{ form_end(form) }}
+
+                <form method="post" action="{{ path('doctor_appointment_finish', { id: appointment.id }) }}">
+                    <button type="submit" class="btn btn-danger mt-3" onclick="return confirm('Terminer ce rendez-vous ?')">
+                        <i class="fa fa-check"></i> Terminer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}
