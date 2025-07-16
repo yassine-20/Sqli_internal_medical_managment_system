@@ -2,16 +2,18 @@
 
 namespace App\Invitation\Query\Handler;
 
-use App\Invitation\Query\GetInvitationByTokenQuery;
-use App\Repository\InvitationRepository;
 use App\Entity\Invitation;
+use App\Invitation\Query\GetInvitationByIdQuery;
+use App\Repository\InvitationRepository;
 
 final class DoctrineInvitationGetItemQueryHandler implements InvitationGetItemQueryHandlerInterface
 {
-    public function __construct(private InvitationRepository $repo) {}
-
-    public function handle(GetInvitationByTokenQuery $query): ?Invitation
+    public function __construct(private InvitationRepository $repo)
     {
-        return $this->repo->findOneBy(['token' => $query->token]);
+    }
+
+    public function handle(GetInvitationByIdQuery $query): ?Invitation
+    {
+        return $this->repo->findOneBy(['id' => $query->id]);
     }
 }

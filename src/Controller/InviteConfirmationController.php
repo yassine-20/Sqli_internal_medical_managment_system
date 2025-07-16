@@ -2,40 +2,44 @@
 
 namespace App\Controller;
 
-use App\Enum\RecipientType;
 use App\Form\Type\DocConfirmationType;
 use App\Form\Type\SlotSelectionType;
-use App\Invitation\Query\GetInvitationByTokenQuery;
+use App\Invitation\Event\DoctorConfirmationRequestEvent;
+use App\Invitation\Event\DoctorDeclinedEvent;
+use App\Invitation\Event\VisitFullyConfirmedEvent;
+use App\Invitation\Query\GetInvitationByIdQuery;
 use App\Invitation\Query\Handler\DoctrineInvitationGetItemQueryHandler;
 use App\Invitation\Query\Handler\InvitationGetItemQueryHandlerInterface;
-use App\Service\SendConfirmationEmail;
+use App\Mapper\InvitationMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\Routing\Attribute\Route;
 
 final class InviteConfirmationController extends AbstractController
 {
-    #[Route('/pick-time/{token}', name: 'confirmation_pages', methods: ['GET', 'POST'])]
+    #[Route('/pick-time/{id}', name: 'confirmation_pages', methods: ['GET', 'POST'])]
     public function pickTime(
-        string $token,
+        int $id,
         #[Autowire(service: DoctrineInvitationGetItemQueryHandler::class)] InvitationGetItemQueryHandlerInterface $handler,
-         Request $request,
-         SendConfirmationEmail $sendConfirmationEmail,
-         EntityManagerInterface $em,
-        UriSigner $uriSigner
-    ): Response
-    {
-        $invitation = $handler->handle(new GetInvitationByTokenQuery($token));
+        Request $request,
+        EntityManagerInterface $em,
+        InvitationMapper $mapper,
+        UriSigner $uriSigner,
+        EventDispatcherInterface $dispatcher,
+    ): Response {
+        $invitation = $handler->handle(new GetInvitationByIdQuery($id));
 
-        if ($invitation->isExpired() || $invitation->isCollaboratorConfirmed() || !$invitation->getToken() || !$uriSigner->checkRequest($request)) {
+        if ($invitation->isCollaboratorConfirmed() || !$uriSigner->checkRequest($request)) {
             return $this->render('confirmationPages/invalid_invite.html.twig');
         }
 
-            $availableSlots = [
+        // should be replaced by what HR chosed
+        $availableSlots = [
             '2025-07-11 10:00',
             '2025-07-11 14:00',
             '2025-07-12 09:30',
@@ -45,7 +49,7 @@ final class InviteConfirmationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($invitation->isExpired() || $invitation->isCollaboratorConfirmed() || !$invitation->getToken() || !$uriSigner->checkRequest($request)) {
+            if ($invitation->isCollaboratorConfirmed() || !$uriSigner->checkRequest($request)) {
                 return $this->render('confirmationPages/invalid_invite.html.twig');
             }
 
@@ -53,9 +57,13 @@ final class InviteConfirmationController extends AbstractController
 
             $invitation->setSelectedSlot($selectedSlot)
                 ->confirmByCollaborator();
+
             $em->flush();
 
-            $sendConfirmationEmail->sendInvitationConfirmation($invitation,RecipientType::DOCTOR);
+            $invitationDto = $mapper->toDto($invitation);
+
+            $event = new DoctorConfirmationRequestEvent($invitationDto);
+            $dispatcher->dispatch($event);
 
             return $this->render('confirmationPages/thank_you.html.twig', [
                 'slot' => $selectedSlot,
@@ -63,26 +71,23 @@ final class InviteConfirmationController extends AbstractController
         }
 
         return $this->render('confirmationPages/index.html.twig', [
-            'token' => $token,
             'form' => $form->createView(),
         ]);
     }
 
-
-
-    #[Route('/doc-confirm/{token}', name: 'doc_confirmation_pages', methods: ['GET', 'POST'])]
+    #[Route('/doc-confirm/{id}', name: 'doc_confirmation_pages', methods: ['GET', 'POST'])]
     public function docConfirmation(
-        string $token,
+        int $id,
         #[Autowire(service: DoctrineInvitationGetItemQueryHandler::class)] InvitationGetItemQueryHandlerInterface $handler,
         Request $request,
-        SendConfirmationEmail $sendConfirmationEmail,
         EntityManagerInterface $em,
-        UriSigner $uriSigner
-    ): Response
-    {
-        $invitation = $handler->handle(new GetInvitationByTokenQuery($token));
+        UriSigner $uriSigner,
+        InvitationMapper $mapper,
+        EventDispatcherInterface $dispatcher,
+    ): Response {
+        $invitation = $handler->handle(new GetInvitationByIdQuery($id));
 
-        if(!$invitation || $invitation->isExpired() || $invitation->isDoctorConfirmed() || !$invitation->getToken() || !$uriSigner->checkRequest($request)){
+        if ($invitation->isDoctorConfirmed() || !$uriSigner->checkRequest($request)) {
             return $this->render('confirmationPages/invalid_invite.html.twig');
         }
 
@@ -92,29 +97,40 @@ final class InviteConfirmationController extends AbstractController
         $form = $this->createForm(DocConfirmationType::class);
         $form->handleRequest($request);
 
-
         if ($form->isSubmitted() && $form->isValid()) {
-
             if ($form->get('confirm')->isClicked()) {
                 $invitation->confirmByDoctor();
 
-                if($invitation->isFullyConfirmed()){
-                    $sendConfirmationEmail->sendInvitationConfirmation($invitation,RecipientType::RH);
-                    $invitation->setToken(null);
+                // invite life cycle is done here
+                if ($invitation->isFullyConfirmed()) {
+                    $invitationDto = $mapper->toDto($invitation);
+                    $event = new VisitFullyConfirmedEvent($invitationDto);
+                    $dispatcher->dispatch($event);
                 }
 
                 $em->flush();
 
                 return $this->render('confirmationPages/doc_confirmed.html.twig');
-
             } elseif ($form->get('decline')->isClicked()) {
-                // if Doc Declined
-            }
+                // Get decline reason from form
+                $declineReason = $form->get('decline_reason')->getData();
+                $invitationDto = $mapper->toDto($invitation);
 
+                $event = new DoctorDeclinedEvent(
+                    $invitationDto,
+                    declineReason: $declineReason ?: 'Aucune raison fournie'
+                );
+                $dispatcher->dispatch($event);
+
+                $em->flush();
+
+                return $this->render('confirmationPages/doc_declined.html.twig', [
+                    'reason' => $declineReason,
+                ]);
+            }
         }
 
-        return $this->render('confirmationPages/doc_confirmation.html.twig' , [
-            'token' => $token,
+        return $this->render('confirmationPages/doc_confirmation.html.twig', [
             'slot' => $slot,
             'collabName' => $collabName,
             'form' => $form->createView(),

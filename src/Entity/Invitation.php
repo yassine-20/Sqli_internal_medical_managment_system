@@ -2,11 +2,10 @@
 
 namespace App\Entity;
 
-use AllowDynamicProperties;
 use App\Repository\InvitationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[AllowDynamicProperties]
+
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
 class Invitation
 {
@@ -14,9 +13,6 @@ class Invitation
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
-
-    #[ORM\Column(length: 255, unique: true)]
-    private ?string $token;
 
     #[ORM\Column(length: 255)]
     private string $CollabEmail;
@@ -44,7 +40,6 @@ class Invitation
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
-        $this->token = bin2hex(random_bytes(32));
     }
 
     public function getId(): ?int
@@ -52,16 +47,6 @@ class Invitation
         return $this->id;
     }
 
-    public function getToken(): string
-    {
-        return $this->token;
-    }
-
-    public function setToken(?string $token): self
-    {
-        $this->token = $token;
-        return $this;
-    }
 
     public function getCollabEmail(): string
     {
@@ -71,6 +56,7 @@ class Invitation
     public function setCollabEmail(string $CollabEmail): self
     {
         $this->CollabEmail = $CollabEmail;
+
         return $this;
     }
 
@@ -82,6 +68,7 @@ class Invitation
     public function setDocEmail(string $DocEmail): self
     {
         $this->DocEmail = $DocEmail;
+
         return $this;
     }
 
@@ -93,6 +80,7 @@ class Invitation
     public function setCollaboratorId(string $collaboratorId): self
     {
         $this->collaboratorId = $collaboratorId;
+
         return $this;
     }
 
@@ -104,6 +92,7 @@ class Invitation
     public function setDoctorId(string $doctorId): self
     {
         $this->doctorId = $doctorId;
+
         return $this;
     }
 
@@ -115,23 +104,19 @@ class Invitation
     public function setSelectedSlot(?string $slot): self
     {
         $this->selectedSlot = $slot;
+
         return $this;
     }
 
-    public function isExpired(int $hours = 24): bool
-    {
-        $interval = "+{$hours} hours";
-        return new \DateTimeImmutable() > $this->createdAt->modify($interval);
-    }
 
     public function isCollaboratorConfirmed(): bool
     {
-        return $this->collaboratorConfirmedAt !== null;
+        return null !== $this->collaboratorConfirmedAt;
     }
 
     public function isDoctorConfirmed(): bool
     {
-        return $this->doctorConfirmedAt !== null;
+        return null !== $this->doctorConfirmedAt;
     }
 
     public function isFullyConfirmed(): bool
@@ -148,6 +133,4 @@ class Invitation
     {
         $this->doctorConfirmedAt = new \DateTimeImmutable();
     }
-
-
 }

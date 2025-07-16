@@ -4,25 +4,20 @@ namespace App\Service;
 
 use App\Entity\Invitation;
 
-
-class InvitationConfirmationChecker{
+class InvitationConfirmationChecker
+{
     public function __construct()
     {
     }
 
-    public function isExpired(Invitation $invitation, int $hours = 24): bool
-    {
-        return new \DateTimeImmutable() > $invitation->getCreatedAt()->modify("+{$hours} hours");
-    }
-
     public function isCollaboratorConfirmed(Invitation $invitation): bool
     {
-        return $invitation->getCollaboratorConfirmedAt() !== null;
+        return null !== $invitation->getCollaboratorConfirmedAt();
     }
 
     public function isDoctorConfirmed(Invitation $invitation): bool
     {
-        return $invitation->getDoctorConfirmedAt() !== null;
+        return null !== $invitation->getDoctorConfirmedAt();
     }
 
     public function isFullyConfirmed(Invitation $invitation): bool
@@ -40,5 +35,3 @@ class InvitationConfirmationChecker{
         $invitation->setDoctorConfirmedAt(new \DateTimeImmutable());
     }
 }
-
-

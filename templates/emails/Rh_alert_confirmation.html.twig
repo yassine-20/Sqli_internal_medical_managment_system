@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <title>Visite Médicale Confirmée</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -8,6 +10,7 @@
             color: #333;
             margin: 0;
             padding: 20px;
+            line-height: 1.6;
         }
         a {
             color: #1a73e8;
@@ -19,18 +22,61 @@
         .container {
             max-width: 600px;
             margin: auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            color: #28a745; /* Green for confirmation */
+            margin: 0;
+            font-size: 24px;
+        }
+        .content p {
+            margin-bottom: 15px;
+        }
+        .confirmation-details {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e6ffe6; /* Light green background */
+            border: 1px solid #c3e6cb; /* Green border */
+            border-radius: 5px;
+        }
+        .confirmation-details strong {
+            color: #28a745;
         }
 
     </style>
 </head>
 <body>
-    <div class="container">
-        <p>
-            La date <strong>{{ slot }} </strong> est confirmé par le collaborateur <strong>{{ collabName }}</strong> et le docteur <strong>{{ DocName }}</strong> !
-        </p>
-
-        {% include 'emails/partials/email_footer.html.twig' %}
-
+<div class="container">
+    <div class="header">
+        <h2>Visite Médicale Confirmée !</h2>
     </div>
+    <div class="content">
+        <p>Bonjour,</p>
+        <p>Nous avons le plaisir de vous informer que la visite médicale a été confirmée par le collaborateur et le docteur.</p>
+
+        <div class="confirmation-details">
+            <strong>Détails de la visite :</strong><br>
+            <ul>
+                <li><strong>Date et Heure :</strong> {{ slot }}</li>
+                <li><strong>Collaborateur :</strong> {{ collabName }}</li>
+                <li><strong>Docteur :</strong> {{ DocName }}</li>
+            </ul>
+        </div>
+
+        <p>Toutes les parties ont confirmé leur disponibilité pour ce rendez-vous.</p>
+        <p>Merci de votre coordination.</p>
+    </div>
+
+    {% include 'emails/partials/email_footer.html.twig' %}
+</div>
 </body>
 </html>
