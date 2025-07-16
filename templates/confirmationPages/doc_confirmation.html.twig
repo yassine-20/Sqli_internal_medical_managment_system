@@ -1,0 +1,24 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Confirmation de visite{% endblock %}
+
+{% block content %}
+    <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
+        <h2>Veuillez confirmer votre visite avec <strong>{{ collabName }}</strong> à cette date <strong>{{ slot }}</strong> en cliquant sur le lien ci-dessous :</h2>
+
+        {{ form_start(form) }}
+                <div style="margin: 2rem 0;">
+                    {{ form_row(form.confirm) }}
+                </div>
+
+                <div style="margin: 2rem 0;">
+                    <hr>
+                    <h4>Ou refuser la visite :</h4>
+                    {{ form_row(form.decline_reason) }}
+                    <div style="margin-top: 1rem;">
+                        {{ form_row(form.decline) }}
+                    </div>
+                </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

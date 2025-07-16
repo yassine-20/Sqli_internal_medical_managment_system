@@ -42,3 +42,27 @@ services:
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
     App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
+
+    App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler:
+        autowire: true
+
+    App\Appointment\Command\ConfirmAppointmentCommand:
+        autowire: true
+        autoconfigure: true
+
+    # Medical Invitation Event Listeners
+    App\Invitation\EventListener\SendCollaboratorInvitationListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\CollaboratorInvitationEvent' }
+
+    App\Invitation\EventListener\SendDoctorConfirmationRequestListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\DoctorConfirmationRequestEvent' }
+
+    App\Invitation\EventListener\SendRHConfirmationListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\VisitFullyConfirmedEvent' }
+
+    App\Invitation\EventListener\HandleDoctorDeclineListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\DoctorDeclinedEvent' }
