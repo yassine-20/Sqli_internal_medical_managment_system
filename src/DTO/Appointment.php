@@ -32,4 +32,7 @@ class Appointment
     public ?string $doctorDisplayName = null;
 
     public ?string $collaboratorDisplayName = null;
+
+    #[Map(target: 'status')]
+    public ?string $status = 'pending';
 }

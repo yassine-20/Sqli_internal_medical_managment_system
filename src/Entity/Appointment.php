@@ -40,6 +40,12 @@ class Appointment
     //    #[Map(if: false)]
     private ?bool $confirmed = false;
 
+    #[ORM\OneToOne(mappedBy: 'appointment', targetEntity: Report::class, cascade: ['persist', 'remove'])]
+    private ?Report $report = null;
+
+    #[ORM\Column(length: 20)]
+    private ?string $status = 'pending';
+
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?TimeSlot $timeSlot = null;
 
@@ -116,6 +122,34 @@ class Appointment
     public function setTimeSlot(?TimeSlot $timeSlot): static
     {
         $this->timeSlot = $timeSlot;
+
+        return $this;
+    }
+
+    public function getReport(): ?Report
+    {
+        return $this->report;
+    }
+
+    public function setReport(?Report $report): static
+    {
+        if (null !== $report && $report->getAppointment() !== $this) {
+            $report->setAppointment($this);
+        }
+
+        $this->report = $report;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }
