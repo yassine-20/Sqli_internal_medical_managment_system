@@ -5,8 +5,8 @@ namespace App\Controller;
 use App\DTO\SpontaneousVisit;
 use App\Form\Type\SpontaneousVisitType;
 use App\Visit\Request\SpontaneousVisit\Command\CreateSpontaneousVisitCommand;
-use App\Visit\Request\SpontaneousVisit\Command\Handler\SpontaneousVisitCommandHandlerInterface;
-use App\Visit\Request\SpontaneousVisit\Command\SpontaneousVisitCommandInterface;
+use App\Visit\Request\SpontaneousVisit\Command\Handler\VisitRequestCommandHandlerInterface;
+use App\Visit\Request\SpontaneousVisit\Command\VisitRequestCommandInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class SpontaneousVisitController extends AbstractController
 {
     public function __construct(
-        private readonly SpontaneousVisitCommandHandlerInterface $handler,
+        private readonly VisitRequestCommandHandlerInterface $handler,
     ) {
     }
 
@@ -27,7 +27,7 @@ final class SpontaneousVisitController extends AbstractController
     public function new(
         Request $request,
         #[Autowire(service: CreateSpontaneousVisitCommand::class)]
-        SpontaneousVisitCommandInterface $command,
+        VisitRequestCommandInterface $command,
     ): Response {
         $dto = new SpontaneousVisit();
 
@@ -36,7 +36,7 @@ final class SpontaneousVisitController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $user = $this->getUser();
-            $dto->collaboratorName = $user ? $user->getUserIdentifier() : 'Anonyme';
+            $dto->collaboratorIdentifier = $user->getUserIdentifier();
 
             $this->handler->handle($command, $dto);
 

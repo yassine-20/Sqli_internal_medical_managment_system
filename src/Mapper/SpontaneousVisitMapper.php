@@ -11,7 +11,7 @@ readonly class SpontaneousVisitMapper
     {
         $entity = new SpontaneousVisit();
         $entity->setMotif($dto->motif);
-        $entity->setCollaboratorName($dto->collaboratorName);
+        $entity->setCollaboratorName($dto->collaboratorIdentifier);
         $entity->setCreatedAt(new \DateTimeImmutable());
 
         return $entity;
