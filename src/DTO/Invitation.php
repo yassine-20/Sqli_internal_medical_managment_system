@@ -26,7 +26,7 @@ class Invitation
         public ?\DateTimeImmutable $collaboratorConfirmedAt = null,
         #[Map(if: false)]
         public ?\DateTimeImmutable $doctorConfirmedAt = null,
-        private ?\DateTimeImmutable $lastReminderSentAt = null,
+        public ?\DateTimeImmutable $lastReminderSentAt = null,
     ) {
     }
 }

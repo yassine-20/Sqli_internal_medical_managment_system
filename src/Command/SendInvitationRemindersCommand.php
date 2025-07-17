@@ -35,7 +35,7 @@ class SendInvitationRemindersCommand extends Command
     ) {
         parent::__construct();
         $this->handler = $handler;
-        $this->reminder_interval_hours = 1/60; // TODO : Remove this line, just for testing !!!!!!!!
+        $this->reminder_interval_hours = 1 / 60; // TODO : Remove this line, just for testing !!!!!!!!
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
