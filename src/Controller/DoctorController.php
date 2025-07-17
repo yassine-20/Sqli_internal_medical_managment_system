@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Appointment\Query\Collection\AppointmentsForDoctorQuery;
 use App\Appointment\Query\Collection\Handler\AppointmentsForDoctorQueryHandler;
+use App\Appointment\Query\Item\AppointmentGetByIdentifierQueryGetItem;
+use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Doctor\Report\Command\CreateReportCommand;
 use App\Doctor\Report\Command\Handler\ReportCommandHandlerInterface;
 use App\Doctor\Report\Command\ReportCommandInterface;
@@ -12,6 +14,7 @@ use App\Entity\Appointment;
 use App\Form\Type\ReportType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,28 +26,46 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DoctorController extends AbstractController
 {
     #[Route('/list', name: 'doctor_appointments_list')]
-    public function index(AppointmentsForDoctorQueryHandler $handler): Response
-    {
-        $doctorCn = $this->getUser()->getUserIdentifier();
+    public function index(
+        AppointmentsForDoctorQueryHandler $handler,
+        Security $security,
+    ): Response {
+        $doctorCn = $security->getUser()->getUserIdentifier();
 
-        $query = new AppointmentsForDoctorQuery($doctorCn);
-        $result = $handler->handle($query);
+        $todayStart = new \DateTimeImmutable('today 00:00:00');
+        $todayEnd = new \DateTimeImmutable('tomorrow 00:00:00');
+
+        $weekStart = new \DateTimeImmutable('tomorrow midnight');
+        $weekEnd = new \DateTimeImmutable('sunday this week 23:59:59');
+
+        $query = new AppointmentsForDoctorQuery(
+            doctorCn: $doctorCn,
+            todayStart: $todayStart,
+            todayEnd: $todayEnd,
+            weekStart: $weekStart,
+            weekEnd: $weekEnd,
+        );
+        $appointments = $handler->handle($query);
 
         return $this->render('doctor/appointments/index.html.twig', [
-            'appointments_today' => $result['today'],
-            'appointments_week' => $result['week'],
+            'appointments_today' => $appointments['today'],
+            'appointments_week' => $appointments['week'],
         ]);
     }
 
     #[Route('/{id}/start', name: 'doctor_appointment_start', methods: ['GET', 'POST'])]
     public function start(
         Request $request,
-        Appointment $appointment,
+        int $id,
+        AppointmentGetItemQueryHandlerInterface $appointmentQueryHandler,
         #[Autowire(service: CreateReportCommand::class)] ReportCommandInterface $command,
         ReportCommandHandlerInterface $handler,
     ): Response {
+        $query = new AppointmentGetByIdentifierQueryGetItem((string) $id);
+        $appointmentDTO = $appointmentQueryHandler->handle($query);
+
         $dto = new Report();
-        $dto->appointmentId = $appointment->getId();
+        $dto->appointmentId = $appointmentDTO->identifier;
 
         $form = $this->createForm(ReportType::class, $dto);
         $form->handleRequest($request);
@@ -52,11 +73,11 @@ class DoctorController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $handler->handle($command, $dto);
 
-            return $this->redirectToRoute('doctor_appointment_start', ['id' => $appointment->getId()]);
+            return $this->redirectToRoute('doctor_appointment_start', ['id' => $appointmentDTO->identifier]);
         }
 
         return $this->render('doctor/appointments/start.html.twig', [
-            'appointment' => $appointment,
+            'appointment' => $appointmentDTO,
             'form' => $form->createView(),
         ]);
     }

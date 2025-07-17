@@ -17,22 +17,16 @@ class AppointmentsForDoctorQueryHandler
 
     public function handle(AppointmentsForDoctorQuery $query): array
     {
-        $today = new \DateTimeImmutable('today');
-        $tomorrow = new \DateTimeImmutable('tomorrow');
-
-        $startOfWeek = new \DateTimeImmutable('tomorrow midnight');
-        $endOfWeek = new \DateTimeImmutable('sunday this week 23:59:59');
-
         $appointmentsToday = $this->repository->findByDoctorAndDateRange(
             $query->doctorCn,
-            $today,
-            $tomorrow
+            $query->todayStart,
+            $query->todayEnd
         );
 
         $appointmentsWeek = $this->repository->findByDoctorAndDateRange(
             $query->doctorCn,
-            $startOfWeek,
-            $endOfWeek
+            $query->weekStart,
+            $query->weekEnd
         );
 
         return [
