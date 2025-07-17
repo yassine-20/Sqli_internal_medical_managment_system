@@ -199,7 +199,8 @@
                         </li>
 
 
-                        {# Calendar #}  <li class="nav-item">
+                        {# Calendar #}
+                        <li class="nav-item">
                             <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
                                 {% if app.request.get('_route') == 'app_calendar' %}
                                     <i class="fa-solid fa-arrow-right  nav-icon"></i>
@@ -209,6 +210,19 @@
                                 <p>Calendar</p>
                             </a>
                         </li>
+
+                        {% if is_granted('ROLE_COLLABORATOR') %}
+                        <li class="nav-item">
+                            <a href="{{ path('spontaneous_visit_new') }}" class="nav-link {{ app.request.get('_route') == 'spontaneous_visit_new' ? 'active' : '' }}">
+                                {% if app.request.get('_route') == 'spontaneous_visit_' %}
+                                    <i class="fa-solid fa-arrow-right  nav-icon"></i>
+                                {% else  %}
+                                    <i class="fa-solid fa-arrow-right nav-icon"></i>
+                                {% endif %}
+                                <p>Visite spontanée</p>
+                            </a>
+                        </li>
+                        {% endif %}
 
 
                     </ul>

@@ -19,7 +19,6 @@ class AppointmentType extends AbstractType
     public function __construct(
         private GetSegregatedUsersHandlerInterface $queryHandler,
     ) {
-
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
