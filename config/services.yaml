@@ -45,11 +45,6 @@ services:
         tags:
             - ldap
 
-    # autowire UrlSigner service
-    Symfony\Component\UrlSigner\UrlSigner:
-        arguments:
-            $secret: '%env(APP_SECRET)%'
-
     Symfony\Component\Ldap\Adapter\ExtLdap\Adapter:
         arguments:
             -   host: '%env(LDAP_HOST)%'
@@ -70,3 +65,7 @@ services:
         parent: 'cache.adapter.apcu'
         arguments:
             $defaultLifetime: '%app.cache.ttl%'
+
+    App\Invitation\EventListener\SendInvitationReminderListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\InvitationReminderEvent' }
