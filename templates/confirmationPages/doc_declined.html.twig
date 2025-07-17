@@ -1,0 +1,19 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Visite refusée{% endblock %}
+
+{% block content %}
+    <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
+        <h2>Visite refusée</h2>
+        <p>Votre refus a été enregistré et les RH ont été notifiés.</p>
+
+        {% if reason %}
+            <div style="margin: 2rem 0; padding: 1rem; background-color: #f8f9fa; border-radius: 5px;">
+                <strong>Raison fournie :</strong><br>
+                {{ reason }}
+            </div>
+        {% endif %}
+
+        <p>Merci pour votre réponse.</p>
+    </div>
+{% endblock %}

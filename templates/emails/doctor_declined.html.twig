@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Visite médicale refusée</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        a {
+            color: #1a73e8;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            color: #dc3545; /* Red for decline */
+            margin: 0;
+            font-size: 24px;
+        }
+        .content { /* Added this style block */
+            text-align: center; /* This will center the text content */
+        }
+        .content p {
+            margin-bottom: 15px;
+        }
+        .decline-details {
+            margin: 20px auto; /* Use auto for left/right margin to center block elements */
+            padding: 15px;
+            background-color: #f8d7da; /* Light red background */
+            border: 1px solid #f5c6cb; /* Red border */
+            border-radius: 5px;
+            max-width: 90%; /* Limit width to keep it from stretching too wide */
+        }
+        .decline-details strong {
+            color: #dc3545;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #777;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>Visite médicale refusée</h2>
+    </div>
+    <div class="content">
+        <p>Le Dr. <strong>{{ doctorName }}</strong> a refusé la visite médicale avec <strong>{{ collabName }}</strong> prévue le <strong>{{ slot }}</strong>.</p>
+        <div class="decline-details"> {# Changed inline style to class #}
+            <strong>Raison du refus :</strong><br>
+            {{ declineReason }}
+        </div>
+        <p>Veuillez prendre les mesures nécessaires pour reprogrammer cette visite.</p>
+        <p><strong>ID de l'invitation :</strong> {{ invitationId }}</p>
+    </div>
+    {% include 'emails/partials/email_footer.html.twig' %}
+</div>
+</body>
+</html>
