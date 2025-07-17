@@ -26,17 +26,11 @@ final class Version20250715144757 extends AbstractMigration
         $this->addSql(<<<'SQL'
             ALTER TABLE report ADD CONSTRAINT FK_C42F7784E5B533F9 FOREIGN KEY (appointment_id) REFERENCES appointment (id)
         SQL);
-        $this->addSql(<<<'SQL'
-            DROP TABLE spontaneous_visit
-        SQL);
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql(<<<'SQL'
-            CREATE TABLE spontaneous_visit (id INT AUTO_INCREMENT NOT NULL, motif VARCHAR(255) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_unicode_ci`, attachments JSON NOT NULL, created_at DATETIME NOT NULL COMMENT '(DC2Type:datetime_immutable)', collaborator_name VARCHAR(255) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_unicode_ci`, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB COMMENT = '' 
-        SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE report DROP FOREIGN KEY FK_C42F7784E5B533F9
         SQL);
