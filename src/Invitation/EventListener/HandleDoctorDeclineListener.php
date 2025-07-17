@@ -1,16 +1,19 @@
 <?php
 
 namespace App\Invitation\EventListener;
+
 use App\Invitation\Event\DoctorDeclinedEvent;
 use App\Mailer\Mailer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 class HandleDoctorDeclineListener
 {
     public function __construct(
         private Mailer $mailer,
         #[Autowire(env: 'NOREPLY_EMAIL')] private string $companyEmail,
         #[Autowire(env: 'DAILY_RDV_RECIPIENTS')] private string $rhEmails,
-    ) {}
+    ) {
+    }
 
     public function __invoke(DoctorDeclinedEvent $event): void
     {
