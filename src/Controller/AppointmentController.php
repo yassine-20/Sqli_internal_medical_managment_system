@@ -12,10 +12,13 @@ use App\Appointment\Confirmation\Handler\ConfirmationHandler;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
 use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
+use App\Appointment\Query\Collection\Handler\PastAppointmentsCollectionQueryHandler;
+use App\Appointment\Query\Collection\PastAppointmentsQuery;
 use App\Appointment\Query\Item\AppointmentGetByIdentifierQueryGetItem;
 use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
 use App\DTO\Appointment;
+use App\Enum\VisitType;
 use App\Form\Type\AppointmentType;
 use App\Form\Type\ConfirmAppointmentType;
 use App\Resolver\AppointmentInputResolver;
@@ -60,6 +63,7 @@ class AppointmentController extends AbstractController
     }
 
     #[Route('/add', name: 'add')]
+    #[IsGranted('ROLE_ADMIN')]
     public function addAppointment(
         Request $request,
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
@@ -121,10 +125,12 @@ class AppointmentController extends AbstractController
         #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: DeleteAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
-        if (!$this->isCsrfTokenValid(
-            'delete_appointment_'.$appointment->identifier,
-            $request->request->get('_token'),
-        )) {
+        if (
+            !$this->isCsrfTokenValid(
+                'delete_appointment_' . $appointment->identifier,
+                $request->request->get('_token'),
+            )
+        ) {
             throw $this->createAccessDeniedException('Invalid CSRF token');
         }
 
@@ -162,7 +168,8 @@ class AppointmentController extends AbstractController
 
             $command->execute($appointment);
 
-            $this->addFlash('info',
+            $this->addFlash(
+                'info',
                 $appointment->confirmed ? 'Votre présence a été confirmée.' : 'Vous avez décliné le rendez-vous.'
             );
 
@@ -188,7 +195,36 @@ class AppointmentController extends AbstractController
 
             return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
         } catch (\Exception $e) {
-            return new Response('Error generating link: '.$e->getMessage());
+            return new Response('Error generating link: ' . $e->getMessage());
         }
     }
+
+
+    #[Route('/history', name: 'history')]
+    #[IsGranted('ROLE_ADMIN')]
+    public function history(
+        Request $request,
+        #[Autowire(service: PastAppointmentsCollectionQueryHandler::class)]
+        PastAppointmentsCollectionQueryHandler $handler,
+    ): Response {
+        $collaborator = $request->query->get('collaborator');
+        $visitType = $request->query->get('visitType');
+
+        $query = new PastAppointmentsQuery(
+            collaboratorCn: $collaborator,
+            visitType: $visitType,
+        );
+
+        $appointments = $handler->handle($query);
+
+        return $this->render('appointment/history.html.twig', [
+            'appointments' => $appointments,
+            'filters' => [
+                'collaborator' => $collaborator,
+                'visitType' => $visitType
+            ],
+            'visitTypeChoices' => VisitType::choices(),
+        ]);
+    }
+
 }

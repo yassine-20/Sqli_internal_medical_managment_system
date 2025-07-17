@@ -1,196 +1,227 @@
 {% extends 'layout.html.twig' %}
 
-{% block title %}Dashboard - Tableau de bord{% endblock %}
+{% block title %}Dashboard - Tableau de bord
+{% endblock %}
 
 {% block content %}
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Tableau de bord - Suivi des visites médicales</h1>
-                </div>
-            </div>
-        </div>
-    </div>
+	<div class="content-header">
+		{% set roleLabel = 'Utilisateur' %}
+		{% if 'ROLE_ADMIN' in userRoles %}
+			{% set roleLabel = 'Responsable RH' %}
+		{% elseif 'ROLE_DOCTOR' in userRoles %}
+			{% set roleLabel = 'Médecin' %}
+		{% elseif 'ROLE_USER' in userRoles %}
+			{% set roleLabel = 'Collaborateur' %}
+		{% endif %}
 
-    <section class="content">
-        <div class="container-fluid">
-            <!-- Widgets Row -->
-            <div class="row">
-                <!-- Today's Appointments Widget -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box bg-info">
-                        <div class="inner">
-                            <h3>{{ todayAppointmentsCount }}</h3>
-                            <p>Rendez-vous aujourd'hui</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-calendar-day"></i>
-                        </div>
-                        <a href="#" class="small-box-footer">
-                            Plus d'informations <i class="fas fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
+		<div class="alert alert-info alert-dismissible fade show" role="alert">
+			<i class="fas fa-user-tag"></i>
+			Vous êtes connecté en tant que
+			<strong>{{ roleLabel }}</strong>.
+		</div>
+		<div class="container-fluid">
+			<div class="row mb-2">
+				<div class="col-sm-6">
+					<h1 class="m-0">Tableau de bord - Suivi des visites médicales</h1>
+				</div>
+			</div>
+		</div>
+	</div>
 
-                <!-- Current Appointment Widget -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box bg-success">
-                        <div class="inner">
-                            {% if currentAppointment %}
-                                <h3><i class="fas fa-user-md"></i></h3>
-                                <p>
-                                    {% if currentAppointment.doctor is defined and currentAppointment.doctor %}
-                                        {{ currentAppointment.doctor.fullName ?? currentAppointment.doctor.name ?? currentAppointment.doctor }}
-                                    {% else %}
-                                        {{ currentAppointment.doctor }}
-                                    {% endif %}
-                                </p>
-                                <small>{{ currentAppointment.visitDate|date('H:i') }}</small>
-                            {% else %}
-                                <h3><i class="fas fa-clock"></i></h3>
-                                <p>Aucun rendez-vous en cours</p>
-                            {% endif %}
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-stethoscope"></i>
-                        </div>
-                        <a href="#" class="small-box-footer">
-                            Voir détails <i class="fas fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
+	<section class="content">
+		<div
+			class="container-fluid">
+			<!-- Widgets Row -->
+			<div
+				class="row">
+				<!-- Today's Appointments Widget -->
+				<div class="col-lg-3 col-6">
+					<div class="small-box bg-info">
+						<div class="inner">
+							<h3>{{ todayAppointmentsCount }}</h3>
+							<p>Rendez-vous aujourd'hui</p>
+						</div>
+						<div class="icon">
+							<i class="fas fa-calendar-day"></i>
+						</div>
+						<a href="#" class="small-box-footer">
+							Plus d'informations
+							<i class="fas fa-arrow-circle-right"></i>
+						</a>
+					</div>
+				</div>
 
-                <!-- Upcoming Appointments Widget -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box bg-warning">
-                        <div class="inner">
-                            <h3>{{ upcomingAppointmentsCount }}</h3>
-                            <p>Rendez-vous à venir (7 jours)</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-calendar-alt"></i>
-                        </div>
-                        <a href="#" class="small-box-footer">
-                            Voir calendrier <i class="fas fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
+				<!-- Current Appointment Widget -->
+				<div class="col-lg-3 col-6">
+					<div class="small-box bg-success">
+						<div class="inner">
+							{% if currentAppointment %}
+								<h3>
+									<i class="fas fa-user-md"></i>
+								</h3>
+								<p>
+									{% if currentAppointment.doctor is defined and currentAppointment.doctor %}
+										{{ currentAppointment.doctor.fullName ?? currentAppointment.doctor.name ?? currentAppointment.doctor }}
+									{% else %}
+										{{ currentAppointment.doctor }}
+									{% endif %}
+								</p>
+								<small>{{ currentAppointment.visitDate|date('H:i') }}</small>
+							{% else %}
+								<h3>
+									<i class="fas fa-clock"></i>
+								</h3>
+								<p>Aucun rendez-vous en cours</p>
+							{% endif %}
+						</div>
+						<div class="icon">
+							<i class="fas fa-stethoscope"></i>
+						</div>
+						<a href="#" class="small-box-footer">
+							Voir détails
+							<i class="fas fa-arrow-circle-right"></i>
+						</a>
+					</div>
+				</div>
 
-                <!-- Week Status Widget -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box bg-danger">
-                        <div class="inner">
-                            <h3>{{ weekAppointments|length }}</h3>
-                            <p>Cette semaine</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-chart-bar"></i>
-                        </div>
-                        <a href="#calendar" class="small-box-footer">
-                            Voir planning <i class="fas fa-arrow-circle-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+				<!-- Upcoming Appointments Widget -->
+				<div class="col-lg-3 col-6">
+					<div class="small-box bg-warning">
+						<div class="inner">
+							<h3>{{ upcomingAppointmentsCount }}</h3>
+							<p>Rendez-vous à venir (7 jours)</p>
+						</div>
+						<div class="icon">
+							<i class="fas fa-calendar-alt"></i>
+						</div>
+						<a href="#" class="small-box-footer">
+							Voir calendrier
+							<i class="fas fa-arrow-circle-right"></i>
+						</a>
+					</div>
+				</div>
 
-            <!-- Weekly Summary Table -->
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-calendar-week mr-1"></i>
-                                Résumé des rendez-vous de la semaine
-                            </h3>
-                            <div class="card-tools">
-                                <a href="{{ path('app_calendar') }}" class="btn btn-primary btn-sm">
-                                    <i class="fas fa-calendar-alt"></i> Voir le calendrier complet
-                                </a>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            {% if weekAppointments|length > 0 %}
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-striped">
-                                        <thead>
-                                        <tr>
-                                            <th>Date & Heure</th>
-                                            <th>Collaborateur</th>
-                                            <th>Médecin</th>
-                                            <th>Type de visite</th>
-                                            <th>Statut</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        {% for appointment in weekAppointments %}
-                                            <tr>
-                                                <td>
-                                                    <strong>{{ appointment.visitDate|date('d/m/Y') }}</strong><br>
-                                                    <small class="text-muted">{{ appointment.visitDate|date('H:i') }}</small>
-                                                </td>
-                                                <td>
-                                                    <i class="fas fa-user mr-1"></i>
-                                                    {{ appointment.collaboratorCn }}
-                                                </td>
-                                                <td>
-                                                    <i class="fas fa-user-md mr-1"></i>
-                                                    {{ appointment.doctor }}
-                                                </td>
-                                                <td>
-                                                        <span class="badge badge-info">
-                                                            {{ appointment.visitType.value }}
-                                                        </span>
-                                                </td>
-                                                <td>
-                                                    {% set now = date() %}
-                                                    {% if appointment.visitDate < now %}
-                                                        <span class="badge badge-success">
-                                                                <i class="fas fa-check"></i> Terminé
-                                                            </span>
-                                                    {% elseif appointment.visitDate|date('Y-m-d') == now|date('Y-m-d') %}
-                                                        <span class="badge badge-warning">
-                                                                <i class="fas fa-clock"></i> Aujourd'hui
-                                                            </span>
-                                                    {% else %}
-                                                        <span class="badge badge-primary">
-                                                                <i class="fas fa-calendar"></i> Programmé
-                                                            </span>
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            {% else %}
-                                <div class="text-center py-4">
-                                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
-                                    <h5 class="text-muted">Aucun rendez-vous programmé cette semaine</h5>
-                                    <p class="text-muted">Les nouveaux rendez-vous apparaîtront ici.</p>
-                                </div>
-                            {% endif %}
-                        </div>
-                        {% if weekAppointments|length > 0 %}
-                            <div class="card-footer">
-                                <div class="row">
-                                    <div class="col-sm-6">
-                                        <small class="text-muted">
-                                            Total: {{ weekAppointments|length }} rendez-vous cette semaine
-                                        </small>
-                                    </div>
-                                    <div class="col-sm-6 text-right">
-                                        <a href="#" class="btn btn-outline-primary btn-sm">
-                                            <i class="fas fa-external-link-alt"></i>
-                                            Ouvrir le calendrier
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+				<!-- Week Status Widget -->
+				<div class="col-lg-3 col-6">
+					<div class="small-box bg-danger">
+						<div class="inner">
+							<h3>{{ weekAppointments|length }}</h3>
+							<p>Cette semaine</p>
+						</div>
+						<div class="icon">
+							<i class="fas fa-chart-bar"></i>
+						</div>
+						<a href="#calendar" class="small-box-footer">
+							Voir planning
+							<i class="fas fa-arrow-circle-right"></i>
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- Weekly Summary Table -->
+			<div class="row">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-header">
+							<h3 class="card-title">
+								<i class="fas fa-calendar-week mr-1"></i>
+								Résumé des rendez-vous de la semaine
+							</h3>
+							<div class="card-tools">
+								<a href="{{ path('app_calendar') }}" class="btn btn-primary btn-sm">
+									<i class="fas fa-calendar-alt"></i>
+									Voir le calendrier complet
+								</a>
+							</div>
+						</div>
+						<div class="card-body">
+							{% if weekAppointments|length > 0 %}
+								<div class="table-responsive">
+									<table class="table table-bordered table-striped">
+										<thead>
+											<tr>
+												<th>Date & Heure</th>
+												<th>Collaborateur</th>
+												<th>Médecin</th>
+												<th>Type de visite</th>
+												<th>Statut</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for appointment in weekAppointments %}
+												<tr>
+													<td>
+														<strong>{{ appointment.visitDate|date('d/m/Y') }}</strong><br>
+														<small class="text-muted">{{ appointment.visitDate|date('H:i') }}</small>
+													</td>
+													<td>
+														<i class="fas fa-user mr-1"></i>
+														{{ appointment.collaboratorCn }}
+													</td>
+													<td>
+														<i class="fas fa-user-md mr-1"></i>
+														{{ appointment.doctor }}
+													</td>
+													<td>
+														<span class="badge badge-info">
+															{{ appointment.visitType.value }}
+														</span>
+													</td>
+													<td>
+														{% set now = date() %}
+														{% if appointment.visitDate < now %}
+															<span class="badge badge-success">
+																<i class="fas fa-check"></i>
+																Terminé
+															</span>
+														{% elseif appointment.visitDate|date('Y-m-d') == now|date('Y-m-d') %}
+															<span class="badge badge-warning">
+																<i class="fas fa-clock"></i>
+																Aujourd'hui
+															</span>
+														{% else %}
+															<span class="badge badge-primary">
+																<i class="fas fa-calendar"></i>
+																Programmé
+															</span>
+														{% endif %}
+													</td>
+												</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								</div>
+							{% else %}
+								<div class="text-center py-4">
+									<i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+									<h5 class="text-muted">Aucun rendez-vous programmé cette semaine</h5>
+									<p class="text-muted">Les nouveaux rendez-vous apparaîtront ici.</p>
+								</div>
+							{% endif %}
+						</div>
+						{% if weekAppointments|length > 0 %}
+							<div class="card-footer">
+								<div class="row">
+									<div class="col-sm-6">
+										<small class="text-muted">
+											Total:
+											{{ weekAppointments|length }}
+											rendez-vous cette semaine
+										</small>
+									</div>
+									<div class="col-sm-6 text-right">
+										<a href="#" class="btn btn-outline-primary btn-sm">
+											<i class="fas fa-external-link-alt"></i>
+											Ouvrir le calendrier
+										</a>
+									</div>
+								</div>
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
 {% endblock %}

@@ -80,7 +80,7 @@
         }
     },
     {
-        "dn": "cn=aaouissi,ou=users,dc=ldaplocal,dc=co",
+        "dn": "cn=aaouissi,ou=users,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
                 "aaouissi"
@@ -95,7 +95,7 @@
                 "aaouissi@sqli.com"
             ],
             "displayName": [
-                "Anas AOUISSI"
+                "Anass AOUISSI"
             ],
             "objectClass": [
                 "inetOrgPerson"
@@ -147,5 +147,38 @@
                 "inetOrgPerson"
             ]
         }
-    }
+    } ,
+    {
+  "dn": "cn=tahacollab,ou=users,dc=ldaplocal,dc=com",
+  "attributes": {
+    "cn": ["tahacollab"],
+    "sn": ["tahacollab"],
+    "userPassword": ["123456"],
+    "mail": ["tahacollab@sqli.com"],
+    "displayName": ["Taha COLLAB"],
+    "objectClass": ["inetOrgPerson"]
+  }
+},
+{
+  "dn": "cn=taharh,ou=users,dc=ldaplocal,dc=com",
+  "attributes": {
+    "cn": ["taharh"],
+    "sn": ["taharh"],
+    "userPassword": ["123456"],
+    "mail": ["taharh@sqli.com"],
+    "displayName": ["Taha RH"],
+    "objectClass": ["inetOrgPerson"]
+  }
+},
+{
+  "dn": "cn=tahadoc,ou=users,dc=ldaplocal,dc=com",
+  "attributes": {
+    "cn": ["tahadoc"],
+    "sn": ["tahadoc"],
+    "userPassword": ["123456"],
+    "mail": ["tahadoc@sqli.com"],
+    "displayName": ["Taha DOC"],
+    "objectClass": ["inetOrgPerson"]
+  }
+}
 ]

@@ -1,0 +1,24 @@
+{# templates/security/access_denied.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé
+{% endblock %}
+
+{% block body %}
+	<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+		<div class="text-center">
+			<div class="mb-4">
+				<span class="display-1 text-danger">🚫</span>
+			</div>
+
+			<h1 class="display-4 text-danger mb-3">Accès refusé</h1>
+			<p class="lead text-muted mb-4">
+				Désolé, vous n'avez pas les droits nécessaires pour accéder à cette page.<br>
+			</p>
+
+			<a href="{{ path('app.home') }}" class="btn btn-outline-primary btn-lg">
+				⬅️ Retour au tableau de bord
+			</a>
+		</div>
+	</div>
+{% endblock %}

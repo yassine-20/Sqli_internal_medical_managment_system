@@ -20,6 +20,10 @@ parameters:
     
     app.files.allowed_file_size: '2M'
 
+    app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
+    app.DAILY_RDV_RECIPIENTS: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:

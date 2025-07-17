@@ -1,0 +1,10 @@
+{# templates/emails/reminder_email.html.twig #}
+{% extends 'emails/base_email.html.twig' %}
+
+{% block title %}Rappel de rendez-vous{% endblock %}
+
+{% block content %}
+    <h2>Bonjour {{ displayName }},</h2>
+
+    <p>Ceci est un rappel pour votre rendez-vous programmé le <strong>{{ when }}</strong>.</p>
+{% endblock %}

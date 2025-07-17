@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\AppointmentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -17,8 +18,12 @@ class DashboardController extends AbstractController
     }
 
     #[Route('/', name: 'app.home')]
-    public function index(): Response
+    public function index(Security $security): Response
     {
+
+        $user = $security->getUser();
+        $roles = $user?->getRoles() ?? [];
+
         $todayAppointmentsCount = $this->appointmentRepository->findTodayAppointmentsCount();
 
         $currentAppointment = $this->appointmentRepository->findCurrentAppointment();
@@ -32,6 +37,7 @@ class DashboardController extends AbstractController
             'currentAppointment' => $currentAppointment,
             'weekAppointments' => $weekAppointments,
             'upcomingAppointmentsCount' => $upcomingAppointmentsCount,
+            'userRoles' => $roles,
         ]);
     }
 }
