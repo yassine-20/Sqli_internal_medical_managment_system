@@ -8,9 +8,9 @@ use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Ldap\Exception\LdapException;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
-use Symfony\Component\Ldap\Exception\LdapException;
 
 class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
 {
@@ -65,7 +65,7 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
             });
 
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->exactly(2))->method('info'); 
+        $logger->expects($this->exactly(2))->method('info');
         $decorator = new GetSegregatedUsersQueryHandlerDecorator($innerHandler, $cache, $logger);
 
         $result = $decorator->handle($query);
