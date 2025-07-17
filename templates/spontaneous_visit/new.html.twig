@@ -1,0 +1,23 @@
+{% extends  'layout.html.twig' %}
+
+{% block title %}Demande de visite spontanée{% endblock %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2>Demande de visite spontanée</h2>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+        {{ form_row(form.motif) }}
+        {{ form_row(form.attachments) }}
+        <button type="submit" class="btn btn-primary">Envoyer</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
