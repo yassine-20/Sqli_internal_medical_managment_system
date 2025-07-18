@@ -46,6 +46,9 @@ class Appointment
     #[ORM\Column(length: 20)]
     private ?string $status = 'pending';
 
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $isPresent = true;
+
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?TimeSlot $timeSlot = null;
 
@@ -150,6 +153,18 @@ class Appointment
     public function setStatus(string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getIsPresent(): ?bool
+    {
+        return $this->isPresent;
+    }
+
+    public function setIsPresent(?bool $isPresent): self
+    {
+        $this->isPresent = $isPresent;
 
         return $this;
     }
