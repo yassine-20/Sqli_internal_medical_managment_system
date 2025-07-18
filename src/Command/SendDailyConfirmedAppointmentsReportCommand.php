@@ -36,7 +36,9 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
         $todayStart = new \DateTimeImmutable('today 00:00:00');
         $todayEnd = new \DateTimeImmutable('today 23:59:59');
 
+
         $appointments = $this->appointmentRepository->findConfirmedBetween($todayStart, $todayEnd);
+        
 
         if (empty($appointments)) {
             $output->writeln('<info>Aucun rendez-vous confirmé aujourd’hui. Aucun email envoyé.</info>');
