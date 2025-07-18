@@ -31,4 +31,7 @@ class Appointment
 
     #[Map(target: 'status')]
     public ?string $status = 'pending';
+
+    #[Map(target: 'isPresent')]
+    public ?bool $isPresent = null;
 }

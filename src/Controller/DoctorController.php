@@ -9,6 +9,8 @@ use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Doctor\Report\Command\CreateReportCommand;
 use App\Doctor\Report\Command\Handler\ReportCommandHandlerInterface;
 use App\Doctor\Report\Command\ReportCommandInterface;
+use App\Doctor\Report\Query\GetReportByAppointmentQuery;
+use App\Doctor\Report\Query\Handler\GetReportByAppointmentQueryHandler;
 use App\DTO\Report;
 use App\Entity\Appointment;
 use App\Form\Type\ReportType;
@@ -60,15 +62,26 @@ class DoctorController extends AbstractController
         AppointmentGetItemQueryHandlerInterface $appointmentQueryHandler,
         #[Autowire(service: CreateReportCommand::class)] ReportCommandInterface $command,
         ReportCommandHandlerInterface $handler,
+        GetReportByAppointmentQueryHandler $reportQueryHandler,
     ): Response {
         $query = new AppointmentGetByIdentifierQueryGetItem((string) $id);
         $appointmentDTO = $appointmentQueryHandler->handle($query);
 
+        $reportEntity = $reportQueryHandler->handle(
+            new GetReportByAppointmentQuery($appointmentDTO->identifier)
+        );
+
         $dto = new Report();
         $dto->appointmentId = $appointmentDTO->identifier;
 
+        if ($reportEntity) {
+            $dto->content = $reportEntity->getContent();
+        }
+
         $form = $this->createForm(ReportType::class, $dto);
         $form->handleRequest($request);
+
+        $isEditMode = $request->query->getBoolean('edit');
 
         if ($form->isSubmitted() && $form->isValid()) {
             $handler->handle($command, $dto);
@@ -79,6 +92,8 @@ class DoctorController extends AbstractController
         return $this->render('doctor/appointments/start.html.twig', [
             'appointment' => $appointmentDTO,
             'form' => $form->createView(),
+            'report' => $reportEntity,
+            'is_edit_mode' => $isEditMode,
         ]);
     }
 
@@ -91,5 +106,16 @@ class DoctorController extends AbstractController
         $this->addFlash('success', 'Le rendez-vous a ete marque comme termine.');
 
         return $this->redirectToRoute('doctor_appointments_list');
+    }
+
+    #[Route('/{id}/presence/absent', name: 'doctor_appointment_mark_absent', methods: ['POST'])]
+    public function markAbsent(Appointment $appointment, EntityManagerInterface $em): Response
+    {
+        $appointment->setIsPresent(false);
+        $em->flush();
+
+        $this->addFlash('success', 'Le collaborateur a été marqué comme absent.');
+
+        return $this->redirectToRoute('doctor_appointment_start', ['id' => $appointment->getId()]);
     }
 }
