@@ -60,7 +60,6 @@ class AppointmentController extends AbstractController
     }
 
     #[Route('/add', name: 'add')]
-    #[IsGranted('ROLE_ADMIN')]
     public function addAppointment(
         Request $request,
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,

@@ -5,8 +5,8 @@ namespace App\Command;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetDoctorsQuery;
+use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
 use App\User\Query\Collection\GetUsersQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,7 +17,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
 {
     public function __construct(
         private AppointmentRepository $appointmentRepository,
-        private GetSegregatedUsersQueryHandler $queryHandler,
+        private GetSegregatedUsersHandlerInterface $queryHandler,
         private Mailer $mailer,
         private array $emails,
         private string $NOREPLY_EMAIL,

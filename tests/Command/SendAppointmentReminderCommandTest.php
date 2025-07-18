@@ -6,14 +6,9 @@ use App\Command\SendAppointmentReminderCommand;
 use App\Entity\Appointment;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
-use App\User\Query\Collection\GetUsersQueryQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
-use App\Entity\Appointment;
-use App\Entity\User;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 
 class SendAppointmentReminderCommandTest extends TestCase
 {
