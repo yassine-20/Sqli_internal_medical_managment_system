@@ -2,33 +2,36 @@
 
 namespace App\Appointment\Command;
 
-use App\DTO\Appointment;
+use App\DTO\Appointment as AppointmentDTO;
 use App\Entity\Appointment as AppointmentEntity;
 use App\Service\AppointmentAvailabilityChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
-class AddAppointmentCommand extends AbstractAppointmentCommand
+class AddAppointmentCommand
 {
+    private EntityManagerInterface $em;
+    private ObjectMapperInterface $mapper;
+    private AppointmentAvailabilityChecker $availabilityChecker;
+
     public function __construct(
         AppointmentAvailabilityChecker $availabilityChecker,
         EntityManagerInterface $em,
         ObjectMapperInterface $mapper,
     ) {
-        parent::__construct($em, $mapper);
         $this->availabilityChecker = $availabilityChecker;
+        $this->em = $em;
+        $this->mapper = $mapper;
     }
 
-    private AppointmentAvailabilityChecker $availabilityChecker;
-
-    public function execute(Appointment $appointment): void
+    public function execute(AppointmentDTO $appointmentDto): void
     {
-        if ($this->availabilityChecker->isUnavailable($appointment)) {
-            throw new \RuntimeException('Docteur ou collaborateur deja occupe à cette date.');
+        if ($this->availabilityChecker->isUnavailable($appointmentDto)) {
+            throw new \RuntimeException('Doctor or collaborator already booked at this time.');
         }
 
-        $entity = $this->mapper->map($appointment, AppointmentEntity::class);
-        $this->em->persist($entity);
+        $appointmentEntity = $this->mapper->map($appointmentDto, AppointmentEntity::class);
+        $this->em->persist($appointmentEntity);
         $this->em->flush();
     }
 }

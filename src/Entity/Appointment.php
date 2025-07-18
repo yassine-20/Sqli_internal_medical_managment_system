@@ -2,68 +2,56 @@
 
 namespace App\Entity;
 
-use App\DTO\Appointment as AppointmentDto;
 use App\Enum\VisitType;
-use App\Mapper\AppointmentToDtoMapper;
-use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\ObjectMapper\Attribute\Map;
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
-#[Map(target: AppointmentDto::class)]
 class Appointment
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Map(target: 'identifier')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    #[Map(target: 'collaborator', transform: AppointmentToDtoMapper::class)]
-    private ?string $collaboratorCn = null;
-
-    #[ORM\Column(length: 255)]
-    #[Map(target: 'doctor', transform: AppointmentToDtoMapper::class)]
-    private ?string $doctor = null;
+    #[ORM\ManyToOne(targetEntity: TimeSlot::class, inversedBy: 'appointments')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?TimeSlot $timeSlot = null;
 
     #[ORM\Column(enumType: VisitType::class)]
-    #[Map(target: 'visitType', transform: FromVisitTypeEnumTransformer::class)]
     private ?VisitType $visitType = null;
 
-    #[ORM\Column]
-    #[Map(target: 'visitDate')]
-    private ?\DateTime $visitDate = null;
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $isCancelled = false;
 
-    #[ORM\Column(type: 'boolean', options: ['default' => false], nullable: true)]
-    private ?bool $confirmed = false;
+    #[ORM\Column(nullable: true)]
+    private ?string $cancellationReason = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?string $cancelledBy = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $cancelledAt = null;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $updatedAt;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getCollaboratorCn(): ?string
+    public function getTimeSlot(): ?TimeSlot
     {
-        return $this->collaboratorCn;
+        return $this->timeSlot;
     }
 
-    public function setCollaboratorCn(?string $cn): static
+    public function setTimeSlot(TimeSlot $slot): static
     {
-        $this->collaboratorCn = $cn;
-
-        return $this;
-    }
-
-    public function getDoctor(): ?string
-    {
-        return $this->doctor;
-    }
-
-    public function setDoctor(string $doctor): static
-    {
-        $this->doctor = $doctor;
+        $this->timeSlot = $slot;
 
         return $this;
     }
@@ -73,33 +61,81 @@ class Appointment
         return $this->visitType;
     }
 
-    public function setVisitType(VisitType $visitType): static
+    public function setVisitType(VisitType $type): static
     {
-        $this->visitType = $visitType;
+        $this->visitType = $type;
 
         return $this;
     }
 
-    public function getVisitDate(): ?\DateTime
+    public function isCancelled(): bool
     {
-        return $this->visitDate;
+        return $this->isCancelled;
     }
 
-    public function setVisitDate(\DateTime $visitDate): static
+    public function setIsCancelled(bool $cancelled): static
     {
-        $this->visitDate = $visitDate;
+        $this->isCancelled = $cancelled;
 
         return $this;
     }
 
-    public function isConfirmed(): bool
+    public function getCancellationReason(): ?string
     {
-        return $this->confirmed;
+        return $this->cancellationReason;
     }
 
-    public function setConfirmed(bool $confirmed): static
+    public function setCancellationReason(?string $reason): static
     {
-        $this->confirmed = $confirmed;
+        $this->cancellationReason = $reason;
+
+        return $this;
+    }
+
+    public function getCancelledBy(): ?string
+    {
+        return $this->cancelledBy;
+    }
+
+    public function setCancelledBy(?string $by): static
+    {
+        $this->cancelledBy = $by;
+
+        return $this;
+    }
+
+    public function getCancelledAt(): ?\DateTimeImmutable
+    {
+        return $this->cancelledAt;
+    }
+
+    public function setCancelledAt(?\DateTimeImmutable $at): static
+    {
+        $this->cancelledAt = $at;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
 
         return $this;
     }

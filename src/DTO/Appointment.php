@@ -4,28 +4,21 @@ namespace App\DTO;
 
 use App\Entity\Appointment as AppointmentEntity;
 use App\Mapper\ToVisiteTypeEnumTransformer;
-use App\Transformer\UserTransformer;
-use App\Validator\Constraints\FutureDate;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[Map(target: AppointmentEntity::class)]
 class Appointment
 {
-    #[Map(target: 'collaboratorCn', transform: [UserTransformer::class, 'toCn'])]
-    public ?User $collaborator = null;
-
-    #[Map(target: 'doctor', transform: [UserTransformer::class, 'toCn'])]
-    public ?User $doctor = null;
+    #[Map(target: 'timeSlot')]
+    #[Assert\NotNull(message: 'Le créneau horaire est obligatoire.')]
+    public ?TimeSlot $timeSlot = null;
 
     #[Map(target: 'visitType', transform: ToVisiteTypeEnumTransformer::class)]
     public ?string $visitType = null;
 
-    #[Assert\NotNull(message: 'La date de visite est obligatoire.')]
-    #[FutureDate]
-    public ?\DateTimeInterface $visitDate = null;
-
-    public string $identifier;
-
-    public ?bool $confirmed = false;
+    public ?bool $isCancelled = false;
+    public ?string $cancellationReason = null;
+    public ?string $cancelledBy = null;
+    public ?\DateTimeImmutable $cancelledAt = null;
 }
