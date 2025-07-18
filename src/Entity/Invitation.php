@@ -3,7 +3,10 @@
 namespace App\Entity;
 
 use App\Repository\InvitationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
 class Invitation
@@ -13,23 +16,21 @@ class Invitation
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255, unique: true)]
-    private ?string $token;
+    #[ORM\Column(length: 255)]
+    #[Assert\NotNull, Assert\NotBlank()]
+    private ?string $doctor = null;
 
     #[ORM\Column(length: 255)]
-    private string $CollabEmail;
+    #[Assert\NotNull, Assert\NotBlank()]
+    private ?string $collaborator = null;
 
-    #[ORM\Column(length: 255)]
-    private string $DocEmail;
+    /**
+     * @var Collection<int, TimeSlot>
+     */
+    #[ORM\OneToMany(targetEntity: TimeSlot::class, mappedBy: 'invitation', orphanRemoval: true)]
+    #[Assert\Valid]
+    private Collection $timeSlots;
 
-    #[ORM\Column]
-    private string $collaboratorId;
-
-    #[ORM\Column]
-    private string $doctorId;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $selectedSlot = null;
     #[ORM\Column]
     private \DateTimeImmutable $createdAt; // when RH created this invitation
 
@@ -41,6 +42,7 @@ class Invitation
 
     public function __construct()
     {
+        $this->timeSlots = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -49,63 +51,56 @@ class Invitation
         return $this->id;
     }
 
-
-    public function getCollabEmail(): string
+    public function getDoctor(): ?string
     {
-        return $this->CollabEmail;
+        return $this->doctor;
     }
 
-    public function setCollabEmail(string $CollabEmail): self
+    public function setDoctor(string $doctor): static
     {
-        $this->CollabEmail = $CollabEmail;
+        $this->doctor = $doctor;
 
         return $this;
     }
 
-    public function getDocEmail(): string
+    public function getCollaborator(): ?string
     {
-        return $this->DocEmail;
+        return $this->collaborator;
     }
 
-    public function setDocEmail(string $DocEmail): self
+    public function setCollaborator(string $collaborator): static
     {
-        $this->DocEmail = $DocEmail;
+        $this->collaborator = $collaborator;
 
         return $this;
     }
 
-    public function getCollaboratorId(): string
+    /**
+     * @return Collection<int, TimeSlot>
+     */
+    public function getTimeSlots(): Collection
     {
-        return $this->collaboratorId;
+        return $this->timeSlots;
     }
 
-    public function setCollaboratorId(string $collaboratorId): self
+    public function addTimeSlot(TimeSlot $timeSlot): static
     {
-        $this->collaboratorId = $collaboratorId;
+        if (!$this->timeSlots->contains($timeSlot)) {
+            $this->timeSlots->add($timeSlot);
+            $timeSlot->setInvitation($this);
+        }
 
         return $this;
     }
 
-    public function getDoctorId(): string
+    public function removeTimeSlot(TimeSlot $timeSlot): static
     {
-        return $this->doctorId;
-    }
-
-    public function setDoctorId(string $doctorId): self
-    {
-        $this->doctorId = $doctorId;
-
-        return $this;
-    }
-
-    public function getSelectedSlot(): ?string
-    {
-        return $this->selectedSlot;
-    }
-
-    public function setSelectedSlot(?string $slot): self
-    {
-        $this->selectedSlot = $slot;
+        if ($this->timeSlots->removeElement($timeSlot)) {
+            // set the owning side to null (unless already changed)
+            if ($timeSlot->getInvitation() === $this) {
+                $timeSlot->setInvitation(null);
+            }
+        }
 
         return $this;
     }

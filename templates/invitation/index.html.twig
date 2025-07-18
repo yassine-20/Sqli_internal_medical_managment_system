@@ -1,0 +1,168 @@
+{% extends 'layout.html.twig' %}
+{% form_theme form _self %}
+{% block title %}Nouvelle invitation{% endblock %}
+{% block content %}
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0">Envoyer une invitation de consultation</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ path('app.home') }}">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Nouvelle invitation</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    {{ form_start(form) }}
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-user mr-2"></i>
+                                Nouvelle Invitation
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    {{ form_row(form.doctor, {
+                                        attr: {class: 'form-control'}
+                                    }) }}
+                                </div>
+                                <div class="col-6">
+                                    {{ form_row(form.collaborator, {
+                                        attr: {class: 'form-control'}
+                                    }) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="add-new-timeslot">
+                                        <i class="fa-solid fa-plus"></i> Nouveau créneau
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <table class="table table-sm" id="visit-timeSlots-container"
+                                           data-index="{{ form.timeSlots|length > 0 ? form.timeSlots|last.vars.name + 1 : 0 }}"
+                                           data-prototype="{{ form_row(form.timeSlots.vars.prototype)|e('html_attr') }}"
+                                    >
+                                        <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th style="width: 40%">Le</th>
+                                            <th style="width: 25%">Du</th>
+                                            <th style="width: 25%">Au</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {{ form_row(form.timeSlots, {}) }}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save mr-1"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block _invitation_timeSlots_entry_row %}
+    <tr>
+        <td>
+            <button class="btn btn-outline-primary btn-sm btn-delete" type="button">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+        <td>
+            {{ form_widget(form.day, {attr: {
+                'data-inputmask-alias': 'datetime',
+                'data-inputmask-inputformat': 'yyyy-mm-dd',
+                'data-mask': true,
+                class: 'datepicker'
+            }}) }}
+            {{ form_errors(form.day) }}
+        </td>
+
+        <td>
+            {{ form_widget(form.startTime) }}
+            {{ form_errors(form.startTime) }}
+        </td>
+        <td>
+            {{ form_widget(form.endTime) }}
+            {{ form_errors(form.endTime) }}
+        </td>
+    </tr>
+{% endblock %}
+{% block costum_javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
+    <script src="https://unpkg.com/bootstrap-datepicker@1.9.0/dist/js/bootstrap-datepicker.min.js"></script>
+    <script>
+        $(function () {
+            $('#visit-timeSlots-container').on('click', 'button.btn-delete', function () {
+                $(this).parents('tr').remove();
+            });
+
+            $('#add-new-timeslot').on('click', function () {
+                const collectionHolder = $('#visit-timeSlots-container');
+
+                let tbody = collectionHolder.find('tbody'),
+                    prototype = collectionHolder.attr('data-prototype'),
+                    index = collectionHolder.attr('data-index');
+
+                prototype = prototype.replace(/__name__/g, collectionHolder.attr('data-index'));
+
+                tbody.append(prototype);
+
+                collectionHolder.attr('data-index', ++index);
+
+                $('[data-mask]').inputmask()
+
+                callDatepicker('.datepicker')
+            });
+
+            callDatepicker('.datepicker')
+
+            $('.datepicker').on('changeDate', function(e) {
+                console.log('Date sélectionnée:', $(this).val());
+            });
+
+            function callDatepicker(selector) {
+                $(selector).datepicker({
+                    format: 'yyyy-mm-dd',
+                    startDate: new Date(),
+                    todayHighlight: true,
+                    orientation: 'bottom',
+                });
+            }
+        }())
+    </script>
+{% endblock costum_javascripts %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link id="bs-css"
+          href="https://netdna.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
+          rel="stylesheet"
+    />
+    <link id="bsdp-css"
+          href="https://unpkg.com/bootstrap-datepicker@1.9.0/dist/css/bootstrap-datepicker3.min.css"
+          rel="stylesheet"
+    />
+{% endblock %}
