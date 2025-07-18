@@ -13,6 +13,8 @@ build:
   image: docker:20.10.16
   services:
     - docker:dind
+  tags:
+    - docker
   script:
     - apk add --no-cache make
     - make build
@@ -20,12 +22,16 @@ build:
 test:
   stage: test
   image: docker/compose:1.29.2
+  tags:
+    - docker
   script:
     - make test
 
 qa:
   stage: qa
   image: docker/compose:1.29.2
+  tags:
+    - docker
   script:
     - make qa
 
@@ -41,4 +47,3 @@ qa:
 #     - ssh-keyscan -H 192.168.1.110 >> ~/.ssh/known_hosts
 #   script:
 #     - ansible-playbook -i inventory/hosts playbook.yml
-#   when: manual
