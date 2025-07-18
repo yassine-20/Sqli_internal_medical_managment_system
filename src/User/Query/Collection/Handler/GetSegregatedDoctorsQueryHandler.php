@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\User\Query\Collection\Handler;
 
-use App\DTO\Doctor;
 use App\DTO\User;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use App\User\Query\Collection\GetSegregatedUsersQueryInterface;

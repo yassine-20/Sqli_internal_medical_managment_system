@@ -3,8 +3,8 @@
 namespace App\Tests\Command;
 
 use App\Command\SendAppointmentReminderCommand;
-use App\DTO\User;
 use App\Entity\Appointment;
+use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetUsersQueryQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
@@ -24,15 +24,14 @@ class SendAppointmentReminderCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        /** @var \App\Repository\AppointmentRepository&\PHPUnit\Framework\MockObject\MockObject */
+        /* @var \App\Repository\AppointmentRepository&\PHPUnit\Framework\MockObject\MockObject */
         $this->repository = $this->createMock(AppointmentRepository::class);
 
-        /** @var \App\Mailer\Mailer&\PHPUnit\Framework\MockObject\MockObject */
+        /* @var \App\Mailer\Mailer&\PHPUnit\Framework\MockObject\MockObject */
         $this->mailer = $this->createMock(Mailer::class);
-        
-        /** @var \App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler&\PHPUnit\Framework\MockObject\MockObject */
-        $this->queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
 
+        /* @var \App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler&\PHPUnit\Framework\MockObject\MockObject */
+        $this->queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
 
         $command = new SendAppointmentReminderCommand(
             $this->repository,
@@ -82,7 +81,7 @@ class SendAppointmentReminderCommandTest extends TestCase
         $appointment->method('getCollaboratorCn')->willReturn($cn);
         $appointment->method('getVisitDate')->willReturn($date);
 
-        $user = (object)[
+        $user = (object) [
             'cn' => $cn,
             'mail' => 'user@example.com',
             'displayName' => 'User Name',

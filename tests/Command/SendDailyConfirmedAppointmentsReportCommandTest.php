@@ -3,14 +3,13 @@
 namespace App\Tests\Command;
 
 use App\Command\SendDailyConfirmedAppointmentsReportCommand;
-use App\Entity\Appointment;
 use App\DTO\User;
+use App\Entity\Appointment;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetDoctorsQuery;
 use App\User\Query\Collection\GetUsersQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
-use App\User\View\UserView;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -24,13 +23,13 @@ class SendDailyConfirmedAppointmentsReportCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        /** @var \App\Repository\AppointmentRepository&\PHPUnit\Framework\MockObject\MockObject */
+        /* @var \App\Repository\AppointmentRepository&\PHPUnit\Framework\MockObject\MockObject */
         $this->appointmentRepository = $this->createMock(AppointmentRepository::class);
 
-        /** @var \App\Mailer\Mailer&\PHPUnit\Framework\MockObject\MockObject */
+        /* @var \App\Mailer\Mailer&\PHPUnit\Framework\MockObject\MockObject */
         $this->mailer = $this->createMock(Mailer::class);
 
-        /** @var \App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler&\PHPUnit\Framework\MockObject\MockObject */
+        /* @var \App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler&\PHPUnit\Framework\MockObject\MockObject */
         $this->queryHandler = $this->createMock(GetSegregatedUsersQueryHandler::class);
 
         $this->recipients = ['hr1@example.com', 'hr2@example.com'];
@@ -104,7 +103,7 @@ class SendDailyConfirmedAppointmentsReportCommandTest extends TestCase
                 $this->recipients,
                 $this->stringContains('Rapport des rendez-vous confirmés'),
                 'emails/daily_appointments_report.html.twig',
-                $this->callback(fn($data) => isset($data['appointments']) && isset($data['date']))
+                $this->callback(fn ($data) => isset($data['appointments']) && isset($data['date']))
             );
 
         $command = new SendDailyConfirmedAppointmentsReportCommand(

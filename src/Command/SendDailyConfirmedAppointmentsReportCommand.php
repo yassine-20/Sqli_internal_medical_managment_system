@@ -5,12 +5,12 @@ namespace App\Command;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetDoctorsQuery;
+use App\User\Query\Collection\GetUsersQuery;
+use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
-use App\User\Query\Collection\GetUsersQuery;
 
 #[AsCommand(name: 'app:send-daily-rdv-report')]
 class SendDailyConfirmedAppointmentsReportCommand extends Command
@@ -20,7 +20,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
         private GetSegregatedUsersQueryHandler $queryHandler,
         private Mailer $mailer,
         private array $emails,
-        private string $NOREPLY_EMAIL
+        private string $NOREPLY_EMAIL,
     ) {
         parent::__construct();
     }
@@ -32,22 +32,21 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-
         $todayStart = new \DateTimeImmutable('today 00:00:00');
         $todayEnd = new \DateTimeImmutable('today 23:59:59');
 
-
         $appointments = $this->appointmentRepository->findConfirmedBetween($todayStart, $todayEnd);
-        
 
         if (empty($appointments)) {
             $output->writeln('<info>Aucun rendez-vous confirmé aujourd’hui. Aucun email envoyé.</info>');
+
             return Command::SUCCESS;
         }
 
         $to = $this->emails;
         if (empty($to)) {
             $output->writeln('<error>Aucun destinataire défini dans DAILY_RDV_RECIPIENTS</error>');
+
             return Command::FAILURE;
         }
 
@@ -58,6 +57,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
             if ($user->cn && $user->displayName) {
                 $carry[$user->cn] = $user->displayName;
             }
+
             return $carry;
         }, []);
 
@@ -65,6 +65,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
             if ($doctor->cn && $doctor->displayName) {
                 $carry[$doctor->cn] = $doctor->displayName;
             }
+
             return $carry;
         }, []);
 
@@ -92,7 +93,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
             $data
         );
 
-        $output->writeln('<info>Email envoyé à : ' . implode(', ', $to) . '</info>');
+        $output->writeln('<info>Email envoyé à : '.implode(', ', $to).'</info>');
 
         return Command::SUCCESS;
     }

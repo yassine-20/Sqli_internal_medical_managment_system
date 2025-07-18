@@ -5,7 +5,6 @@ namespace App\Form\Type;
 use App\DTO\Appointment;
 use App\DTO\User;
 use App\Enum\VisitType;
-
 use App\User\Query\Collection\GetDoctorsQuery;
 use App\User\Query\Collection\GetUsersQuery;
 use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
