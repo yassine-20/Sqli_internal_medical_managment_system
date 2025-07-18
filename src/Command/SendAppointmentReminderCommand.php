@@ -4,7 +4,7 @@ namespace App\Command;
 
 use App\Repository\AppointmentRepository;
 use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
-use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\GetUsersQuery;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -60,7 +60,7 @@ class SendAppointmentReminderCommand extends Command
             return Command::SUCCESS;
         }
 
-        $users = $this->queryHandler->handle(new GetUsersQueryQuery());
+        $users = $this->queryHandler->handle(new GetUsersQuery());
         $sent = 0;
 
         foreach ($appointments as $appt) {
