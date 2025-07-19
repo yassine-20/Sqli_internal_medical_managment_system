@@ -3,22 +3,61 @@
 {% block title %}Confirmation de visite{% endblock %}
 
 {% block content %}
-    <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
-        <h2>Veuillez confirmer votre visite avec <strong>{{ collabName }}</strong> à cette date <strong>{{ slot }}</strong> en cliquant sur le lien ci-dessous :</h2>
-
-        {{ form_start(form) }}
-                <div style="margin: 2rem 0;">
-                    {{ form_row(form.confirm) }}
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1><i class="fa-regular fa-rectangle-list"></i> Confirmation du créneau</h1>
                 </div>
+            </div>
+        </div>
+    </section>
 
-                <div style="margin: 2rem 0;">
-                    <hr>
-                    <h4>Ou refuser la visite :</h4>
-                    {{ form_row(form.decline_reason) }}
-                    <div style="margin-top: 1rem;">
-                        {{ form_row(form.decline) }}
+    <section class="content">
+        {{ form_start(form) }}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Rendez-vous</h3>
+                <div class="card-tools">
+                    <a href="{{ path('app_calendar') }}" class="btn btn-tool">
+                        <i class="fas fa-calendar"></i> Voir le calendrier
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body p-3">
+                <div class="row">
+                    <div class="col-12">
+                        <p>Veuillez confirmer votre visite avec
+                            <strong>{{ collabName }}</strong> à cette date
+                            <strong>{{ slot.day | date('d/m/Y') }}</strong> en cliquant sur le lien ci-dessous :
+                        </p>
+
+
+
+
+                        <div style="margin: 2rem 0;">
+                            <hr>
+                            <h4>Ou refuser la visite :</h4>
+                            {{ form_row(form.decline_reason) }}
+                            <div style="margin-top: 1rem;">
+
+                            </div>
+                        </div>
+
                     </div>
                 </div>
+            </div>
+            <div class="card-footer">
+                {{ form_widget(form.confirm, {
+                    attr: {class: 'btn btn-sm btn-outline-primary'}
+                }) }}
+
+                {{ form_widget(form.decline, {
+                    attr: {class: 'btn btn-sm btn-outline-danger'}
+                }) }}
+            </div>
+        </div>
         {{ form_end(form) }}
-    </div>
+    </section>
 {% endblock %}

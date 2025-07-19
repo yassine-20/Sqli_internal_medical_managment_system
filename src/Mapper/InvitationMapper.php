@@ -33,11 +33,11 @@ class InvitationMapper
     {
         return new InvitationDto(
             id: $entity->getId(),
-            collabEmail: $entity->getCollabEmail(),
-            docEmail: $entity->getDocEmail(),
-            collaboratorId: $entity->getCollaboratorId(),
-            doctorId: $entity->getDoctorId(),
-            selectedSlot: $entity->getSelectedSlot(),
+            collabEmail: 'ikhadiri@sqli.com',
+            docEmail: 'ytbibi@sqli.com',
+            collaboratorId: 'ikhadiri',
+            doctorId: 'ytbibi',
+            selectedSlot: null,
             collaboratorConfirmedAt: $entity->isCollaboratorConfirmed() ? new \DateTimeImmutable() : null,
             doctorConfirmedAt: $entity->isDoctorConfirmed() ? new \DateTimeImmutable() : null
         );

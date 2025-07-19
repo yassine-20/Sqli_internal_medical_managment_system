@@ -29,6 +29,10 @@ final class InvitationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->handler->handle($invitationCommand, $invitation);
+
+            $this->addFlash('success', 'Invitation created.');
+
+            return $this->redirectToRoute('app.invitation.new');
         }
 
         return $this->render('invitation/index.html.twig', [

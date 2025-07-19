@@ -5,16 +5,32 @@ declare(strict_types=1);
 namespace App\Domain\Invitation\Command\Handler;
 
 use App\Domain\Invitation\Command\InvitationCommadInterface;
+use App\Domain\Invitation\Event\InvitationCreatedEvent;
 use App\Entity\Invitation as InvitationEntity;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 #[AsAlias]
 class DefaultInvitationCommandHandler implements InvitationCommandHandlerInterface
 {
+    public function __construct(
+        private EventDispatcherInterface $dispatcher,
+        private readonly ObjectMapperInterface $objectMapper,
+    ) {
+    }
+
     public function handle(InvitationCommadInterface $commad, InvitationEntity $invitation): void
     {
-        // @Todo : dispatch here an event. right before the persist of the invitation
         $commad->execute($invitation);
-        // @Todo : dispatch here an event. right after the persist of the invitation
+
+        $invitationOutputObject = $this->objectMapper->map($invitation);
+
+        // dispatch the confirmation url to be sent to the collaborator
+        $event = new InvitationCreatedEvent($invitationOutputObject);
+        $this->dispatcher->dispatch(
+            event: $event,
+            eventName: 'app.event.collaborator.confirmation',
+        );
     }
 }

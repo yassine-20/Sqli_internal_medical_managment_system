@@ -2,11 +2,9 @@
 
 namespace App\Command;
 
+use App\Domain\Invitation\Event\InvitationCreatedEvent;
 use App\Entity\Invitation;
-use App\Invitation\Event\CollaboratorInvitationEvent;
 use App\Mapper\InvitationMapper;
-use App\Enum\RecipientType;
-use App\Invitation\Event\InvitationCreatedEvent;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -23,7 +21,7 @@ class TestEmailCommand extends Command
     public function __construct(
         private EntityManagerInterface $em,
         private EventDispatcherInterface $dispatcher,
-        private InvitationMapper $mapper
+        private InvitationMapper $mapper,
     ) {
         parent::__construct();
     }
@@ -43,8 +41,8 @@ class TestEmailCommand extends Command
         $InvitationDto = $this->mapper->toDTO($invitation);
 
         // should pass invite
-        $event = new CollaboratorInvitationEvent($InvitationDto);
-//        dump($event);
+        $event = new InvitationCreatedEvent($InvitationDto);
+        //        dump($event);
         $this->dispatcher->dispatch($event);
 
         $output->writeln('email sent!');

@@ -2,36 +2,61 @@
 
 namespace App\Entity;
 
+use App\DTO\ConfirmedTimeSlot as ConfirmedTimeSlotDTO;
+use App\DTO\TimeSlot as TimeSlotDTO;
 use App\Repository\TimeSlotRepository;
 use App\Validator\Constraints\FutureDate;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\ObjectMapper\Attribute\Map;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: TimeSlotRepository::class)]
+#[Map(target: TimeSlotDTO::class)]
+#[Map(target: ConfirmedTimeSlotDTO::class)]
 class TimeSlot
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Map(target: 'identifier')]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     #[Assert\NotNull, Assert\NotBlank(), FutureDate]
+    #[Map(target: 'selectDay')]
+    #[Map(target: 'day')]
     private ?\DateTime $day = null;
 
     #[ORM\Column(type: Types::TIME_MUTABLE)]
     #[Assert\NotNull, Assert\NotBlank(), Assert\Type('DateTime')]
+    #[Map(target: 'startTime')]
+    #[Map(target: 'fromTime')]
     private ?\DateTime $startTime = null;
 
     #[ORM\Column(type: Types::TIME_MUTABLE)]
+    #[Map(if: false)]
     #[Assert\NotNull, Assert\NotBlank(), Assert\Type('DateTime')]
+    #[Map(target: 'endTime')]
+    #[Map(target: 'toTime')]
     private ?\DateTime $endTime = null;
 
     #[ORM\ManyToOne(inversedBy: 'timeSlots')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Map(if: false)]
     private ?Invitation $invitation = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Map(if: false)]
+    private ?bool $confirmedByCollaborator = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Map(if: false)]
+    private ?bool $confirmedByDoctor = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $declineReason = null;
 
     public function getId(): ?int
     {
@@ -94,5 +119,41 @@ class TimeSlot
                 ->atPath('startTime')
                 ->addViolation();
         }
+    }
+
+    public function isConfirmedByCollaborator(): ?bool
+    {
+        return $this->confirmedByCollaborator;
+    }
+
+    public function setConfirmedByCollaborator(?bool $confirmedByCollaborator): static
+    {
+        $this->confirmedByCollaborator = $confirmedByCollaborator;
+
+        return $this;
+    }
+
+    public function isConfirmedByDoctor(): ?bool
+    {
+        return $this->confirmedByDoctor;
+    }
+
+    public function setConfirmedByDoctor(?bool $confirmedByDoctor): static
+    {
+        $this->confirmedByDoctor = $confirmedByDoctor;
+
+        return $this;
+    }
+
+    public function getDeclineReason(): ?string
+    {
+        return $this->declineReason;
+    }
+
+    public function setDeclineReason(?string $declineReason): static
+    {
+        $this->declineReason = $declineReason;
+
+        return $this;
     }
 }

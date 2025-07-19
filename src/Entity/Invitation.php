@@ -2,26 +2,33 @@
 
 namespace App\Entity;
 
+use App\DTO\Invitation as InvitationDTO;
+use App\Mapper\AppointmentToDtoMapper;
 use App\Repository\InvitationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\ObjectMapper\Attribute\Map;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
+#[Map(target: InvitationDTO::class)]
 class Invitation
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Map(target: 'identifier')]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotNull, Assert\NotBlank()]
+    #[Map(target: 'doctor', transform: AppointmentToDtoMapper::class)]
     private ?string $doctor = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotNull, Assert\NotBlank()]
+    #[Map(target: 'collaborator', transform: AppointmentToDtoMapper::class)]
     private ?string $collaborator = null;
 
     /**
@@ -29,15 +36,19 @@ class Invitation
      */
     #[ORM\OneToMany(targetEntity: TimeSlot::class, mappedBy: 'invitation', orphanRemoval: true)]
     #[Assert\Valid]
+    #[Map(if: false)]
     private Collection $timeSlots;
 
     #[ORM\Column]
+    #[Map(if: false)]
     private \DateTimeImmutable $createdAt; // when RH created this invitation
 
     #[ORM\Column(nullable: true)]
+    #[Map(if: false)]
     private ?\DateTimeImmutable $collaboratorConfirmedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Map(if: false)]
     private ?\DateTimeImmutable $doctorConfirmedAt = null;
 
     public function __construct()
@@ -128,5 +139,10 @@ class Invitation
     public function confirmByDoctor(): void
     {
         $this->doctorConfirmedAt = new \DateTimeImmutable();
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 }

@@ -19,6 +19,7 @@ parameters:
         - 'image/webp'
 
     app.files.allowed_file_size: '2M'
+    app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
 
 services:
     # default configuration for services in *this* file
@@ -42,11 +43,6 @@ services:
         tags:
             - ldap
 
-    # autowire UrlSigner service
-    Symfony\Component\UrlSigner\UrlSigner:
-        arguments:
-            $secret: '%env(APP_SECRET)%'
-
     Symfony\Component\Ldap\Adapter\ExtLdap\Adapter:
         arguments:
             -   host: '%env(LDAP_HOST)%'
@@ -61,27 +57,3 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
-
-    App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler:
-        autowire: true
-
-    App\Appointment\Command\ConfirmAppointmentCommand:
-        autowire: true
-        autoconfigure: true
-
-    # Medical Invitation Event Listeners
-    App\Invitation\EventListener\SendCollaboratorInvitationListener:
-        tags:
-            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\CollaboratorInvitationEvent' }
-
-    App\Invitation\EventListener\SendDoctorConfirmationRequestListener:
-        tags:
-            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\DoctorConfirmationRequestEvent' }
-
-    App\Invitation\EventListener\SendRHConfirmationListener:
-        tags:
-            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\VisitFullyConfirmedEvent' }
-
-    App\Invitation\EventListener\HandleDoctorDeclineListener:
-        tags:
-            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\DoctorDeclinedEvent' }

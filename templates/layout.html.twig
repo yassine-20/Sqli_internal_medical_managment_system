@@ -229,14 +229,13 @@
         <div class="content-wrapper">
             <div class="container-fluid">
             {% for key,messages in app.flashes %}
-                <div class="alert alert-{{ key }} alert-dismissible fade show">
+                <div class="alert alert-{{ key }} alert-dismissible">
                     {% for message in messages %}
                         {{ message }}
                      {% endfor %}
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
             {% endfor %}
-
             </div>
             {% block content %}{% endblock %}
         </div>

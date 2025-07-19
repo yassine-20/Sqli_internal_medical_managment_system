@@ -69,7 +69,7 @@ stan:
 	$(PHP_EXEC) ./vendor/bin/phpstan analyze
 
 cs-fixer:
-	$(PHP_EXEC) sh -c "git diff --cached --name-only | xargs ./vendor/bin/php-cs-fixer fix --diff --config=.php-cs-fixer.php"
+	$(PHP_EXEC) sh -c "git diff --cached --name-only  | grep '\.php$$' | xargs -r -n1 test -f | xargs ./vendor/bin/php-cs-fixer fix --diff --allow-risky=yes --config=.php-cs-fixer.php"
 
 security:
 	$(PHP_EXEC) sh -c 'symfony check:security'
@@ -102,10 +102,10 @@ cs-fixer-single-file:
 compile-assets:
 	$(PHP_EXEC) sh -c 'php bin/console asset-map:compile'
 
-coverage: 
+coverage:
 	$(PHP_COVERAGE) ./vendor/bin/phpunit --coverage-html var/coverage
 
-open-coverage: 
+open-coverage:
 	xdg-open var/coverage/index.html || open var/coverage/index.html || start var/coverage/index.html
 
 cache-clear:

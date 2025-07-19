@@ -3,9 +3,39 @@
 {% block title %}Confirmation reçue{% endblock %}
 
 {% block content %}
-    <div style="max-width: 600px; margin: 2rem auto; text-align: center;">
-        <p style="font-size: 1.2rem; font-weight: 600; color: #2c3e50;">
-            Confirmé ! Merci.
-        </p>
-    </div>
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1><i class="fa-regular fa-rectangle-list"></i> Confirmation de rendez-vous: </h1>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="content">
+        <div class="card card-default">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-bullhorn"></i>
+                    Rendez-vous confirmé
+                </h3>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Docteur</dt>
+                    <dd class="col-sm-8">{{ time_slot.invitation.doctor | upper }}</dd>
+                    <dt class="col-sm-4">Collaborateur</dt>
+                    <dd class="col-sm-8">{{ time_slot.invitation.collaborator | upper }}</dd>
+                    <dt class="col-sm-4">Date de la visite</dt>
+                    <dd class="col-sm-8">{{ time_slot.day | date('d/m/Y') }}</dd>
+                    <dt class="col-sm-4">Heure</dt>
+                    <dd class="col-sm-8">{{ time_slot.startTime | date('H:i') }} - {{ time_slot.endTime | date('H:i') }}</dd>
+                </dl>
+                <a href="{{ url('app_calendar') }}" class="btn btn-sm">
+                    <i class="fa-solid fa-calendar"></i>
+                    Voir le calendrier
+                </a>
+            </div>
+        </div>
+    </section>
 {% endblock %}
