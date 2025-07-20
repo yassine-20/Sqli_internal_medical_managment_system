@@ -61,50 +61,48 @@ phpunit_tests:
 
 sonar_analysis:
   stage: sonar
+  variables:
+    # Reduce memory usage significantly
+    SONAR_SCANNER_OPTS: "-Xmx1024m -Dsonar.javascript.node.maxspace=2048"
   script:
-    # Test connectivity first
-    - "echo '=== Testing SonarQube Server Connectivity ==='"
-    - "ping -c 3 192.168.1.14 || echo 'Ping failed'"
-    - "curl -I http://192.168.1.14:9000 || echo 'HTTP connection failed'"
-    - "nc -zv 192.168.1.14 9000 || echo 'Port 9000 not accessible'"
+    # Add memory monitoring
+    - "echo '=== System Resources Before Analysis ==='"
+    - "free -h"
+    - "df -h"
+    - "ps aux --sort=-%mem | head -10"
     
-    # Install SonarQube Scanner
-    - "echo '=== Installing SonarQube Scanner ==='"
+    # Install with minimal packages
     - "apt-get update -qq"
-    - "apt-get install -y wget unzip netcat-openbsd curl iputils-ping default-jre-headless"
+    - "apt-get install -y wget unzip curl default-jre-headless"
+    
+    # Skip Node.js installation initially to save memory
+    # - "apt-get install -y nodejs npm"  # Comment out temporarily
+    
+    # Reduced scanner configuration
     - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
     - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
     - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
-    - "which sonar-scanner"
     
-    # Test SonarQube server health with retry
-    - "echo '=== Testing SonarQube Server Health ==='"
-    - "for i in {1..5}; do curl -f http://192.168.1.14:9000/api/system/status && break || sleep 10; done"
+    # Monitor memory during execution
+    - "echo '=== Memory Status ==='"
+    - "free -h"
     
-    # Set JVM options for SonarQube Scanner
-    - "export SONAR_SCANNER_OPTS=\"-Xmx2048m -Dsonar.javascript.node.maxspace=4096\""
-    
-    # Run SonarQube analysis with optimized settings
+    # Run with minimal analysis (PHP only initially)
     - |
       sonar-scanner \
         -Dsonar.projectKey=sqli_internal_medical_managment_system \
         -Dsonar.sources=. \
         -Dsonar.host.url=http://192.168.1.14:9000 \
         -Dsonar.token=$SONAR_TOKEN \
-        -Dsonar.scm.provider=git \
         -Dsonar.sourceEncoding=UTF-8 \
-        -Dsonar.exclusions="**/assets/plugins/**,**/node_modules/**,**/*.min.js,**/vendor/**,**/sonar-scanner-*/**" \
-        -Dsonar.javascript.detectBundles=false \
-        -Dsonar.scanner.socketTimeout=300
-  retry:
-    max: 2
-    when: runner_system_failure
-  timeout: 15 minutes
+        -Dsonar.exclusions="**/assets/**,**/node_modules/**,**/*.min.js,**/vendor/**" \
+        -Dsonar.javascript.file.suffixes= \
+        -Dsonar.typescript.file.suffixes= \
+        -Dsonar.scanner.socketTimeout=120 \
+        -Dsonar.scanner.responseTimeout=120
+  timeout: 10 minutes  # Reduced timeout
   tags:
     - symfony
-  only:
-    - main
-    - test-push
 
 # Alternative Docker-based approach (uncomment if you prefer this method)
 # sonar_analysis_docker:
