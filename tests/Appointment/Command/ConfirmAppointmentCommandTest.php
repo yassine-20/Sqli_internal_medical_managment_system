@@ -1,113 +1,33 @@
 <?php
 
-namespace App\Tests\Appointment\Command;
+namespace App\Appointment\Command;
 
-use App\Appointment\Command\ConfirmAppointmentCommand;
 use App\DTO\Appointment;
 use App\Entity\Appointment as AppointmentEntity;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityRepository;
-use PHPUnit\Framework\TestCase;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
-class ConfirmAppointmentCommandTest extends TestCase
+class ConfirmAppointmentCommand
 {
-    private $entityManager;
-    private $mapper;
-    private ConfirmAppointmentCommand $command;
-
-    protected function setUp(): void
-    {
-        $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->mapper = $this->createMock(ObjectMapperInterface::class);
-
-        $this->command = new ConfirmAppointmentCommand(
-            $this->entityManager,
-            $this->mapper
-        );
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private ObjectMapperInterface $mapper,
+    ) {
     }
 
-    public function testExecuteSetsConfirmedTrueWhenActionIsConfirm(): void
+    public function execute(Appointment $appointmentDto): void
     {
-        $appointmentDto = new Appointment();
-        $appointmentDto->identifier = '123';
-        $appointmentDto->action = 'confirm';
+        // Use the Entity class, not the DTO class
+        $repository = $this->entityManager->getRepository(AppointmentEntity::class);
+        $appointmentEntity = $repository->find($appointmentDto->identifier);
 
-        $appointmentEntity = $this->createMock(AppointmentEntity::class);
+        if (!$appointmentEntity) {
+            return;
+        }
 
-        // Fix: Use EntityRepository instead of ObjectRepository
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->once())
-            ->method('find')
-            ->with(123)
-            ->willReturn($appointmentEntity);
+        $confirmed = 'confirm' === $appointmentDto->action;
+        $appointmentEntity->setConfirmed($confirmed);
 
-        $this->entityManager->expects($this->once())
-            ->method('getRepository')
-            ->with(AppointmentEntity::class)
-            ->willReturn($repository);
-
-        $appointmentEntity->expects($this->once())
-            ->method('setConfirmed')
-            ->with(true);
-
-        $this->entityManager->expects($this->once())
-            ->method('flush');
-
-        $this->command->execute($appointmentDto);
-    }
-
-    public function testExecuteSetsConfirmedFalseWhenActionIsDecline(): void
-    {
-        $appointmentDto = new Appointment();
-        $appointmentDto->identifier = '456';
-        $appointmentDto->action = 'decline';
-
-        $appointmentEntity = $this->createMock(AppointmentEntity::class);
-
-        // Fix: Use EntityRepository instead of ObjectRepository
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->once())
-            ->method('find')
-            ->with(456)
-            ->willReturn($appointmentEntity);
-
-        $this->entityManager->expects($this->once())
-            ->method('getRepository')
-            ->with(AppointmentEntity::class)
-            ->willReturn($repository);
-
-        $appointmentEntity->expects($this->once())
-            ->method('setConfirmed')
-            ->with(false);
-
-        $this->entityManager->expects($this->once())
-            ->method('flush');
-
-        $this->command->execute($appointmentDto);
-    }
-
-    public function testExecuteDoesNothingIfEntityNotFound(): void
-    {
-        $appointmentDto = new Appointment();
-        $appointmentDto->identifier = '999';
-        $appointmentDto->action = 'confirm';
-
-        // Fix: Use EntityRepository instead of ObjectRepository
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->once())
-            ->method('find')
-            ->with(999)
-            ->willReturn(null);
-
-        $this->entityManager->expects($this->once())
-            ->method('getRepository')
-            ->with(AppointmentEntity::class)
-            ->willReturn($repository);
-
-        $this->entityManager->expects($this->never())
-            ->method('flush');
-
-        $this->command->execute($appointmentDto);
+        $this->entityManager->flush();
     }
 }

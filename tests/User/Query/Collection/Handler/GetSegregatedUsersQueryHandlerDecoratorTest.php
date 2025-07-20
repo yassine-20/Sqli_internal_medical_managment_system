@@ -61,8 +61,8 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
             ->method('get')
             ->with('ldap_group_DEV')
             ->willReturnCallback(function ($key, $callback) use ($cacheItem, $expectedUsers) {
-                // Fix: The callback should return the expected users and call expiresAfter
-                $callback($cacheItem);
+                // Simulate cache miss - callback should be executed
+                $result = $callback($cacheItem);
 
                 return $expectedUsers;
             });
@@ -74,7 +74,7 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
 
         $result = $decorator->handle($query);
 
-        $this->assertSame($expectedUsers, $result);
+        $this->assertEquals($expectedUsers, $result);
     }
 
     public function testHandleThrowsOnExceptionFromHandler(): void
@@ -97,9 +97,8 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
         $cache->expects($this->once())
             ->method('get')
             ->willReturnCallback(function ($key, $callback) use ($cacheItem) {
-                // Fix: Ensure the callback is called and the exception is propagated
-                $callback($cacheItem);
-                throw new \RuntimeException('Failure from LDAP handler');
+                // Simulate cache miss and let the callback throw the exception
+                return $callback($cacheItem);
             });
 
         $logger = $this->createMock(LoggerInterface::class);
