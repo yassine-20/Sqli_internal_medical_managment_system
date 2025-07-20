@@ -31,21 +31,10 @@ security:
 
 phpunit_tests:
   stage: test
-  before_script:
-    - "echo '=== Environment Debug ==='"
-    - "echo 'SHELL: $SHELL'"
-    - "echo 'PATH: $PATH'"
-    - "echo 'PWD: $PWD'"
-    - "echo 'USER: $USER'"
-    - "env | grep -i nrm || echo 'No NRM environment variables found'"
-    - "export SHELL=/bin/bash"
-    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
-    - "unset NRM_DIR || true"
-    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
-    # Install mbstring extension if not available
-    - "php -m | grep mbstring || (sudo apt update && sudo apt install -y php-mbstring)"
   script:
     - "echo 'Exécution des tests PHPUnit...'"
+    # Check if mbstring is available
+    - "php -m | grep mbstring || echo 'WARNING: mbstring extension not found, tests may fail'"
     - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
     - "echo 'Looking for PHPUnit configuration files...'"
     - "ls -la phpunit* || echo 'No phpunit configuration files found'"
@@ -72,7 +61,6 @@ phpstan_linter:
     - main
     - test-push
 
-# Fixed version that doesn't require apt-get
 sonar_analysis:
   stage: sonar
   script:
@@ -94,18 +82,6 @@ sonar_analysis:
   only:
     - main
     - test-push
-
-# Alternative: Use Docker image (uncomment if you have Docker runners)
-# sonar_analysis_docker:
-#   stage: sonar
-#   image: sonarsource/sonar-scanner-cli:latest
-#   script:
-#     - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
-#   tags:
-#     - docker  # Make sure you have a runner with docker executor
-#   only:
-#     - main
-#     - test-push
 
 deploy:
   stage: deploy
