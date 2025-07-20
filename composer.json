@@ -99,7 +99,6 @@
     "extra": {
         "patches": {
             "symfony/ldap": {
-                "[Fix] Adaptation the LdapUser ": "patches/fix-ldapuser.patch"
             }
         }
     },
