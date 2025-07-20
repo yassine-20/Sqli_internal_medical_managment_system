@@ -190,9 +190,9 @@
                                 </li>
 
                                 <li class="nav-item">
-                                    <a href="{{ path('app.appointment.add') }}" class="nav-link">
+                                    <a href="{{ path('app.invitation.new') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
-                                        <p>Add Appointments</p>
+                                        <p>Nouvelle invitation</p>
                                     </a>
                                 </li>
                             </ul>
@@ -214,11 +214,7 @@
                         {% if is_granted('ROLE_COLLABORATOR') %}
                         <li class="nav-item">
                             <a href="{{ path('spontaneous_visit_new') }}" class="nav-link {{ app.request.get('_route') == 'spontaneous_visit_new' ? 'active' : '' }}">
-                                {% if app.request.get('_route') == 'spontaneous_visit_' %}
-                                    <i class="fa-solid fa-arrow-right  nav-icon"></i>
-                                {% else  %}
-                                    <i class="fa-solid fa-arrow-right nav-icon"></i>
-                                {% endif %}
+                                <i class="far fa-solid fa-calendar-check"></i>
                                 <p>Visite spontanée</p>
                             </a>
                         </li>
@@ -233,14 +229,13 @@
         <div class="content-wrapper">
             <div class="container-fluid">
             {% for key,messages in app.flashes %}
-                <div class="alert alert-{{ key }} alert-dismissible fade show">
+                <div class="alert alert-{{ key }} alert-dismissible">
                     {% for message in messages %}
                         {{ message }}
                      {% endfor %}
                     <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
             {% endfor %}
-
             </div>
             {% block content %}{% endblock %}
         </div>

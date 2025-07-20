@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        a {
+            color: #1a73e8;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p>
+            Veuillez confirmer votre visite avec <strong>{{ collabName }}</strong> à cette date <strong>{{ slot }}</strong> en cliquant sur le lien ci-dessous&nbsp;:
+            <a href="{{ confirmUrl }}">Confirmer ma visite</a>
+        </p>
+
+        {% include 'emails/partials/email_footer.html.twig' %}
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 14px;
+                color: #333;
+                margin: 0;
+                padding: 20px;
+            }
+            a {
+                color: #1a73e8;
+                text-decoration: none;
+            }
+            a:hover {
+                text-decoration: underline;
+            }
+            .container {
+                max-width: 600px;
+                margin: auto;
+            }
+        </style>
+        <title>Choisir votre créneau</title>
+    </head>
+    <body>
+        <div class="container">
+            <h2>Bonjour {{ displayName }},</h2>
+            <p>
+                Cliquez sur le lien suivant pour choisir votre créneau&nbsp;:
+                <a href="{{ pick_time_url }}">Choisir un créneau</a>
+            </p>
+
+            {% include 'emails/partials/email_footer.html.twig' %}
+
+        </div>
+    </body>
+</html>

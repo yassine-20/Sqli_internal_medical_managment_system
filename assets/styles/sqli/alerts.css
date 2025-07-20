@@ -1,7 +1,11 @@
 .alert.alert-success {
-    color: #fff;
-    background-color: rgb(62, 121, 60);
-    border-color: rgb(62, 121, 60);
+    /*color: #fff;*/
+    /*background-color: rgb(62, 121, 60);*/
+    /*border-color: rgb(62, 121, 60);*/
+    color: #3c763d;
+    background-color: #dff0d8;
+    border-color: #d6e9c6;
+
 }
 
 .alert.alert-danger {

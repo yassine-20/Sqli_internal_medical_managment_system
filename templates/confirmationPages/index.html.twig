@@ -1,0 +1,56 @@
+{% extends 'layout.html.twig' %}
+{% block title %}Choisissez votre créneau{% endblock %}
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>
+                        <i class="fa-solid fa-calendar"></i> Choisir un créneau
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="content">
+        {{ form_start(form) }}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Rendez-vous</h3>
+                <div class="card-tools">
+                    <a href="{{ path('app_calendar') }}" class="btn btn-tool">
+                        <i class="fas fa-calendar"></i> Voir le calendrier
+                    </a>
+                </div>
+            </div>
+            <div class="card-body ">
+                <p>Bonjour ! Veuillez choisir votre heure de rendez-vous :</p>
+                <div class="row">
+                    <div class="col-12">
+                        <dl class="row">
+                            <dt class="col-sm-4">Veuillez choisir un créneau:</dt>
+                            <dd class="col-sm-8">
+                                <div class="form-group">
+                                    {% for choice in form.selectedTimeSlot %}
+                                        <div class="custom-control custom-radio">
+                                            {{ form_widget(choice, {attr: {
+                                                class: ''
+                                            }}) }}
+                                            {{ form_label(choice, {attr: {class: 'custom-control-label'}}) }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                    Confirmer
+                </button>
+            </div>
+        </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

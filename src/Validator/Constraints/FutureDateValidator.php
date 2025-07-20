@@ -23,7 +23,9 @@ class FutureDateValidator extends ConstraintValidator
             throw new UnexpectedValueException($value, 'DateTimeInterface');
         }
 
-        $now = new \DateTime();
+        $now = new \DateTime('today midnight');
+
+        $value = $value->setTime(0, 0);
 
         if ($value <= $now) {
             $this->context->buildViolation($constraint->message)
