@@ -5,26 +5,25 @@ stages:
   - sonar
   - deploy
 
-# Add default settings for all jobs
 default:
   before_script:
-    - echo "=== Environment Debug ==="
-    - echo "SHELL: $SHELL"
-    - echo "PATH: $PATH"
-    - echo "PWD: $PWD"
-    - echo "USER: $USER"
-    - env | grep -i nrm || echo "No NRM environment variables found"
-    - export SHELL=/bin/bash
-    - export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
-    - unset NRM_DIR || true
-    - which nrm > /dev/null 2>&1 || echo "nrm not found, continuing..."
+    - "echo '=== Environment Debug ==='"
+    - "echo 'SHELL: $SHELL'"
+    - "echo 'PATH: $PATH'"
+    - "echo 'PWD: $PWD'"
+    - "echo 'USER: $USER'"
+    - "env | grep -i nrm || echo 'No NRM environment variables found'"
+    - "export SHELL=/bin/bash"
+    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
+    - "unset NRM_DIR || true"
+    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
 
 security:
   stage: security
   script:
-    - ls -la patches/
-    - composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom
-    - composer audit || true
+    - "ls -la patches/"
+    - "composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
+    - "composer audit || true"
   tags:
     - symfony
   only:
@@ -34,9 +33,9 @@ security:
 phpunit_tests:
   stage: test
   script:
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution des tests PHPUnit...'"
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpunit --configuration phpunit.xml"
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution des tests PHPUnit...'\""
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom\""
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpunit --configuration phpunit.xml\""
   tags:
     - symfony
   only:
@@ -46,10 +45,10 @@ phpunit_tests:
 phpstan_linter:
   stage: analysis
   script:
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution de PHPStan et PHP-CS-Fixer...'"
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpstan analyse src --level=max"
-    - env -i bash --noprofile --norc -c "export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/php-cs-fixer fix --dry-run --diff"
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution de PHPStan et PHP-CS-Fixer...'\""
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom\""
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpstan analyse src --level=max\""
+    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/php-cs-fixer fix --dry-run --diff\""
   tags:
     - symfony
   only:
@@ -60,7 +59,7 @@ sonar_analysis:
   stage: sonar
   image: sonarsource/sonar-scanner-cli:latest
   script:
-    - sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN
+    - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
   tags:
     - symfony
   only:
@@ -70,8 +69,8 @@ sonar_analysis:
 deploy:
   stage: deploy
   script:
-    - bash --noprofile --norc -c "echo 'Déploiement vers la VM de préproduction via Ansible...'"
-    - bash --noprofile --norc -c "ansible-playbook -i inventory.ini playbook.yml"
+    - "bash --noprofile --norc -c \"echo 'Déploiement vers la VM de préproduction via Ansible...'\""
+    - "bash --noprofile --norc -c \"ansible-playbook -i inventory.ini playbook.yml\""
   tags:
     - symfony
   only:
