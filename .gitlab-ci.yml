@@ -72,22 +72,19 @@ phpstan_linter:
     - main
     - test-push
 
-# Fixed version that doesn't require apt-get
+# Option 1: Install sonar-scanner manually (if using shell executor)
 sonar_analysis:
   stage: sonar
   script:
-    # Install SonarQube Scanner without requiring sudo/apt-get
+    # Install SonarQube Scanner
     - "echo '=== Installing SonarQube Scanner ==='"
-    - "cd /tmp"
-    - "if [ ! -f sonar-scanner-cli-5.0.1.3006-linux.zip ]; then wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip; fi"
-    - "unzip -o -q sonar-scanner-cli-5.0.1.3006-linux.zip"
-    - "export PATH=\"/tmp/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
-    - "cd $CI_PROJECT_DIR"
-    - "echo 'Checking sonar-scanner installation...'"
+    - "apt-get update -qq"
+    - "apt-get install -y wget unzip"
+    - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
+    - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
+    - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
     - "which sonar-scanner"
-    - "sonar-scanner --version"
     # Run SonarQube analysis
-    - "echo '=== Running SonarQube Analysis ==='"
     - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
   tags:
     - symfony
@@ -95,14 +92,15 @@ sonar_analysis:
     - main
     - test-push
 
-# Alternative: Use Docker image (uncomment if you have Docker runners)
-# sonar_analysis_docker:
+# Option 2: Use Docker image (remove symfony tag or use docker runner)
+# sonar_analysis:
 #   stage: sonar
 #   image: sonarsource/sonar-scanner-cli:latest
 #   script:
 #     - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
+#   # Remove symfony tag if using Docker image, or use a docker-capable runner tag
 #   tags:
-#     - docker  # Make sure you have a runner with docker executor
+#     - docker  # Use this if you have a docker runner, or remove tags entirely
 #   only:
 #     - main
 #     - test-push
