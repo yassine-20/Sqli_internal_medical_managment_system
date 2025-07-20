@@ -1,8 +1,7 @@
 test_runner:
   script:
-    - echo "Testing GitLab Runner after proper registration"
+    - echo "Testing runner"
     - pwd
     - whoami
-    - php --version
   tags:
     - symfony
