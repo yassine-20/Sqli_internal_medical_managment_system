@@ -31,6 +31,19 @@ security:
 
 phpunit_tests:
   stage: test
+  before_script:
+    - "echo '=== Environment Debug ==='"
+    - "echo 'SHELL: $SHELL'"
+    - "echo 'PATH: $PATH'"
+    - "echo 'PWD: $PWD'"
+    - "echo 'USER: $USER'"
+    - "env | grep -i nrm || echo 'No NRM environment variables found'"
+    - "export SHELL=/bin/bash"
+    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
+    - "unset NRM_DIR || true"
+    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
+    # Install mbstring extension if not available
+    - "php -m | grep mbstring || (sudo apt update && sudo apt install -y php-mbstring)"
   script:
     - "echo 'Exécution des tests PHPUnit...'"
     - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
