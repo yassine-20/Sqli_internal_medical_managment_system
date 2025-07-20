@@ -81,6 +81,9 @@ sonar_analysis:
     - "echo '=== Testing SonarQube Server Health ==='"
     - "for i in {1..5}; do curl -f http://192.168.1.14:9000/api/system/status && break || sleep 10; done"
     
+    # Set JVM options for SonarQube Scanner
+    - "export SONAR_SCANNER_OPTS=\"-Xmx2048m -Dsonar.javascript.node.maxspace=4096\""
+    
     # Run SonarQube analysis with optimized settings
     - |
       sonar-scanner \
@@ -90,8 +93,6 @@ sonar_analysis:
         -Dsonar.token=$SONAR_TOKEN \
         -Dsonar.scm.provider=git \
         -Dsonar.sourceEncoding=UTF-8 \
-        -Xmx2048m \
-        -Dsonar.javascript.node.maxspace=4096 \
         -Dsonar.exclusions="**/assets/plugins/**,**/node_modules/**,**/*.min.js,**/vendor/**,**/sonar-scanner-*/**" \
         -Dsonar.javascript.detectBundles=false \
         -Dsonar.scanner.socketTimeout=300
@@ -105,15 +106,30 @@ sonar_analysis:
     - main
     - test-push
 
-# Option 2: Use Docker image (remove symfony tag or use docker runner)
-# sonar_analysis:
+# Alternative Docker-based approach (uncomment if you prefer this method)
+# sonar_analysis_docker:
 #   stage: sonar
 #   image: sonarsource/sonar-scanner-cli:latest
 #   script:
-#     - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
-#   # Remove symfony tag if using Docker image, or use a docker-capable runner tag
+#     # Test connectivity first
+#     - "echo '=== Testing SonarQube Server Connectivity ==='"
+#     - "ping -c 3 192.168.1.14 || echo 'Ping failed'"
+#     - "curl -I http://192.168.1.14:9000 || echo 'HTTP connection failed'"
+#     
+#     # Run SonarQube analysis
+#     - |
+#       sonar-scanner \
+#         -Dsonar.projectKey=sqli_internal_medical_managment_system \
+#         -Dsonar.sources=. \
+#         -Dsonar.host.url=http://192.168.1.14:9000 \
+#         -Dsonar.token=$SONAR_TOKEN \
+#         -Dsonar.scm.provider=git \
+#         -Dsonar.sourceEncoding=UTF-8 \
+#         -Dsonar.exclusions="**/assets/plugins/**,**/node_modules/**,**/*.min.js,**/vendor/**"
+#   environment:
+#     SONAR_SCANNER_OPTS: "-Xmx2048m"
 #   tags:
-#     - docker  # Use this if you have a docker runner, or remove tags entirely
+#     - docker  # Use this if you have a docker runner
 #   only:
 #     - main
 #     - test-push
