@@ -76,13 +76,13 @@ phpstan_linter:
 sonar_analysis:
   stage: sonar
   script:
-    # Install SonarQube Scanner without apt-get
+    # Install SonarQube Scanner
     - "echo '=== Installing SonarQube Scanner ==='"
-    - "cd /tmp"
+    - "apt-get update -qq"
+    - "apt-get install -y wget unzip"
     - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
     - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
-    - "export PATH=\"/tmp/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
-    - "cd $CI_PROJECT_DIR"
+    - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
     - "which sonar-scanner"
     # Run SonarQube analysis
     - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
