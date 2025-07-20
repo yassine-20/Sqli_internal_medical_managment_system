@@ -1,8 +1,8 @@
 test_runner:
   script:
-    - echo "GitLab Runner is working!"
-    - php --version  # Since you're using symfony tag
-    - whoami
+    - echo "Testing GitLab Runner after proper registration"
     - pwd
+    - whoami
+    - php --version
   tags:
     - symfony
