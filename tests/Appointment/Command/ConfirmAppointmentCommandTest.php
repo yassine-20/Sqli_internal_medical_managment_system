@@ -6,6 +6,7 @@ use App\Appointment\Command\ConfirmAppointmentCommand;
 use App\DTO\Appointment;
 use App\Entity\Appointment as AppointmentEntity;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
@@ -34,7 +35,8 @@ class ConfirmAppointmentCommandTest extends TestCase
 
         $appointmentEntity = $this->createMock(AppointmentEntity::class);
 
-        $repository = $this->createMock(\Doctrine\Persistence\ObjectRepository::class);
+        // Fix: Use EntityRepository instead of ObjectRepository
+        $repository = $this->createMock(EntityRepository::class);
         $repository->expects($this->once())
             ->method('find')
             ->with(123)
@@ -63,7 +65,8 @@ class ConfirmAppointmentCommandTest extends TestCase
 
         $appointmentEntity = $this->createMock(AppointmentEntity::class);
 
-        $repository = $this->createMock(\Doctrine\Persistence\ObjectRepository::class);
+        // Fix: Use EntityRepository instead of ObjectRepository
+        $repository = $this->createMock(EntityRepository::class);
         $repository->expects($this->once())
             ->method('find')
             ->with(456)
@@ -90,7 +93,8 @@ class ConfirmAppointmentCommandTest extends TestCase
         $appointmentDto->identifier = '999';
         $appointmentDto->action = 'confirm';
 
-        $repository = $this->createMock(\Doctrine\Persistence\ObjectRepository::class);
+        // Fix: Use EntityRepository instead of ObjectRepository
+        $repository = $this->createMock(EntityRepository::class);
         $repository->expects($this->once())
             ->method('find')
             ->with(999)

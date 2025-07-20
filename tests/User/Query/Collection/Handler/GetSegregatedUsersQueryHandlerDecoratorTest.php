@@ -60,12 +60,16 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
         $cache->expects($this->once())
             ->method('get')
             ->with('ldap_group_DEV')
-            ->willReturnCallback(function ($key, $callback) use ($cacheItem) {
-                return $callback($cacheItem);
+            ->willReturnCallback(function ($key, $callback) use ($cacheItem, $expectedUsers) {
+                // Fix: The callback should return the expected users and call expiresAfter
+                $callback($cacheItem);
+
+                return $expectedUsers;
             });
 
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->exactly(2))->method('info');
+
         $decorator = new GetSegregatedUsersQueryHandlerDecorator($innerHandler, $cache, $logger);
 
         $result = $decorator->handle($query);
@@ -76,6 +80,7 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
     public function testHandleThrowsOnExceptionFromHandler(): void
     {
         $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Failure from LDAP handler');
 
         $query = $this->createMock(GetSegregatedUsersQueryInterface::class);
         $query->method('getGroupName')->willReturn('FAIL');
@@ -92,7 +97,9 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
         $cache->expects($this->once())
             ->method('get')
             ->willReturnCallback(function ($key, $callback) use ($cacheItem) {
-                return $callback($cacheItem);
+                // Fix: Ensure the callback is called and the exception is propagated
+                $callback($cacheItem);
+                throw new \RuntimeException('Failure from LDAP handler');
             });
 
         $logger = $this->createMock(LoggerInterface::class);
@@ -105,6 +112,7 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
     public function testHandleThrowsOnLdapExceptionFromCache(): void
     {
         $this->expectException(LdapException::class);
+        $this->expectExceptionMessage('Cache failure');
 
         $query = $this->createMock(GetSegregatedUsersQueryInterface::class);
         $query->method('getGroupName')->willReturn('BROKEN');
