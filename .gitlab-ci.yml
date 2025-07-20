@@ -47,7 +47,10 @@ phpunit_tests:
   script:
     - "echo 'Exécution des tests PHPUnit...'"
     - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
-    - "./vendor/bin/phpunit --configuration phpunit.xml"
+    - "echo 'Looking for PHPUnit configuration files...'"
+    - "ls -la phpunit* || echo 'No phpunit configuration files found'"
+    - "ls -la *.xml || echo 'No XML files found'"
+    - "if [ -f phpunit.xml.dist ]; then ./vendor/bin/phpunit --configuration phpunit.xml.dist; elif [ -f phpunit.xml ]; then ./vendor/bin/phpunit --configuration phpunit.xml; else ./vendor/bin/phpunit; fi"
   tags:
     - symfony
   only:
