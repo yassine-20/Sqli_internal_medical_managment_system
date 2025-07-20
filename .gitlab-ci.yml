@@ -72,20 +72,36 @@ phpstan_linter:
     - main
     - test-push
 
-# Option 1: Install sonar-scanner manually (if using shell executor)
 sonar_analysis:
   stage: sonar
   script:
+    # Test connectivity first
+    - "echo '=== Testing SonarQube Server Connectivity ==='"
+    - "ping -c 3 192.168.1.14 || echo 'Ping failed'"
+    - "curl -I http://192.168.1.14:9000 || echo 'HTTP connection failed'"
+    - "nc -zv 192.168.1.14 9000 || echo 'Port 9000 not accessible'"
+    
     # Install SonarQube Scanner
     - "echo '=== Installing SonarQube Scanner ==='"
     - "apt-get update -qq"
-    - "apt-get install -y wget unzip"
+    - "apt-get install -y wget unzip netcat-openbsd curl iputils-ping"
     - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
     - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
     - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
     - "which sonar-scanner"
-    # Run SonarQube analysis
-    - "sonar-scanner -Dsonar.projectKey=sqli_internal_medical_managment_system -Dsonar.sources=. -Dsonar.host.url=http://192.168.1.14:9000 -Dsonar.token=$SONAR_TOKEN"
+    
+    # Test SonarQube server health with retry
+    - "echo '=== Testing SonarQube Server Health ==='"
+    - "for i in {1..5}; do curl -f http://192.168.1.14:9000/api/system/status && break || sleep 10; done"
+    
+    # Run SonarQube analysis with additional timeout settings
+    - "sonar-scanner 
+        -Dsonar.projectKey=sqli_internal_medical_managment_system 
+        -Dsonar.sources=. 
+        -Dsonar.host.url=http://192.168.1.14:9000 
+        -Dsonar.token=$SONAR_TOKEN
+        -Dsonar.scm.provider=git
+        -Dsonar.sourceEncoding=UTF-8"
   tags:
     - symfony
   only:
