@@ -32,9 +32,9 @@ security:
 phpunit_tests:
   stage: test
   script:
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution des tests PHPUnit...'\""
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom\""
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpunit --configuration phpunit.xml\""
+    - "echo 'Exécution des tests PHPUnit...'"
+    - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
+    - "./vendor/bin/phpunit --configuration phpunit.xml"
   tags:
     - symfony
   only:
@@ -44,10 +44,10 @@ phpunit_tests:
 phpstan_linter:
   stage: analysis
   script:
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && echo 'Exécution de PHPStan et PHP-CS-Fixer...'\""
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom\""
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/phpstan analyse src --level=max\""
-    - "env -i bash --noprofile --norc -c \"export PATH=/usr/local/bin:/usr/bin:/bin && ./vendor/bin/php-cs-fixer fix --dry-run --diff\""
+    - "echo 'Exécution de PHPStan et PHP-CS-Fixer...'"
+    - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
+    - "./vendor/bin/phpstan analyse src --level=max"
+    - "./vendor/bin/php-cs-fixer fix --dry-run --diff"
   tags:
     - symfony
   only:
@@ -68,8 +68,8 @@ sonar_analysis:
 deploy:
   stage: deploy
   script:
-    - "bash --noprofile --norc -c \"echo 'Déploiement vers la VM de préproduction via Ansible...'\""
-    - "bash --noprofile --norc -c \"ansible-playbook -i inventory.ini playbook.yml\""
+    - "echo 'Déploiement vers la VM de préproduction via Ansible...'"
+    - "ansible-playbook -i inventory.ini playbook.yml"
   tags:
     - symfony
   only:
