@@ -60,11 +60,9 @@ class GetSegregatedUsersQueryHandlerDecoratorTest extends TestCase
         $cache->expects($this->once())
             ->method('get')
             ->with('ldap_group_DEV')
-            ->willReturnCallback(function ($key, $callback) use ($cacheItem, $expectedUsers) {
-                // Simulate cache miss - callback should be executed
-                $result = $callback($cacheItem);
-
-                return $expectedUsers;
+            ->willReturnCallback(function ($key, $callback) use ($cacheItem) {
+                // Simulate cache miss - callback should be executed and its result returned
+                return $callback($cacheItem);
             });
 
         $logger = $this->createMock(LoggerInterface::class);
