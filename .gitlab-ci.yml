@@ -16,15 +16,15 @@ default:
     - env | grep -i nrm || echo "No NRM environment variables found"
     - export SHELL=/bin/bash
     - export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
-    - unset NRM_DIR || true  # Clear any NRM environment variables
+    - unset NRM_DIR || true
     - which nrm > /dev/null 2>&1 || echo "nrm not found, continuing..."
 
 security:
   stage: security
   script:
-    - ls -la patches/  # Check if patch file exists
+    - ls -la patches/
     - composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom
-    - composer audit || true  # Don't fail on abandoned package warnings
+    - composer audit || true
   tags:
     - symfony
   only:
