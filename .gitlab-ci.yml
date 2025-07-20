@@ -21,7 +21,6 @@ default:
 security:
   stage: security
   script:
-    - "ls -la patches/"
     - "composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom"
     - "composer audit || true"
   tags:
