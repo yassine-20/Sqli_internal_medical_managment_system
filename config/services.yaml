@@ -37,7 +37,8 @@ services:
             - '../src/ValueObject/'
             - '../src/DTO/'
             - '../src/Kernel.php'
-    
+
+    # Configuration du service LDAP
     Symfony\Component\Ldap\Ldap:
         arguments: [ '@Symfony\Component\Ldap\Adapter\ExtLdap\Adapter' ]
         tags:
@@ -50,6 +51,40 @@ services:
                 options:
                     protocol_version: 3
                     referrals: false
+
+    # Bind interface to implementation to fix autowiring error
+    App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
+
+    # Configuration de l’uploader de fichiers
+    App\File\Uploader:
+        arguments:
+            $storage: '@default.storage'
+
+    # Cache LDAP via FilesystemAdapter
+    appLdapCache:
+        class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+        arguments:
+            $namespace: 'ldap_cache'
+            $defaultLifetime: 0
+
+    App\Service\Ldap\LdapCacheService:
+        arguments:
+            $ldapCache: '@appLdapCache'
+
+    # Décorateur pour GetSegregatedUsersQueryHandler
+    App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator:
+        decorates: App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler
+        arguments:
+            $innerHandler: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator.inner'
+            $ldapCacheService: '@App\Service\Ldap\LdapCacheService'
+
+    # Décorateur pour DefaultProfileQueryHandler
+    App\Profile\Query\Handler\DefaultProfileQueryHandlerDecorator:
+        decorates: App\Profile\Query\Handler\DefaultProfileQueryHandler
+        arguments:
+            $innerHandler: '@App\Profile\Query\Handler\DefaultProfileQueryHandlerDecorator.inner'
+            $ldapCacheService: '@App\Service\Ldap\LdapCacheService'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
@@ -57,3 +92,6 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
+
+     # Lier l'interface au décorateur comme service principal
+    App\User\Query\Collection\GetSegregatedUsersHandlerInterface: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator'
