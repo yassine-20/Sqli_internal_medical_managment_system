@@ -59,6 +59,19 @@ phpunit_tests:
     - main
     - test-push
 
+phpstan_fixer:
+  stage: analysis
+  script:
+    - composer install --no-interaction --prefer-dist
+    - ./vendor/bin/phpstan analyse src --level=max || true
+    - ./vendor/bin/php-cs-fixer fix --dry-run --diff || true
+  allow_failure: true
+  tags:
+    - symfony
+  only:
+    - main
+    - test-push
+
 sonar_analysis:
   stage: sonar
   variables:
