@@ -120,8 +120,8 @@ sonar_analysis:
 deploy:
   stage: deploy
   script:
-    - "echo 'Déploiement vers la VM de préproduction via Ansible...'"
-    - "ansible-playbook -i inventory.ini playbook.yml"
+    - echo 'Déploiement vers la VM de préproduction via Ansible...'
+    - ansible-playbook -i inventory.ini playbook.yml
   tags:
     - symfony
   only:
