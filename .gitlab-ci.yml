@@ -92,7 +92,7 @@ sonar_analysis:
       sonar-scanner \
         -Dsonar.projectKey=sqli_internal_medical_managment_system \
         -Dsonar.sources=. \
-        -Dsonar.host.url=http://192.168.1.14:9000 \
+        -Dsonar.host.url=http://10.42.7.100:9000 \
         -Dsonar.token=$SONAR_TOKEN \
         -Dsonar.sourceEncoding=UTF-8 \
         -Dsonar.exclusions="**/assets/**,**/node_modules/**,**/*.min.js,**/vendor/**" \
@@ -103,34 +103,6 @@ sonar_analysis:
   timeout: 10 minutes  # Reduced timeout
   tags:
     - symfony
-
-# Alternative Docker-based approach (uncomment if you prefer this method)
-# sonar_analysis_docker:
-#   stage: sonar
-#   image: sonarsource/sonar-scanner-cli:latest
-#   script:
-#     # Test connectivity first
-#     - "echo '=== Testing SonarQube Server Connectivity ==='"
-#     - "ping -c 3 192.168.1.14 || echo 'Ping failed'"
-#     - "curl -I http://192.168.1.14:9000 || echo 'HTTP connection failed'"
-#     
-#     # Run SonarQube analysis
-#     - |
-#       sonar-scanner \
-#         -Dsonar.projectKey=sqli_internal_medical_managment_system \
-#         -Dsonar.sources=. \
-#         -Dsonar.host.url=http://192.168.1.14:9000 \
-#         -Dsonar.token=$SONAR_TOKEN \
-#         -Dsonar.scm.provider=git \
-#         -Dsonar.sourceEncoding=UTF-8 \
-#         -Dsonar.exclusions="**/assets/plugins/**,**/node_modules/**,**/*.min.js,**/vendor/**"
-#   environment:
-#     SONAR_SCANNER_OPTS: "-Xmx2048m"
-#   tags:
-#     - docker  # Use this if you have a docker runner
-#   only:
-#     - main
-#     - test-push
 
 deploy:
   stage: deploy
