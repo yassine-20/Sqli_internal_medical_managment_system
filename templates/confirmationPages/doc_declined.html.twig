@@ -1,0 +1,37 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Visite refusée{% endblock %}
+
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>
+                        <i class="fa-solid fa-calendar"></i> Créneau refusé
+                    </h1>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Créneau refusé</h3>
+            </div>
+            <div class="card-body">
+                <h2>Visite refusée</h2>
+                <p>Votre refus a été enregistré et les RH ont été notifiés.</p>
+                {% if reason %}
+                    <div class="row">
+                        <div class="col-12">
+                            <strong>Raison fournie :</strong><br>
+                            {{ reason }}
+                        </div>
+                    </div>
+                {% endif %}
+                <p>Merci pour votre réponse.</p>
+            </div>
+        </div>
+    </section>
+{% endblock %}
