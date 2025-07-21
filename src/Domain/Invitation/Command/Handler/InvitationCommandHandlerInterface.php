@@ -9,5 +9,5 @@ use App\Entity\Invitation as InvitationEntity;
 
 interface InvitationCommandHandlerInterface
 {
-    public function handle(InvitationCommadInterface $commad, InvitationEntity $invitation): void;
+    public function handle(InvitationCommadInterface $command, InvitationEntity $invitation): void;
 }
