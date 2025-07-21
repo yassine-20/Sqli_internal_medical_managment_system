@@ -23,11 +23,11 @@ class InvitationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('collaborator', UseChoiceType::class, [
+            ->add('collaborator', UserChoiceType::class, [
                 'choices' => $this->retrieveCollaborators(),
                 'placeholder' => 'Select a collaborator',
             ])
-            ->add('doctor', UseChoiceType::class, [
+            ->add('doctor', UserChoiceType::class, [
                 'choices' => $this->retrieveDoctors(),
                 'placeholder' => 'Choose a doctor',
             ])
