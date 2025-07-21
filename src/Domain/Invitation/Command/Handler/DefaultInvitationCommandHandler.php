@@ -20,9 +20,9 @@ class DefaultInvitationCommandHandler implements InvitationCommandHandlerInterfa
     ) {
     }
 
-    public function handle(InvitationCommadInterface $commad, InvitationEntity $invitation): void
+    public function handle(InvitationCommadInterface $command, InvitationEntity $invitation): void
     {
-        $commad->execute($invitation);
+        $command->execute($invitation);
 
         $invitationOutputObject = $this->objectMapper->map($invitation);
 

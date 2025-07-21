@@ -13,7 +13,16 @@ class PreTimeSlotConfirmationListener
     public function declineTimeslotByDoctor(PreTimeSlotDeclineEvent $event): void
     {
         $timeSlot = $event->getTimeSlot();
-        $timeSlot->setConfirmedByDoctor(false)
+        $timeSlot->setConfirmedByDoctor(false);
+
+        $event->setTimeSlot($timeSlot);
+    }
+
+    #[AsEventListener(priority: 100, event: 'app.invitation.event.before_approve')]
+    public function confirmTimeslotByDoctor(PreTimeSlotDeclineEvent $event): void
+    {
+        $timeSlot = $event->getTimeSlot();
+        $timeSlot->setConfirmedByDoctor(true)
             ->setDeclineReason(null);
 
         $event->setTimeSlot($timeSlot);

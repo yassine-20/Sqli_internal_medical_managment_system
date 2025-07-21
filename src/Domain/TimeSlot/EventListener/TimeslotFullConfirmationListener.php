@@ -8,6 +8,7 @@ use App\Appointment\Factory\DefaultFromInvitationToAppointmentFactory;
 use App\Domain\TimeSlot\Event\TimeSlotFullyConfirmedEvent;
 use App\DTO\ConfirmedTimeSlot;
 use App\DTO\Invitation as InvitationDTO;
+use App\Entity\TimeSlot;
 use App\Mailer\Mailer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -72,5 +73,14 @@ class TimeslotFullConfirmationListener
         }
 
         $this->factory->save($timeSlot);
+    }
+
+    #[AsEventListener(priority: 25, event: 'app.event.timeslot_full_confirmation')]
+    public function cleanUselessTimeslots(TimeSlotFullyConfirmedEvent $event): void
+    {
+        // @TODO to complete
+        $invitation = $event->getInvitation();
+
+        $timeslotsToClear = $invitation->getTimeSlots()->filter(fn (TimeSlot $item) => !(true === $item->isConfirmedByDoctor() && true === $item->isConfirmedByCollaborator()));
     }
 }

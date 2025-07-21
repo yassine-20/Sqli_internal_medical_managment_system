@@ -4,14 +4,11 @@ namespace App\Mailer;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
-use Twig\Environment as TwigEnvironment;
 
 class Mailer
 {
-    public function __construct(
-        private MailerInterface $mailer,
-        private TwigEnvironment $twig,
-    ) {
+    public function __construct(private MailerInterface $mailer)
+    {
     }
 
     public function send(string $from, string|array $to, string $subject, string $htmlToRender, array $context = []): void
