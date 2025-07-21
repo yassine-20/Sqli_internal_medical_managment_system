@@ -1,0 +1,38 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Créneau confirmé{% endblock %}
+
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0"><i class="fa-regular fa-calendar-check"></i> Confirmation du créneau</h1>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-default">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fa-solid fa-check"></i>
+                            Merci !
+                        </h3>
+                    </div>
+                    <div class="card-body">
+
+                        <p>Vous avez sélectionné : <strong>{{ slot.day | date('d/m/Y') }}
+                                à {{ slot.startTime | date('H:i') }} jusqu'au {{ slot.endTime | date('H:i') }}</strong>
+                        </p>
+                        <p>Nous informerons le médecin sous peu.</p>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+{% endblock %}
