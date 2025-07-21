@@ -121,7 +121,7 @@ deploy:
   stage: deploy
   script:
     - echo 'Déploiement vers la VM de préproduction via Ansible...'
-    - ansible-playbook -i inventory.ini playbook.yml
+    - ansible-playbook -i ansible/inventory.ini ansible/playbook.yml
   tags:
     - symfony
   only:
