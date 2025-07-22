@@ -10,12 +10,13 @@
         state: present
         update_cache: yes
 
-    - name: Set permissions
+    - name: Create project directory
       file:
         path: /var/www/internal_medical_managment_system
+        state: directory
         owner: www-data
         group: www-data
-        recurse: yes
+        mode: '0755'
 
     - name: Clone project repo
       git:
@@ -23,8 +24,25 @@
         dest: /var/www/internal_medical_managment_system
         version: main
         force: yes
+      become_user: www-data
+
+    - name: Set permissions after clone
+      file:
+        path: /var/www/internal_medical_managment_system
+        owner: www-data
+        group: www-data
+        recurse: yes
+
+    - name: Install PHP and Composer dependencies
+      apt:
+        name:
+          - php
+          - composer
+        state: present
+        update_cache: yes
 
     - name: Install PHP dependencies
-      command: composer install --no-interaction --prefer-dist
+      command: composer install --no-interaction --prefer-dist --optimize-autoloader
       args:
         chdir: /var/www/internal_medical_managment_system
+      become_user: www-data
