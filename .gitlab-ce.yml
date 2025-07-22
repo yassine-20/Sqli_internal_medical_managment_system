@@ -43,7 +43,7 @@ phpunit_tests:
     - "unset NRM_DIR || true"
     - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
     # Install mbstring extension if not available
-    - "php -m | grep mbstring || (sudo apt update && sudo apt install -y php-mbstring)"
+    - "php -m | grep mbstring || (apt update && apt install -y php-mbstring)"
   script:
     - "echo 'Exécution des tests PHPUnit...'"
     - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
@@ -103,7 +103,7 @@ sonar_analysis:
     # Run with minimal analysis (PHP only initially)
     - |
       sonar-scanner \
-        -Dsonar.projectKey=Sqli_internal_medical_managment_system \
+        -Dsonar.projectKey=Sqli_internalmedical_managment_system \
         -Dsonar.sources=. \
         -Dsonar.host.url=http://10.42.7.100:9000 \
         -Dsonar.token=$SONAR_TOKEN \
