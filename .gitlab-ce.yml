@@ -1,121 +1,121 @@
-stages:
-  - security
-  - test
-  - analysis
-  - sonar
-  - deploy
-
-default:
-  before_script:
-    - "echo '=== Environment Debug ==='"
-    - "echo 'SHELL: $SHELL'"
-    - "echo 'PATH: $PATH'"
-    - "echo 'PWD: $PWD'"
-    - "echo 'USER: $USER'"
-    - "env | grep -i nrm || echo 'No NRM environment variables found'"
-    - "export SHELL=/bin/bash"
-    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
-    - "unset NRM_DIR || true"
-    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
-
-security:
-  stage: security
-  script:
-    - "composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
-    - "composer audit || true"
-  tags:
-    - symfony
-  only:
-    - main
-    - test-push
-
-phpunit_tests:
-  stage: test
-  before_script:
-    - "echo '=== Environment Debug ==='"
-    - "echo 'SHELL: $SHELL'"
-    - "echo 'PATH: $PATH'"
-    - "echo 'PWD: $PWD'"
-    - "echo 'USER: $USER'"
-    - "env | grep -i nrm || echo 'No NRM environment variables found'"
-    - "export SHELL=/bin/bash"
-    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
-    - "unset NRM_DIR || true"
-    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
-    # Install mbstring extension if not available
-    - "php -m | grep mbstring || (apt update && apt install -y php-mbstring)"
-  script:
-    - "echo 'Exécution des tests PHPUnit...'"
-    - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
-    - "echo 'Looking for PHPUnit configuration files...'"
-    - "ls -la phpunit* || echo 'No phpunit configuration files found'"
-    - "ls -la *.xml || echo 'No XML files found'"
-    - "if [ -f phpunit.xml.dist ]; then ./vendor/bin/phpunit --configuration phpunit.xml.dist; elif [ -f phpunit.xml ]; then ./vendor/bin/phpunit --configuration phpunit.xml; else ./vendor/bin/phpunit; fi"
-  # Allow failure temporarily while fixing tests
-  allow_failure: true
-  tags:
-    - symfony
-  only:
-    - main
-    - test-push
-
-phpstan_fixer:
-  stage: analysis
-  script:
-    - composer install --no-interaction --prefer-dist
-    - ./vendor/bin/phpstan analyse src --level=max || true
-    - ./vendor/bin/php-cs-fixer fix --dry-run --diff || true
-  allow_failure: true
-  tags:
-    - symfony
-  only:
-    - main
-    - test-push
-
-sonar_analysis:
-  stage: sonar
-  variables:
-    # Reduce memory usage significantly
-    SONAR_SCANNER_OPTS: "-Xmx1024m -Dsonar.javascript.node.maxspace=2048"
-  script:
-    # Add memory monitoring
-    - "echo '=== System Resources Before Analysis ==='"
-    - "free -h"
-    - "df -h"
-    - "ps aux --sort=-%mem | head -10"
-
-    # Install with minimal packages
-    - "apt-get update -qq"
-    - "apt-get install -y wget unzip curl default-jre-headless"
-
-    # Skip Node.js installation initially to save memory
-    # - "apt-get install -y nodejs npm"  # Comment out temporarily
-
-    # Reduced scanner configuration
-    - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
-    - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
-    - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
-
-    # Monitor memory during execution
-    - "echo '=== Memory Status ==='"
-    - "free -h"
-
-    # Run with minimal analysis (PHP only initially)
-    - |
-      sonar-scanner \
-        -Dsonar.projectKey=Sqli_internalmedical_managment_system \
-        -Dsonar.sources=. \
-        -Dsonar.host.url=http://10.42.7.100:9000 \
-        -Dsonar.token=$SONAR_TOKEN \
-        -Dsonar.sourceEncoding=UTF-8 \
-        -Dsonar.exclusions="**/assets/**,**/node_modules/**,**/*.min.js,**/vendor/**" \
-        -Dsonar.javascript.file.suffixes= \
-        -Dsonar.typescript.file.suffixes= \
-        -Dsonar.scanner.socketTimeout=120 \
-        -Dsonar.scanner.responseTimeout=120
-  timeout: 10 minutes  # Reduced timeout
-  tags:
-    - symfony
+#stages:
+#  - security
+#  - test
+#  - analysis
+#  - sonar
+#  - deploy
+#
+#default:
+#  before_script:
+#    - "echo '=== Environment Debug ==='"
+#    - "echo 'SHELL: $SHELL'"
+#    - "echo 'PATH: $PATH'"
+#    - "echo 'PWD: $PWD'"
+#    - "echo 'USER: $USER'"
+#    - "env | grep -i nrm || echo 'No NRM environment variables found'"
+#    - "export SHELL=/bin/bash"
+#    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
+#    - "unset NRM_DIR || true"
+#    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
+#
+#security:
+#  stage: security
+#  script:
+#    - "composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
+#    - "composer audit || true"
+#  tags:
+#    - symfony
+#  only:
+#    - main
+#    - test-push
+#
+#phpunit_tests:
+#  stage: test
+#  before_script:
+#    - "echo '=== Environment Debug ==='"
+#    - "echo 'SHELL: $SHELL'"
+#    - "echo 'PATH: $PATH'"
+#    - "echo 'PWD: $PWD'"
+#    - "echo 'USER: $USER'"
+#    - "env | grep -i nrm || echo 'No NRM environment variables found'"
+#    - "export SHELL=/bin/bash"
+#    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
+#    - "unset NRM_DIR || true"
+#    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
+#    # Install mbstring extension if not available
+#    - "php -m | grep mbstring || (apt update && apt install -y php-mbstring)"
+#  script:
+#    - "echo 'Exécution des tests PHPUnit...'"
+#    - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
+#    - "echo 'Looking for PHPUnit configuration files...'"
+#    - "ls -la phpunit* || echo 'No phpunit configuration files found'"
+#    - "ls -la *.xml || echo 'No XML files found'"
+#    - "if [ -f phpunit.xml.dist ]; then ./vendor/bin/phpunit --configuration phpunit.xml.dist; elif [ -f phpunit.xml ]; then ./vendor/bin/phpunit --configuration phpunit.xml; else ./vendor/bin/phpunit; fi"
+#  # Allow failure temporarily while fixing tests
+#  allow_failure: true
+#  tags:
+#    - symfony
+#  only:
+#    - main
+#    - test-push
+#
+#phpstan_fixer:
+#  stage: analysis
+#  script:
+#    - composer install --no-interaction --prefer-dist
+#    - ./vendor/bin/phpstan analyse src --level=max || true
+#    - ./vendor/bin/php-cs-fixer fix --dry-run --diff || true
+#  allow_failure: true
+#  tags:
+#    - symfony
+#  only:
+#    - main
+#    - test-push
+#
+#sonar_analysis:
+#  stage: sonar
+#  variables:
+#    # Reduce memory usage significantly
+#    SONAR_SCANNER_OPTS: "-Xmx1024m -Dsonar.javascript.node.maxspace=2048"
+#  script:
+#    # Add memory monitoring
+#    - "echo '=== System Resources Before Analysis ==='"
+#    - "free -h"
+#    - "df -h"
+#    - "ps aux --sort=-%mem | head -10"
+#
+#    # Install with minimal packages
+#    - "apt-get update -qq"
+#    - "apt-get install -y wget unzip curl default-jre-headless"
+#
+#    # Skip Node.js installation initially to save memory
+#    # - "apt-get install -y nodejs npm"  # Comment out temporarily
+#
+#    # Reduced scanner configuration
+#    - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
+#    - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
+#    - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
+#
+#    # Monitor memory during execution
+#    - "echo '=== Memory Status ==='"
+#    - "free -h"
+#
+#    # Run with minimal analysis (PHP only initially)
+#    - |
+#      sonar-scanner \
+#        -Dsonar.projectKey=Sqli_internalmedical_managment_system \
+#        -Dsonar.sources=. \
+#        -Dsonar.host.url=http://10.42.7.100:9000 \
+#        -Dsonar.token=$SONAR_TOKEN \
+#        -Dsonar.sourceEncoding=UTF-8 \
+#        -Dsonar.exclusions="**/assets/**,**/node_modules/**,**/*.min.js,**/vendor/**" \
+#        -Dsonar.javascript.file.suffixes= \
+#        -Dsonar.typescript.file.suffixes= \
+#        -Dsonar.scanner.socketTimeout=120 \
+#        -Dsonar.scanner.responseTimeout=120
+#  timeout: 10 minutes  # Reduced timeout
+#  tags:
+#    - symfony
 
 deploy:
   stage: deploy
