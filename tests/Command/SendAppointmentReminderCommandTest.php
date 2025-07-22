@@ -2,6 +2,7 @@
 
 namespace App\Tests\Appointment\Command;
 
+use App\Appointment\Query\Collection\Handler\GetAppointmentsByDateQueryHandler;
 use App\Command\SendAppointmentReminderCommand;
 use App\DTO\User;
 use App\Entity\Appointment;

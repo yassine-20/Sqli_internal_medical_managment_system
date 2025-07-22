@@ -22,8 +22,8 @@ class Mailer
         $email = (new TemplatedEmail())
             ->from($from);
 
-        foreach ($destination as $recipient) {
             $email->addTo($recipient);
+        foreach ($destination as $recipient) {
         }
 
         $email->subject($subject)
