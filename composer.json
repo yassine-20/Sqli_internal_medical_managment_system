@@ -98,13 +98,6 @@
     "conflict": {
         "symfony/symfony": "*"
     },
-    "extra": {
-        "patches": {
-            "symfony/ldap": {
-                "[Fix] Adaptation the LdapUser ": "patches/fix-ldapuser.patch"
-            }
-        }
-    },
     "require-dev": {
         "cweagans/composer-patches": "^1.7",
         "doctrine/doctrine-fixtures-bundle": "^3.5",

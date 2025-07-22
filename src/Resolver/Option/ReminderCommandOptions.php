@@ -1,14 +1,13 @@
 <?php
-namespace App\CustomOptionsResolver;
 
-use Doctrine\DBAL\Driver\Mysqli\Exception\InvalidOption;
-use Symfony\Component\Console\Exception\InvalidOptionException;
+namespace App\Resolver\Option;
+
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
 class ReminderCommandOptions
 {
     private array $options;
+    private const MY_REGEX = '/^(\d+)([dh])$/';
     private OptionsResolver $resolver;
 
     public function __construct(array $options)
@@ -23,21 +22,18 @@ class ReminderCommandOptions
         $this->resolver->setDefined(['interval']);
         $this->resolver->setAllowedValues('interval', function ($value) {
             // Match strings like "3d", "6h", etc.
-            if (preg_match('/^(\d+)([dh])$/', $value, $m)) {
-                return (int)$m[1] > 0; 
+            if (\preg_match(self::MY_REGEX, $value, $m)) {
+                return (int) $m[1] > 0;
             }
-            return false ;
-        });
-    }
 
-    public function getInterval(): string
-    {
-        return $this->options['interval'];
+            return false;
+        });
     }
 
     public function getAmountAndUnit(): array
     {
-        preg_match('/^(\d+)([dh])$/', $this->options['interval'], $m);
-        return [(int)$m[1], $m[2]]; // [amount, unit]
+        \preg_match(self::MY_REGEX, $this->options['interval'], $m);
+
+        return [(int) $m[1], $m[2]]; // [amount, unit]
     }
 }
