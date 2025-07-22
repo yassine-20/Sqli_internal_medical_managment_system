@@ -10,6 +10,13 @@
         state: present
         update_cache: yes
 
+    - name: Set permissions
+      file:
+        path: /var/www/internal_medical_managment_system
+        owner: www-data
+        group: www-data
+        recurse: yes
+
     - name: Clone project repo
       git:
         repo: 'http://10.42.7.100/Ytbibi/internal_medical_managment_system.git'
@@ -21,10 +28,3 @@
       command: composer install --no-interaction --prefer-dist
       args:
         chdir: /var/www/internal_medical_managment_system
-
-    - name: Set permissions
-      file:
-        path: /var/www/internal_medical_managment_system
-        owner: www-data
-        group: www-data
-        recurse: yes
