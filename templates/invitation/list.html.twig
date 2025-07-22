@@ -52,7 +52,6 @@
                                 </span>
                             </td>
                             <td class="project-actions">
-                                {# Condition modifiable: non confirmé (au moins un des deux) ET au moins un créneau dans le futur #}
                                 {% set now = "now"|date('Y-m-d H:i:s') %}
                                 {% set notConfirmed = (invitation.collaboratorConfirmedAt is null or invitation.doctorConfirmedAt is null) %}
                                 {% set hasFutureSlot = false %}
@@ -65,7 +64,6 @@
 
                                 {% set modifiable = notConfirmed and hasFutureSlot %}
 
-
                                 {% if modifiable %}
                                     <a class="btn btn-outline-primary btn-sm" title="Modifier l'invitation"
                                        href="{{ path('app.invitation.edit', {id: invitation.id}) }}">
@@ -73,6 +71,13 @@
                                     </a>
                                 {% else %}
                                     <span class="badge badge-light"> Non modifiable</span>
+                                {% endif %}
+
+                                {% if notConfirmed %}
+                                    <a class="btn btn-outline-warning btn-sm" title="Relancer l'invitation"
+                                       href="{{ path('app.invitation.reminder', {id: invitation.id}) }}">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                    </a>
                                 {% endif %}
                             </td>
                         </tr>
