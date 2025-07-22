@@ -97,7 +97,7 @@ final class InviteConfirmationController extends AbstractController
             if ($form->get('confirm')->isClicked()) {
                 $commandHandler->handle($confirmCommand, $slot);
 
-                return $this->render('confirmationPages/doc_confirmed.html.twig', [
+                return $this->render('confirmation_page/doc_confirmed.html.twig', [
                     'time_slot' => $slot,
                     'collabName' => $collabName,
                     'doctorName' => $doctorName,
@@ -105,13 +105,13 @@ final class InviteConfirmationController extends AbstractController
             } elseif ($form->get('decline')->isClicked()) {
                 $commandHandler->handle($declineCommand, $slot);
 
-                return $this->render('confirmationPages/doc_declined.html.twig', [
+                return $this->render('confirmation_page/doc_declined.html.twig', [
                     'reason' => $slot->getDeclineReason(),
                 ]);
             }
         }
 
-        return $this->render('confirmationPages/doc_confirmation.html.twig', [
+        return $this->render('confirmation_page/doc_confirmation.html.twig', [
             'slot' => $slot,
             'collabName' => $invitation->getCollaborator(),
             'form' => $form->createView(),
