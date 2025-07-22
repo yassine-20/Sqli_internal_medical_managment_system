@@ -28,7 +28,7 @@ class Mailer
             ->html($html)
             ->context($context);
 
-        if (is_array($to)) {
+        if (\is_array($to)) {
             foreach ($to as $recipient) {
                 $email->addTo($recipient);
             }

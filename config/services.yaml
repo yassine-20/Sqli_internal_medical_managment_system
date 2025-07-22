@@ -9,7 +9,10 @@ parameters:
         - { group_name: 'ADMIN',  equivalent_roles: 'ROLE_ADMIN' }
         - { group_name: 'TLRH', equivalent_roles: 'ROLE_TLRH' }
         - { group_name: 'DOCTOR', equivalent_roles: 'ROLE_DOCTOR' }
+    
+    app.noReplyEmail: '%env(NOREPLY_EMAIL)%'
 
+    app.daily_rdv_recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
     app.files.allowed_mimtypes:
         - 'application/pdf'
         - 'application/msword'
@@ -23,9 +26,6 @@ parameters:
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
     app.cache.ttl: 3600
 
-    app.noreply_email: '%env(NOREPLY_EMAIL)%'
-
-    app.DAILY_RDV_RECIPIENTS: '%env(csv:DAILY_RDV_RECIPIENTS)%'
 
 services:
     # default configuration for services in *this* file
@@ -73,9 +73,8 @@ services:
 
     App\Command\SendAppointmentReminderCommand:
         arguments:
-            $NOREPLY_EMAIL: '%app.noreply_email%'
-    
+            $noReplyEmail: '%app.noReplyEmail%'
     App\Command\SendDailyConfirmedAppointmentsReportCommand:
         arguments:
-            $emails: '%env(DAILY_RDV_RECIPIENTS)%'
-            $NOREPLY_EMAIL: '%app.noreply_email%'
+            $emails: '%app.daily_rdv_recipients%'
+            $noReplyEmail: '%app.noReplyEmail%'

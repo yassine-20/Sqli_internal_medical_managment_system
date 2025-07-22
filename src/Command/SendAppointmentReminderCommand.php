@@ -4,16 +4,16 @@
 
 namespace App\Command;
 
-use App\CustomOptionsResolver\ReminderCommandOptions;
+use App\Appointment\Query\Collection\GetAppointmentsByDateQuery;
+use App\Appointment\Query\Collection\Handler\GetAppointmentsByDateQueryHandler;
 use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
-use App\User\Query\Collection\GetUsersQuery;
-use App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandler;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Attribute\AsCommand;
 
 #[AsCommand(name: 'app:send-appointment-reminders')]
 class SendAppointmentReminderCommand extends Command
@@ -21,10 +21,11 @@ class SendAppointmentReminderCommand extends Command
     public function __construct(
         private AppointmentRepository $repository,
         private Mailer $mailer,
-        private GetSegregatedUsersQueryHandler $queryHandler,
-        private string $NOREPLY_EMAIL , 
+        private GetAppointmentsByDateQueryHandler $getAppointmentsHandler,
+        private string $noReplyEmail,
+        private LoggerInterface $logger,
     ) {
-        parent::__construct('app:send-appointment-reminders'); 
+        parent::__construct('app:send-appointment-reminders');
     }
 
     protected function configure(): void
@@ -41,47 +42,22 @@ class SendAppointmentReminderCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $opts = new ReminderCommandOptions(['interval' => $input->getOption('interval')]);
+        $opts = $input->getOption('interval');
+        $appointments = $this->getAppointmentsHandler->handleByTime(new GetAppointmentsByDateQuery($opts));
 
-        [$amount, $unit] = $opts->getAmountAndUnit();
-        $output->writeln("Valid interval: $amount " . ($unit === 'd' ? 'day(s)' : 'hour(s)'));
-
-      
-        $spec = 'h' === $unit ? "PT{$amount}H" : "P{$amount}D";
-        $target = (new \DateTime())->add(new \DateInterval($spec));
-
-        $appointments = 'd' === $unit
-            ? $this->repository->findByDate($target)
-            : $this->repository->findByExactTimestamp($target);
-        $output->writeln("target : " . $target->format('d/m/y h:i:s') ) ;
         if (empty($appointments)) {
-            $output->writeln("<info>Aucun rendez-vous dans + $amount " . ($unit === 'd' ? 'day(s)' : 'hour(s)')."</info>");
+            $output->writeln("<info>Aucun rendez-vous dans $opts ".'</info>');
+
             return Command::SUCCESS;
         }
-
-        $users = $this->queryHandler->handle(new GetUsersQuery());
         $sent = 0;
-
         foreach ($appointments as $appt) {
-            $collabCn = $appt->getCollaboratorCn();
-            $selectedUser = null;
-
-            foreach ($users as $user) {
-                if (null !== $user->cn && null !== $collabCn && $user->cn === $collabCn) {
-                    $selectedUser = $user;
-                    break;
-                }
-            }
-
-            if (!$selectedUser) {
-                $output->writeln("<error>Utilisateur non trouvé pour CN : {$collabCn}</error>");
-                continue;
-            }
-            $emailAddr = $selectedUser->mail;
-            $displayName = $selectedUser->displayName;
-            $when = $appt->getVisitDate()->format('Y-m-d H:i');
-            
-            $this->mailer->send($this->NOREPLY_EMAIL , $emailAddr , "Rappel : rendez-vous le {$when}", 'emails/reminder_email.html.twig' ,['displayName'=>$displayName , 'when'=>$when]) ;
+            $emailAddr = $appt->collaborator->mail;
+            $output->writeln('Sent reminder to '.$emailAddr);
+            $displayName = $appt->collaborator->displayName;
+            $doctorName = $appt->doctor->displayName;
+            $when = $appt->visitDate->format('Y-m-d H:i');
+            $this->mailer->send($this->noReplyEmail, $emailAddr, "Rappel : rendez-vous le {$when}", 'emails/reminder_email.html.twig', ['displayName' => $displayName, 'when' => $when, 'doctorName' => $doctorName]);
             ++$sent;
         }
 
