@@ -2,6 +2,7 @@
 
 namespace App\Appointment\Query\Collection\Handler;
 
+use App\Appointment\Query\Collection\AppointmentsByDateQueryInterface;
 use App\Appointment\Query\Collection\AppointmentsQueryInterface;
 use App\DTO\Appointment as AppointmentDto;
 use App\Entity\Appointment;
@@ -30,5 +31,10 @@ class DefaultAppointmentsCollectionQueryHandler extends AbstractDoctrineUserAppo
             fn (Appointment $appointment) => $this->mapper->map($appointment, AppointmentDto::class),
             $appointments
         );
+    }
+
+    public function handleByTime(AppointmentsByDateQueryInterface $query): array
+    {
+        return [];
     }
 }

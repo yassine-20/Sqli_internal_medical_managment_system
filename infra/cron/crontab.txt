@@ -1,0 +1,7 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+* * * * * root supervisorctl start reminder_day_1
+* * * * * root supervisorctl start reminder_day_3
+* * * * * root supervisorctl start reminder_day_7
+* * * * * root supervisorctl start RH_list
