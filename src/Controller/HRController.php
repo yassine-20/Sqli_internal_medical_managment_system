@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Controller;
 
 use App\Repository\AppointmentRepository;
@@ -16,7 +14,7 @@ class HRController extends AbstractController
     {
         $appointments = $appointmentRepository->findCurrentWeekAppointments();
 
-        return $this->render('hr/calendar/index.html.twig', [
+        return $this->render('hr/calendar/list.html.twig', [
             'appointments' => $appointments,
         ]);
     }
@@ -26,7 +24,7 @@ class HRController extends AbstractController
     {
         $appointments = $appointmentRepository->findAllOrderedByDate();
 
-        return $this->render('hr/calendar/index.html.twig', [
+        return $this->render('hr/calendar/list.html.twig', [
             'appointments' => $appointments,
         ]);
     }
