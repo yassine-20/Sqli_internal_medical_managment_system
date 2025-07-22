@@ -34,7 +34,7 @@ class Invitation
     /**
      * @var Collection<int, TimeSlot>
      */
-    #[ORM\OneToMany(targetEntity: TimeSlot::class, mappedBy: 'invitation', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: TimeSlot::class, mappedBy: 'invitation', orphanRemoval: true)]
     #[Assert\Valid]
     #[Map(if: false)]
     private Collection $timeSlots;
@@ -149,6 +149,8 @@ class Invitation
         return $this->createdAt;
     }
 
+
+
     public function getCollaboratorConfirmedAt(): ?\DateTimeImmutable
     {
         return $this->collaboratorConfirmedAt;
@@ -197,4 +199,5 @@ class Invitation
 
         return $this;
     }
+
 }

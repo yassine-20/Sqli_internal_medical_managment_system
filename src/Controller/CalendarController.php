@@ -26,7 +26,7 @@ class CalendarController extends AbstractController
             ->getQuery()
             ->getResult();
 
-        return $this->render('hr/calendar/index.html.twig', [
+        return $this->render('hr/calendar/list.html.twig', [
             'appointments' => $appointments,
         ]);
     }
