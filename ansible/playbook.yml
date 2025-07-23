@@ -2,33 +2,80 @@
 - name: Deploy Internal Medical Management System to PREPROD
   hosts: preprod
   become: yes
+  vars:
+    project_path: /var/www/internal_medical_managment_system
+    git_repo: 'http://10.42.7.100/Ytbibi/internal_medical_managment_system.git'
 
   tasks:
+    - name: Test connectivity to GitLab server
+      uri:
+        url: "http://10.42.7.100"
+        method: GET
+        timeout: 10
+      ignore_errors: yes
+      register: gitlab_connectivity
+
+    - name: Display GitLab connectivity status
+      debug:
+        msg: "GitLab server connectivity: {{ 'OK' if gitlab_connectivity.status is defined else 'FAILED' }}"
+
     - name: Ensure git is installed
       apt:
         name: git
         state: present
         update_cache: yes
 
+    - name: Check disk space before deployment
+      shell: df -h /var/www
+      register: disk_space
+
+    - name: Display disk space
+      debug:
+        var: disk_space.stdout_lines
+
+    - name: Remove existing project directory if it exists
+      file:
+        path: "{{ project_path }}"
+        state: absent
+      when: ansible_check_mode == false
+
     - name: Create project directory
       file:
-        path: /var/www/internal_medical_managment_system
+        path: "{{ project_path }}"
         state: directory
         owner: www-data
         group: www-data
         mode: '0755'
 
-    - name: Clone project repo
+    - name: Test git access to repository
+      shell: |
+        timeout 30 git ls-remote {{ git_repo }} HEAD
+      register: git_test
+      failed_when: git_test.rc != 0
+      become_user: www-data
+
+    - name: Clone project repo with timeout
       git:
-        repo: 'http://10.42.7.100/Ytbibi/internal_medical_managment_system.git'
-        dest: /var/www/internal_medical_managment_system
+        repo: "{{ git_repo }}"
+        dest: "{{ project_path }}"
         version: main
         force: yes
+        timeout: 300
       become_user: www-data
+      register: git_clone_result
+      retries: 3
+      delay: 10
+      until: git_clone_result is succeeded
+
+    - name: Verify clone was successful
+      stat:
+        path: "{{ project_path }}/.git"
+      register: git_dir_check
+      failed_when: not git_dir_check.stat.exists
 
     - name: Set permissions after clone
       file:
-        path: /var/www/internal_medical_managment_system
+        path: "{{ project_path }}"
         owner: www-data
         group: www-data
         recurse: yes
@@ -37,12 +84,34 @@
       apt:
         name:
           - php
+          - php-cli
+          - php-mbstring
+          - php-xml
+          - php-zip
           - composer
         state: present
         update_cache: yes
 
+    - name: Check if composer.json exists
+      stat:
+        path: "{{ project_path }}/composer.json"
+      register: composer_json
+
     - name: Install PHP dependencies
-      command: composer install --no-interaction --prefer-dist --optimize-autoloader
+      command: timeout 600 composer install --no-interaction --prefer-dist --optimize-autoloader
       args:
-        chdir: /var/www/internal_medical_managment_system
+        chdir: "{{ project_path }}"
       become_user: www-data
+      when: composer_json.stat.exists
+      register: composer_install
+      retries: 2
+      delay: 5
+      until: composer_install is succeeded
+
+    - name: Display deployment summary
+      debug:
+        msg:
+          - "Deployment completed successfully!"
+          - "Project path: {{ project_path }}"
+          - "Git clone status: {{ git_clone_result.changed }}"
+          - "Composer install: {{ 'completed' if composer_json.stat.exists else 'skipped (no composer.json)' }}"
