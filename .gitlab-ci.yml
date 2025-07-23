@@ -1,5 +1,7 @@
 deploy:
   stage: deploy
+  timeout: 45m  # Overall job timeout to prevent infinite loops
+  
   before_script:
     # Setup SSH key for Ansible
     - mkdir -p ~/.ssh
@@ -19,19 +21,73 @@ deploy:
     - head -1 ~/.ssh/id_ed25519
     - tail -1 ~/.ssh/id_ed25519
     
-    # Debug: Test SSH connection directly before using Ansible
+    # Test connectivity to GitLab server from CI runner
+    - echo "Testing GitLab server connectivity from CI runner..."
+    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server not reachable from CI runner"
+    
+    # Debug: Test SSH connection with timeout
     - echo "Testing direct SSH connection..."
-    - ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH connection successful - $(whoami)@$(hostname)"'
+    - timeout 30 ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH connection successful - $(whoami)@$(hostname)"'
+    
+    # Test GitLab server connectivity from target server
+    - echo "Testing GitLab server connectivity from target server..."
+    - timeout 30 ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'curl -I http://10.42.7.100 || echo "GitLab server not reachable from target"'
 
   script:
     - echo 'Déploiement vers la VM de préproduction via Ansible...'
-    # Test connectivity first with Ansible ping
+    
+    # Test Ansible connectivity with timeout
     - echo "Testing Ansible connectivity..."
-    - ansible all -i ansible/inventory.ini -m ping -vv
-    # Run the actual deployment
-    - ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v
+    - timeout 60 ansible all -i ansible/inventory.ini -m ping -v
+    
+    # Check target server resources before deployment
+    - echo "Checking target server resources..."
+    - timeout 30 ansible all -i ansible/inventory.ini -m shell -a "df -h /var/www && free -m" -v
+    
+    # Kill any hanging git processes on target server
+    - echo "Cleaning up any hanging processes..."
+    - timeout 30 ansible all -i ansible/inventory.ini -m shell -a "pkill -f 'git clone' || true" -v
+    
+    # Run the deployment with comprehensive timeouts and error handling
+    - echo "Starting deployment with timeouts..."
+    - |
+      timeout 2400 ansible-playbook \
+        -i ansible/inventory.ini \
+        ansible/playbook.yml \
+        -v \
+        --timeout=300 \
+        --ssh-extra-args="-o ConnectTimeout=10 -o ServerAliveInterval=60 -o ServerAliveCountMax=3" \
+        || {
+          echo "Deployment failed or timed out. Checking target server status..."
+          timeout 30 ansible all -i ansible/inventory.ini -m shell -a "ps aux | grep -E '(git|composer)' | grep -v grep || echo 'No hanging processes'" -v
+          exit 1
+        }
+    
+    # Verify deployment success
+    - echo "Verifying deployment..."
+    - timeout 30 ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/.git" -v
+    
+  after_script:
+    # Cleanup and status check (runs even if job fails)
+    - echo "Deployment cleanup and final status check..."
+    - timeout 30 ansible all -i ansible/inventory.ini -m shell -a "ps aux | grep -E '(git|composer)' | grep -v grep || echo 'No processes running'" -v || true
+    - timeout 30 ansible all -i ansible/inventory.ini -m shell -a "df -h /var/www" -v || true
+    
+  # Retry configuration
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+  
   tags:
     - symfony
   only:
     - main
     - test-push
+
+  # Variables to control Ansible behavior
+  variables:
+    ANSIBLE_HOST_KEY_CHECKING: "False"
+    ANSIBLE_SSH_RETRIES: "3"
+    ANSIBLE_TIMEOUT: "300"
