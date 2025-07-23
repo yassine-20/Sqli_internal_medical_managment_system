@@ -89,7 +89,7 @@ sonar_analysis:
     - "apt-get install -y wget unzip curl default-jre-headless"
 
     # Skip Node.js installation initially to save memory
-    # - "apt-get install -y nodejs npm"  # Comment out temporarily
+    # - "apt-get install -y Node.js npm"  # Comment out temporarily
 
     # Reduced scanner configuration
     - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
@@ -127,7 +127,7 @@ deploy:
     - chmod 600 ~/.ssh/id_ed25519
     - chmod 700 ~/.ssh
     - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
-    - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts  # Add GitLab server to known_hosts
+    - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
 
     # Enhanced connectivity tests
@@ -135,21 +135,22 @@ deploy:
     - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
     - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"'
 
-    # Test git access from CI runner (for debugging)
-    - echo "Testing git access from CI runner..."
-    - timeout 30 git ls-remote http://10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
+    # Test git access from CI runner with CI_JOB_TOKEN
+    - echo "Testing git access from CI runner with authentication..."
+    - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
 
   script:
     - echo 'Starting deployment...'
     - timeout 60 ansible all -i ansible/inventory.ini -m ping
     - echo "Running Ansible playbook..."
+    # Pass CI_JOB_TOKEN as environment variable to Ansible
+    - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300
     - echo "Verifying deployment..."
     - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
 
   variables:
-    # Make SSH_PRIVATE_KEY available to Ansible tasks
-    ANSIBLE_HOST_KEY_CHECKING: "False"  # Optional: disable host key checking for Ansible
+    ANSIBLE_HOST_KEY_CHECKING: "False"
 
   tags:
     - symfony
