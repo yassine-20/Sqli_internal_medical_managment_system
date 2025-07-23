@@ -1,30 +1,37 @@
-
 deploy:
   stage: deploy
+  timeout: 30m
+
   before_script:
-    # Setup SSH key for Ansible
     - mkdir -p ~/.ssh
-    # Remove any carriage returns that might cause issues
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - chmod 700 ~/.ssh
-
-    # Add server to known hosts (disable strict checking for CI)
     - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
-
-    # Install Ansible if not available
+    - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts  # Add GitLab server to known_hosts
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
 
-    # Debug: Check if key is properly formatted
-    - head -1 ~/.ssh/id_ed25519
-    - tail -1 ~/.ssh/id_ed25519
+    # Enhanced connectivity tests
+    - echo "Testing connections..."
+    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
+    - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"'
+
+    # Test git access from CI runner (for debugging)
+    - echo "Testing git access from CI runner..."
+    - timeout 30 git ls-remote git@10.42.7.100:Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
 
   script:
-    - echo 'Déploiement vers la VM de préproduction via Ansible...'
-    # Test connectivity first with less verbose output
-    - ansible all -i ansible/inventory.ini -m ping
-    # Run the actual deployment
-    - ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v
+    - echo 'Starting deployment...'
+    - timeout 60 ansible all -i ansible/inventory.ini -m ping
+    - echo "Running Ansible playbook..."
+    - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "gitlab_token=$CI_JOB_TOKEN"
+    - echo "Verifying deployment..."
+    - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
+
+  variables:
+    # Make SSH_PRIVATE_KEY available to Ansible tasks
+    ANSIBLE_HOST_KEY_CHECKING: "False"  # Optional: disable host key checking for Ansible
+
   tags:
     - symfony
   only:
