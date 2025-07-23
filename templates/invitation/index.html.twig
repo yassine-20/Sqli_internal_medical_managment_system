@@ -28,21 +28,68 @@
                                 <i class="fas fa-user mr-2"></i>
                                 Nouvelle Invitation
                             </h3>
-                            <div class="card-tools">
+                            {#<div class="card-tools">
                                 <button type="button" class="btn btn-tool" id="add-new-timeslot">
                                     <i class="fa-solid fa-plus"></i> Nouveau créneau
                                 </button>
-                            </div>
+                            </div>#}
                         </div>
                         <div class="card-body">
                             <div class="row">
-                                <div class="col-12">
+                                <div class="col-3">
                                     {{ form_row(form.doctor, {
                                         attr: {class: 'form-control'}
                                     }) }}
                                     {{ form_row(form.collaborator, {
                                         attr: {class: 'form-control'}
                                     }) }}
+
+                                    <div id="external-events">
+                                        <div class="fc-event fc-h-event fc-daygrid-event mb-3 mt-3 fc-daygrid-block-event">
+                                            <span class="fc-event-main">VISITE ANNUELLE</span>
+                                        </div>
+                                        <div class="fc-event fc-h-event fc-daygrid-event mb-3 mt-3 fc-daygrid-block-event">
+                                            <span class="fc-event-main">VISITE SPONTANÉE</span>
+                                        </div>
+                                        <div class="fc-event fc-h-event fc-daygrid-event mb-3 mt-3 fc-daygrid-block-event">
+                                            <span class="fc-event-main">VISITE D'EMBAUCHE</span>
+                                        </div>
+                                        <div class="fc-event fc-h-event fc-daygrid-event mb-3 mt-3 fc-daygrid-block-event">
+                                            <span class="fc-event-main">ABSENCE PROLONGÉE</span>
+                                        </div>
+                                        <div class="fc-event fc-h-event fc-daygrid-event mb-3 mt-3 fc-daygrid-block-event">
+                                            <span class="fc-event-main">CONGÉ MATERNITÉ</span>
+                                        </div>
+                                        <div class="fc-event fc-h-event fc-daygrid-event mb-3 mt-3 fc-daygrid-block-event">
+                                            <span class="fc-event-main">ACCIDENT DE TRAVAIL</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-9">
+                                    <section class="content">
+                                        <div class="container-fluid">
+                                            <button type="button" class="btn btn-primary" id="populate-events">
+                                                <i class="fas fa-save mr-1"></i> Enregistrer
+                                            </button>
+
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="card card-primary">
+                                                        <div class="card-header">
+                                                            <h3 class="card-title">
+                                                                <i class="fas fa-calendar-alt mr-2"></i>
+                                                                Rendez-vous Médicaux - {{ "now"|date("Y") }}
+                                                            </h3>
+                                                        </div>
+                                                        <div class="card-body p-0">
+                                                            <div id="calendar"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
                                 </div>
                             </div>
                             <div class="row">
@@ -113,55 +160,9 @@
     {{ parent() }}
     <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
     <script src="https://unpkg.com/bootstrap-datepicker@1.9.0/dist/js/bootstrap-datepicker.min.js"></script>
-    <script>
-        $(function () {
-            $('#visit-timeSlots-container').on('click', 'button.btn-delete', function () {
-                $(this).parents('.time-slot-item').remove();
-            });
-
-            $('#add-new-timeslot').on('click', function () {
-                const collectionHolder = $('#visit-timeSlots-container');
-
-                let tbody = collectionHolder.find('.time-slots-items'),
-                    prototype = collectionHolder.attr('data-prototype'),
-                    index = collectionHolder.attr('data-index');
-
-                prototype = prototype.replace(/__name__/g, collectionHolder.attr('data-index'));
-
-                tbody.append(prototype);
-
-                collectionHolder.attr('data-index', ++index);
-
-                $('[data-mask]').inputmask()
-
-                callDatepicker('.datepicker')
-            });
-
-            callDatepicker('.datepicker')
-
-            $('.datepicker').on('changeDate', function (e) {
-                console.log('Date sélectionnée:', $(this).val());
-            });
-
-            function callDatepicker(selector) {
-                $(selector).datepicker({
-                    format: 'yyyy-mm-dd',
-                    startDate: new Date(),
-                    todayHighlight: true,
-                    orientation: 'bottom',
-                });
-            }
-        }())
-    </script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js"></script>
+    <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/events/events.js') }}"></script>
 {% endblock costum_javascripts %}
-{% block stylesheets %}
-    {{ parent() }}
-    <link id="bs-css"
-          href="https://netdna.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
-          rel="stylesheet"
-    />
-    <link id="bsdp-css"
-          href="https://unpkg.com/bootstrap-datepicker@1.9.0/dist/css/bootstrap-datepicker3.min.css"
-          rel="stylesheet"
-    />
-{% endblock %}
