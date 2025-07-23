@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\User\Query\Collection\Handler;
 
 use App\Service\Ldap\LdapCacheService;
@@ -20,13 +22,8 @@ class GetSegregatedUsersQueryHandlerDecorator implements GetSegregatedUsersHandl
 
     public function handle(GetSegregatedUsersQueryInterface $query): array
     {
-        $key = $this->getCacheKey('ldap_group', $query->getGroupName());
+        $key = 'ldap_group_'.$query->getGroupName();
 
         return $this->ldapCacheService->get($key, fn () => $this->innerHandler->handle($query));
-    }
-
-    private function getCacheKey(string $prefix, string $identifier): string
-    {
-        return sprintf('%s_%s', $prefix, $identifier);
     }
 }

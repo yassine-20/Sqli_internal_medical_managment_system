@@ -4,7 +4,9 @@ namespace App\Profile\Query\Handler;
 
 use App\Profile\Query\ProfileQueryInterface;
 use App\Service\UserDataProvider;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias]
 readonly class DefaultProfileQueryHandler implements ProfileQueryHandlerInterface
 {
     public function __construct(private UserDataProvider $userProvider)
@@ -15,4 +17,4 @@ readonly class DefaultProfileQueryHandler implements ProfileQueryHandlerInterfac
     {
         return $this->userProvider->getUserByIdentifier($query->getUserIdentifier());
     }
-}   
+}

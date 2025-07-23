@@ -52,14 +52,6 @@ services:
                     protocol_version: 3
                     referrals: false
 
-    
-    App\Service\UserDataProviderInterface: '@App\Service\UserDataProvider'
-
-    
-    App\File\Uploader:
-        arguments:
-            $storage: '@default.storage'
-
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
@@ -68,5 +60,5 @@ services:
         arguments:
             $storage: '@default.storage'
 
-     # Lier l'interface au décorateur comme service principal
+    
     App\User\Query\Collection\GetSegregatedUsersHandlerInterface: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator'

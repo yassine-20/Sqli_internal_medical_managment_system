@@ -1,12 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\User\Query\Collection\Handler;
 
 use App\DTO\User;
 use App\Security\Ldap\LdapEntryProviderInterface;
 use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
 use App\User\Query\Collection\GetSegregatedUsersQueryInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias]
 class GetSegregatedUsersQueryHandler implements GetSegregatedUsersHandlerInterface
 {
     public function __construct(
