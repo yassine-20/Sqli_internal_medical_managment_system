@@ -68,7 +68,7 @@
       git:
         repo: "{{ git_repo }}"
         dest: "{{ project_path }}"
-        version: main
+        version: test-push
         force: yes
       become_user: www-data
       environment:
