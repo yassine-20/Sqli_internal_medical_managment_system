@@ -14,8 +14,9 @@ class GetSegregatedUsersQueryHandlerDecorator implements GetSegregatedUsersHandl
     public function __construct(
         #[AutowireDecorated]
         private GetSegregatedUsersHandlerInterface $innerHandler,
-        private LdapCacheService $ldapCacheService
-    ) {}
+        private LdapCacheService $ldapCacheService,
+    ) {
+    }
 
     public function handle(GetSegregatedUsersQueryInterface $query): array
     {

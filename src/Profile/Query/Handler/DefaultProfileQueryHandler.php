@@ -15,4 +15,4 @@ readonly class DefaultProfileQueryHandler implements ProfileQueryHandlerInterfac
     {
         return $this->userProvider->getUserByIdentifier($query->getUserIdentifier());
     }
-}
+}   
