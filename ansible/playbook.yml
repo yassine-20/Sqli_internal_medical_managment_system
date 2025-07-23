@@ -70,7 +70,6 @@
         dest: "{{ project_path }}"
         version: main
         force: yes
-        timeout: 300
       become_user: www-data
       environment:
         HOME: /var/www
