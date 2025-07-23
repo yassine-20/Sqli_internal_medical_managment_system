@@ -1,35 +1,28 @@
 deploy:
   stage: deploy
+  timeout: 30m
+  
   before_script:
-    # Setup SSH key for Ansible
     - mkdir -p ~/.ssh
-    # Remove any carriage returns that might cause issues
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - chmod 700 ~/.ssh
-
-    # Add server to known hosts (disable strict checking for CI)
     - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
-
-    # Install Ansible if not available
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
-
-    # Debug: Check if key is properly formatted
-    - echo "Checking SSH key format..."
-    - head -1 ~/.ssh/id_ed25519
-    - tail -1 ~/.ssh/id_ed25519
     
-    # Debug: Test SSH connection directly before using Ansible
-    - echo "Testing direct SSH connection..."
-    - ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH connection successful - $(whoami)@$(hostname)"'
+    # Quick connectivity tests
+    - echo "Testing connections..."
+    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server check completed"
+    - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"'
 
   script:
-    - echo 'Déploiement vers la VM de préproduction via Ansible...'
-    # Test connectivity first with Ansible ping
-    - echo "Testing Ansible connectivity..."
-    - ansible all -i ansible/inventory.ini -m ping -vv
-    # Run the actual deployment
-    - ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v
+    - echo 'Starting deployment...'
+    - timeout 60 ansible all -i ansible/inventory.ini -m ping
+    - echo "Running Ansible playbook..."
+    - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300
+    - echo "Verifying deployment..."
+    - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
+    
   tags:
     - symfony
   only:
