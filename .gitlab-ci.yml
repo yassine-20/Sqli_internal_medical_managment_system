@@ -24,7 +24,7 @@ deploy:
     - echo 'Starting deployment...'
     - timeout 60 ansible all -i ansible/inventory.ini -m ping
     - echo "Running Ansible playbook..."
-    - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "gitlab_token=$CI_JOB_TOKEN"
+    - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300
     - echo "Verifying deployment..."
     - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
 
