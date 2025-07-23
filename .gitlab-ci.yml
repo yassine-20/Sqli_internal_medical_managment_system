@@ -3,17 +3,33 @@ deploy:
   before_script:
     # Setup SSH key for Ansible
     - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+    # Remove any carriage returns that might cause issues
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
+    - chmod 700 ~/.ssh
+
+    # Add server to known hosts (disable strict checking for CI)
     - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
+
     # Install Ansible if not available
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
+
+    # Debug: Check if key is properly formatted
+    - echo "Checking SSH key format..."
+    - head -1 ~/.ssh/id_ed25519
+    - tail -1 ~/.ssh/id_ed25519
+    
+    # Debug: Test SSH connection directly before using Ansible
+    - echo "Testing direct SSH connection..."
+    - ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH connection successful - $(whoami)@$(hostname)"'
+
   script:
     - echo 'Déploiement vers la VM de préproduction via Ansible...'
-    # Test connectivity first
-    - ansible all -i ansible/inventory.ini -m ping -vvv
+    # Test connectivity first with Ansible ping
+    - echo "Testing Ansible connectivity..."
+    - ansible all -i ansible/inventory.ini -m ping -vv
     # Run the actual deployment
-    - ansible-playbook -vvv -i ansible/inventory.ini ansible/playbook.yml
+    - ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v
   tags:
     - symfony
   only:
