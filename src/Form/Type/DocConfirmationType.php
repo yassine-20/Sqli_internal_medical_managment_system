@@ -3,12 +3,12 @@
 namespace App\Form\Type;
 
 use App\Entity\TimeSlot;
+use App\Validator\Constraints\RequireDeclineReasonIfDeclined;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use App\Validator\Constraints\RequireDeclineReasonIfDeclined;
 
 class DocConfirmationType extends AbstractType
 {
@@ -21,7 +21,7 @@ class DocConfirmationType extends AbstractType
             ])
             ->add('decline_reason', TextareaType::class, [
                 'label' => 'Raison du refus (obligatoire si refus)',
-                'required' => false, 
+                'required' => false,
                 'constraints' => [
                     new RequireDeclineReasonIfDeclined(),
                 ],

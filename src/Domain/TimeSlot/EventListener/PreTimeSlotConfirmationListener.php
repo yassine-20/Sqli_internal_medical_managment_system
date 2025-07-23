@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\TimeSlot\EventListener;
 
-use App\Domain\TimeSlot\Event\PreTimeSlotConfirmedEvent ;
+use App\Domain\TimeSlot\Event\PreTimeSlotConfirmedEvent;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 class PreTimeSlotConfirmationListener

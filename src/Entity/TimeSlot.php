@@ -35,9 +35,13 @@ class TimeSlot
     #[Map(target: 'fromTime')]
     private ?\DateTime $startTime = null;
 
+    #[ORM\Column(type: Types::INTEGER, nullable: true)]
+    #[Map(if: false)]
+    private ?int $duration = null;
+
     #[ORM\Column(type: Types::TIME_MUTABLE)]
     #[Map(if: false)]
-    #[Assert\NotNull, Assert\NotBlank(), Assert\Type('DateTime')]
+    #[Assert\Type('DateTime')]
     #[Map(target: 'endTime')]
     #[Map(target: 'toTime')]
     private ?\DateTime $endTime = null;
@@ -83,6 +87,18 @@ class TimeSlot
     public function setStartTime(\DateTime $time): static
     {
         $this->startTime = $time;
+
+        return $this;
+    }
+
+    public function getDuration(): ?int
+    {
+        return $this->duration;
+    }
+
+    public function setDuration(?int $duration): static
+    {
+        $this->duration = $duration;
 
         return $this;
     }
