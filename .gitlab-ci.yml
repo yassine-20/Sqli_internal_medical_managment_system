@@ -1,4 +1,3 @@
-
 deploy:
   stage: deploy
   before_script:
@@ -16,13 +15,19 @@ deploy:
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
 
     # Debug: Check if key is properly formatted
+    - echo "Checking SSH key format..."
     - head -1 ~/.ssh/id_ed25519
     - tail -1 ~/.ssh/id_ed25519
+    
+    # Debug: Test SSH connection directly before using Ansible
+    - echo "Testing direct SSH connection..."
+    - ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH connection successful - $(whoami)@$(hostname)"'
 
   script:
     - echo 'Déploiement vers la VM de préproduction via Ansible...'
-    # Test connectivity first with less verbose output
-    - ansible all -i ansible/inventory.ini -m ping
+    # Test connectivity first with Ansible ping
+    - echo "Testing Ansible connectivity..."
+    - ansible all -i ansible/inventory.ini -m ping -vv
     # Run the actual deployment
     - ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v
   tags:
