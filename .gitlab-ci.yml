@@ -18,7 +18,7 @@ deploy:
 
     # Test git access from CI runner (for debugging)
     - echo "Testing git access from CI runner..."
-    - timeout 30 git ls-remote git@10.42.7.100:Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
+    - timeout 30 git ls-remote http://10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
 
   script:
     - echo 'Starting deployment...'
@@ -30,7 +30,7 @@ deploy:
 
   variables:
     # Make SSH_PRIVATE_KEY available to Ansible tasks
-    ANSIBLE_HOST_KEY_CHECKING: "Faalse"  # Optional: disable host key checking for Ansible
+    ANSIBLE_HOST_KEY_CHECKING: "False"  # Optional: disable host key checking for Ansible
 
   tags:
     - symfony
