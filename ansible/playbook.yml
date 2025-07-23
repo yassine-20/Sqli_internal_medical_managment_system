@@ -4,7 +4,10 @@
   become: yes
   vars:
     project_path: /var/www/internal_medical_managment_system
-    git_repo: 'http://10.42.7.100/Ytbibi/internal_medical_managment_system.git'
+    # Option 1: Use SSH (recommended)
+    git_repo: 'git@10.42.7.100:Ytbibi/internal_medical_managment_system.git'
+    # Option 2: Use HTTP with token (uncomment if using HTTP)
+    # git_repo: 'http://gitlab-ci-token:{{ gitlab_token }}@10.42.7.100/Ytbibi/internal_medical_managment_system.git'
 
   tasks:
     - name: Test connectivity to GitLab server
@@ -47,12 +50,41 @@
         group: www-data
         mode: '0755'
 
-    - name: Test git access to repository
+    # SSH Key Setup for Git (if using SSH)
+    - name: Ensure .ssh directory exists for www-data
+      file:
+        path: /var/www/.ssh
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0700'
+      when: "'git@' in git_repo"
+
+    - name: Copy SSH key for git access
+      copy:
+        content: "{{ lookup('env', 'SSH_PRIVATE_KEY') }}"
+        dest: /var/www/.ssh/id_ed25519
+        owner: www-data
+        group: www-data
+        mode: '0600'
+      when: "'git@' in git_repo"
+
+    - name: Add GitLab server to known_hosts for www-data
+      shell: |
+        ssh-keyscan -H 10.42.7.100 >> /var/www/.ssh/known_hosts
+        chown www-data:www-data /var/www/.ssh/known_hosts
+      when: "'git@' in git_repo"
+
+    - name: Test git access to repository with better error handling
       shell: |
         timeout 30 git ls-remote {{ git_repo }} HEAD
       register: git_test
       failed_when: git_test.rc != 0
       become_user: www-data
+      environment:
+        HOME: /var/www
+      retries: 2
+      delay: 5
 
     - name: Clone project repo with timeout
       git:
@@ -61,7 +93,10 @@
         version: main
         force: yes
         timeout: 300
+        key_file: "{{ '/var/www/.ssh/id_ed25519' if 'git@' in git_repo else omit }}"
       become_user: www-data
+      environment:
+        HOME: /var/www
       register: git_clone_result
       retries: 3
       delay: 10
