@@ -103,7 +103,7 @@ sonar_analysis:
     # Run with minimal analysis (PHP only initially)
     - |
       sonar-scanner \
-        -Dsonar.projectKey=Sqli_internalmedical_managment_system \
+        -Dsonar.projectKey=Sqli_internal_medical_managment_system \
         -Dsonar.sources=. \
         -Dsonar.host.url=http://10.42.7.100:9000 \
         -Dsonar.token=$SONAR_TOKEN \
