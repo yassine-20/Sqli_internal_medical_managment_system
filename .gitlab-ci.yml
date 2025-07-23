@@ -50,18 +50,13 @@ deploy:
     
     # Run the deployment with comprehensive timeouts and error handling
     - echo "Starting deployment with timeouts..."
-    - |
-      timeout 2400 ansible-playbook \
-        -i ansible/inventory.ini \
-        ansible/playbook.yml \
-        -v \
-        --timeout=300 \
-        --ssh-extra-args="-o ConnectTimeout=10 -o ServerAliveInterval=60 -o ServerAliveCountMax=3" \
-        || {
-          echo "Deployment failed or timed out. Checking target server status..."
-          timeout 30 ansible all -i ansible/inventory.ini -m shell -a "ps aux | grep -E '(git|composer)' | grep -v grep || echo 'No hanging processes'" -v
-          exit 1
-        }
+    - >
+      timeout 2400 ansible-playbook
+      -i ansible/inventory.ini
+      ansible/playbook.yml
+      -v
+      --timeout=300
+      --ssh-extra-args="-o ConnectTimeout=10 -o ServerAliveInterval=60 -o ServerAliveCountMax=3"
     
     # Verify deployment success
     - echo "Verifying deployment..."
