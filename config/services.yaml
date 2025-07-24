@@ -20,6 +20,7 @@ parameters:
 
     app.files.allowed_file_size: '2M'
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+    app.cache.ttl: 3600
 
 services:
     # default configuration for services in *this* file
@@ -37,7 +38,8 @@ services:
             - '../src/ValueObject/'
             - '../src/DTO/'
             - '../src/Kernel.php'
-    
+
+    # Configuration du service LDAP
     Symfony\Component\Ldap\Ldap:
         arguments: [ '@Symfony\Component\Ldap\Adapter\ExtLdap\Adapter' ]
         tags:
@@ -50,6 +52,7 @@ services:
                 options:
                     protocol_version: 3
                     referrals: false
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
         # Bind interface to implementation to fix autowiring error
@@ -57,3 +60,8 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
+
+    app.cache.apcu:
+        parent: 'cache.adapter.apcu'
+        arguments:
+            $defaultLifetime: '%app.cache.ttl%'
