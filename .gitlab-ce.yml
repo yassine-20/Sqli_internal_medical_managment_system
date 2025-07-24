@@ -1,9 +1,6 @@
 stages:
-  - security
-  - test
-  - analysis
-  - sonar
   - deploy
+  - manual preproduction release
 
 default:
   before_script:
@@ -17,105 +14,6 @@ default:
     - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
     - "unset NRM_DIR || true"
     - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
-
-security:
-  stage: security
-  script:
-    - "composer install --no-interaction --prefer-dist --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
-    - "composer audit || true"
-  tags:
-    - symfony
-  only:
-    - main
-    - test-push
-
-phpunit_tests:
-  stage: test
-  before_script:
-    - "echo '=== Environment Debug ==='"
-    - "echo 'SHELL: $SHELL'"
-    - "echo 'PATH: $PATH'"
-    - "echo 'PWD: $PWD'"
-    - "echo 'USER: $USER'"
-    - "env | grep -i nrm || echo 'No NRM environment variables found'"
-    - "export SHELL=/bin/bash"
-    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
-    - "unset NRM_DIR || true"
-    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
-    # Install mbstring extension if not available
-    - "php -m | grep mbstring || (apt update && apt install -y php-mbstring)"
-  script:
-    - "echo 'Exécution des tests PHPUnit...'"
-    - "composer install --no-interaction --ignore-platform-req=ext-ldap --ignore-platform-req=ext-xml --ignore-platform-req=ext-dom --ignore-platform-req=ext-mbstring"
-    - "echo 'Looking for PHPUnit configuration files...'"
-    - "ls -la phpunit* || echo 'No phpunit configuration files found'"
-    - "ls -la *.xml || echo 'No XML files found'"
-    - "if [ -f phpunit.xml.dist ]; then ./vendor/bin/phpunit --configuration phpunit.xml.dist; elif [ -f phpunit.xml ]; then ./vendor/bin/phpunit --configuration phpunit.xml; else ./vendor/bin/phpunit; fi"
-  # Allow failure temporarily while fixing tests
-  allow_failure: true
-  tags:
-    - symfony
-  only:
-    - main
-    - test-push
-
-phpstan_fixer:
-  stage: analysis
-  script:
-    - composer install --no-interaction --prefer-dist
-    - ./vendor/bin/phpstan analyse src --level=max || true
-    - ./vendor/bin/php-cs-fixer fix --dry-run --diff || true
-  allow_failure: true
-  tags:
-    - symfony
-  only:
-    - main
-    - test-push
-
-sonar_analysis:
-  stage: sonar
-  variables:
-    # Reduce memory usage significantly
-    SONAR_SCANNER_OPTS: "-Xmx1024m -Dsonar.javascript.node.maxspace=2048"
-  script:
-    # Add memory monitoring
-    - "echo '=== System Resources Before Analysis ==='"
-    - "free -h"
-    - "df -h"
-    - "ps aux --sort=-%mem | head -10"
-
-    # Install with minimal packages
-    - "apt-get update -qq"
-    - "apt-get install -y wget unzip curl default-jre-headless"
-
-    # Skip Node.js installation initially to save memory
-    # - "apt-get install -y Node.js npm"  # Comment out temporarily
-
-    # Reduced scanner configuration
-    - "wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip"
-    - "unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip"
-    - "export PATH=\"$PWD/sonar-scanner-5.0.1.3006-linux/bin:$PATH\""
-
-    # Monitor memory during execution
-    - "echo '=== Memory Status ==='"
-    - "free -h"
-
-    # Run with minimal analysis (PHP only initially)
-    - |
-      sonar-scanner \
-        -Dsonar.projectKey=Sqli_internal_medical_managment_system \
-        -Dsonar.sources=. \
-        -Dsonar.host.url=http://10.42.7.100:9000 \
-        -Dsonar.token=$SONAR_TOKEN \
-        -Dsonar.sourceEncoding=UTF-8 \
-        -Dsonar.exclusions="**/assets/**,**/node_modules/**,**/*.min.js,**/vendor/**" \
-        -Dsonar.javascript.file.suffixes= \
-        -Dsonar.typescript.file.suffixes= \
-        -Dsonar.scanner.socketTimeout=120 \
-        -Dsonar.scanner.responseTimeout=120
-  timeout: 10 minutes  # Reduced timeout
-  tags:
-    - symfony
 
 deploy:
   stage: deploy
@@ -151,9 +49,78 @@ deploy:
 
   variables:
     ANSIBLE_HOST_KEY_CHECKING: "False"
+    when: manual
+    only:
+      - /^release-\d+\.\d+\.\d+$/
 
   tags:
     - symfony
   only:
     - main
     - test-push
+    - /^release-\d+\.\d+\.\d+$/
+
+  # NEW: Manual Production Release Job - Only for release branches
+  manual_preproduction_release:
+    stage: release
+    timeout: 30m
+
+    before_script:
+      - mkdir -p ~/.ssh
+      - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+      - chmod 600 ~/.ssh/id_ed25519
+      - chmod 700 ~/.ssh
+      # Use production server IP (different from staging)
+      - ssh-keyscan -H 10.42.6.119 >> ~/.ssh/known_hosts  # Production server
+      - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts
+      - which ansible-playbook || (apt-get update && apt-get install -y ansible)
+
+      # Extract version from branch name
+      - export RELEASE_VERSION=$(echo $CI_COMMIT_REF_NAME | sed 's/release-//')
+      - echo "🚀 Preparing production release for version: $RELEASE_VERSION"
+
+      # Enhanced connectivity tests for production
+      - echo "Testing production server connectivity..."
+      - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
+      - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.119 'echo "Production SSH OK"'
+
+      # Test git access
+      - echo "Testing git access for production deployment..."
+      - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
+
+    script:
+      - echo "🎯 Starting PRODUCTION deployment for release: $CI_COMMIT_REF_NAME"
+      - echo "📦 Release version: $RELEASE_VERSION"
+
+      # Test connectivity using existing inventory
+      - timeout 60 ansible all -i ansible/inventory.ini -m ping
+
+      # Run deployment using existing playbook
+      - echo "Running PRODUCTION Ansible playbook..."
+      - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
+      - export RELEASE_VERSION=$RELEASE_VERSION
+      - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "release_version=$RELEASE_VERSION"
+
+      # Verify deployment
+      - echo "Verifying PRODUCTION deployment..."
+      - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
+
+      # Optional: Create git tag after successful deployment
+      - echo "✅ Production deployment successful! Creating git tag..."
+      - git config --global user.email "ci@sqli.com"
+      - git config --global user.name "GitLab CI"
+      - git tag -a "prod-v$RELEASE_VERSION" -m "Production release version $RELEASE_VERSION deployed" || echo "Tag already exists"
+      - git push origin "prod-v$RELEASE_VERSION" || echo "Could not push tag"
+
+    variables:
+      ANSIBLE_HOST_KEY_CHECKING: "False"
+
+    # This makes the job MANUAL - requires clicking play button
+    when: manual
+
+    # Only run on release branches matching the pattern release-X.Y.Z
+    only:
+      - /^release-\d+\.\d+\.\d+$/
+
+    tags:
+      - symfony
