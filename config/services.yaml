@@ -20,6 +20,7 @@ parameters:
 
     app.files.allowed_file_size: '2M'
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+    app.cache.ttl: 3600
 
 services:
     # default configuration for services in *this* file
@@ -60,5 +61,7 @@ services:
         arguments:
             $storage: '@default.storage'
 
-    
-    App\User\Query\Collection\GetSegregatedUsersHandlerInterface: '@App\User\Query\Collection\Handler\GetSegregatedUsersQueryHandlerDecorator'
+    app.cache.apcu:
+        parent: 'cache.adapter.apcu'
+        arguments:
+            $defaultLifetime: '%app.cache.ttl%'

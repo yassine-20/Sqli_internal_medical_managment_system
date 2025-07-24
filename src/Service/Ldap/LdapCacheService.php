@@ -2,12 +2,13 @@
 
 namespace App\Service\Ldap;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;
 
 class LdapCacheService
 {
     public function __construct(
-        #[Autowire(service: 'cache.adapter.apcu')]
+        #[Autowire(service: 'app.cache.apcu')]
         private CacheInterface $ldapCache,
     ) {
     }

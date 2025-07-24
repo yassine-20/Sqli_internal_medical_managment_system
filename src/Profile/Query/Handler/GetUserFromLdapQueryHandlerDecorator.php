@@ -2,13 +2,14 @@
 
 namespace App\Profile\Query\Handler;
 
+use App\DTO\User as UserDTO;
 use App\Profile\Query\ProfileQueryInterface;
 use App\Service\Ldap\LdapCacheService;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 
-#[AsDecorator(decorates: DefaultProfileQueryHandler::class)]
-class DefaultProfileQueryHandlerDecorator implements ProfileQueryHandlerInterface
+#[AsDecorator(decorates: GetUserFromLdapQueryHandler::class)]
+class GetUserFromLdapQueryHandlerDecorator implements ProfileQueryHandlerInterface
 {
     public function __construct(
         #[AutowireDecorated]
@@ -17,7 +18,7 @@ class DefaultProfileQueryHandlerDecorator implements ProfileQueryHandlerInterfac
     ) {
     }
 
-    public function handle(ProfileQueryInterface $query): mixed
+    public function handle(ProfileQueryInterface $query): UserDTO
     {
         $key = 'ldap_user_'.$query->getUserIdentifier();
 
