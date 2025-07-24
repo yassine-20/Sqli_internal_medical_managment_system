@@ -62,6 +62,7 @@ final class InvitationController extends AbstractController
         Invitation $invitation,
         Request $request,
         EntityManagerInterface $entityManager,
+        UpdateInvitationCommand $updateInvitationCommand,
     ): Response {
         if (!$invitation->isEditable()) {
             $this->addFlash('error', 'Cette invitation ne peut pas être modifiée.');
@@ -73,7 +74,7 @@ final class InvitationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->handler->handle(new UpdateInvitationCommand($entityManager), $invitation);
+            $this->handler->handle($updateInvitationCommand, $invitation);
             $this->addFlash('success', 'Invitation modifiée avec succès.');
 
             return $this->redirectToRoute('app.invitation.list');
