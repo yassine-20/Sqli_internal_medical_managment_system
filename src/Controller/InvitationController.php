@@ -4,9 +4,14 @@ namespace App\Controller;
 
 use App\Domain\Invitation\Command\CreateInvitationCommand;
 use App\Domain\Invitation\Command\Handler\InvitationCommandHandlerInterface;
+use App\Domain\Invitation\Command\UpdateInvitationCommand;
 use App\Entity\Invitation;
 use App\Form\Type\InvitationType;
+use App\Invitation\Query\Collection\GetAllInvitationsQuery;
+use App\Invitation\Query\Collection\Handler\InvitationCollectionQueryHandlerInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -37,6 +42,47 @@ final class InvitationController extends AbstractController
 
         return $this->render('invitation/index.html.twig', [
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/list', name: 'list')]
+    public function listInvitations(
+        #[Autowire(service: \App\Invitation\Query\Collection\Handler\GetAllInvitationsQueryHandler::class)]
+        InvitationCollectionQueryHandlerInterface $handler,
+    ): Response {
+        $invitations = $handler->handle(new GetAllInvitationsQuery());
+
+        return $this->render('invitation/list.html.twig', [
+            'invitations' => $invitations,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'edit')]
+    public function edit(
+        Invitation $invitation,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UpdateInvitationCommand $updateInvitationCommand,
+    ): Response {
+        if (!$invitation->isEditable()) {
+            $this->addFlash('error', 'Cette invitation ne peut pas être modifiée.');
+
+            return $this->redirectToRoute('app.invitation.list');
+        }
+
+        $form = $this->createForm(InvitationType::class, $invitation);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->handler->handle($updateInvitationCommand, $invitation);
+            $this->addFlash('success', 'Invitation modifiée avec succès.');
+
+            return $this->redirectToRoute('app.invitation.list');
+        }
+
+        return $this->render('invitation/edit.html.twig', [
+            'form' => $form->createView(),
+            'invitation' => $invitation,
         ]);
     }
 }
