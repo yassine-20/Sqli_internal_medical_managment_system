@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Invitation\Query;
+namespace App\Domain\Invitation\Query;
 
 class GetUnconfirmedInvitationsQuery
 {

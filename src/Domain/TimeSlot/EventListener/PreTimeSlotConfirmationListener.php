@@ -11,7 +11,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 class PreTimeSlotConfirmationListener
 {
     #[AsEventListener(priority: 100, event: 'app.invitation.event.before_decline')]
-    public function declineTimeslotByDoctor(PreTimeSlotDeclineEvent $event): void
+    public function declineTimeSlotByDoctor(PreTimeSlotDeclineEvent $event): void
     {
         $timeSlot = $event->getTimeSlot();
         $timeSlot->setConfirmedByDoctor(false);

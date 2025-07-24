@@ -28,24 +28,20 @@ class InvitationRepository extends ServiceEntityRepository
     // looks for unconfirmed invites by either collab or doctor
     public function findPendingForReminder(string $reminderType, \DateTimeImmutable $threshold): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = $this->createQueryBuilder('i')
+            ->join('i.timeSlots', 't');
 
         if ('collaborator' === $reminderType) {
-            // Find invitations where collaborator has NOT confirmed yet
-            $qb->andWhere('i.collaboratorConfirmedAt IS NULL')
-                // And the invitation was created before the threshold
+            $qb->andWhere('t.confirmedByCollaborator IS NULL OR t.confirmedByCollaborator = false')
                 ->andWhere('i.createdAt <= :threshold');
         } elseif ('doctor' === $reminderType) {
-            // Find invitations where collaborator HAS confirmed, but doctor has NOT
-            $qb->andWhere('i.collaboratorConfirmedAt IS NOT NULL')
-                ->andWhere('i.doctorConfirmedAt IS NULL')
-                // And the collaborator confirmed (collaboratorConfirmedAt) before the threshold
-                ->andWhere('i.collaboratorConfirmedAt <= :threshold');
+            $qb->andWhere('t.confirmedByCollaborator = true')
+                ->andWhere('t.confirmedByDoctor IS NULL OR t.confirmedByDoctor = false')
+                ->andWhere('i.createdAt <= :threshold');
         } else {
             throw new \InvalidArgumentException('Invalid reminder type provided.');
         }
 
-        // Only send if no reminder has been sent yet, or if the last reminder was sent before the threshold
         $qb->andWhere('i.lastReminderSentAt IS NULL OR i.lastReminderSentAt <= :threshold')
             ->setParameter('threshold', $threshold);
 

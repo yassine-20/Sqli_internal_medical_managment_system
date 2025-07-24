@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\TimeSlot\Command;
 
 use App\Domain\Invitation\Event\TimeSlotCreatedEvent;
+use App\Domain\TimeSlot\Event\PostTimeSlotConfirmedEvent;
 use App\DTO\Invitation as InvitationDTO;
 use App\DTO\TimeSlot as TimeSlotDTO;
 use App\Entity\TimeSlot;
@@ -24,6 +25,10 @@ class ConfirmTimeSlotByCollaboratorCommand implements ConfirmTimeSlotCommandInte
     public function execute(TimeSlot $timeSlot): void
     {
         $timeSlot->setConfirmedByCollaborator(true);
+
+        $event = new PostTimeSlotConfirmedEvent($timeSlot);
+        $this->dispatcher->dispatch($event, 'app.invitation.event.after_confirm_by_collab');
+
         $this->entityManager->flush();
 
         $this->doDispatchDoctorConfirmationEvent($timeSlot);
