@@ -57,7 +57,3 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
-
-    App\Invitation\EventListener\SendInvitationReminderListener:
-        tags:
-            - { name: 'kernel.event_listener', event: 'App\Invitation\Event\InvitationReminderEvent' }

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Invitation\Query\Handler;
+namespace App\Domain\Invitation\Query\Handler;
 
-use App\Invitation\Query\GetUnconfirmedInvitationsQuery;
+use App\Domain\Invitation\Query\GetUnconfirmedInvitationsQuery;
 
 interface GetUnconfirmedInvitationsHandlerInterface
 {

@@ -2,13 +2,14 @@
 
 namespace App\Command;
 
-use App\Invitation\Event\InvitationReminderEvent;
-use App\Invitation\Query\GetUnconfirmedInvitationsQuery;
-use App\Invitation\Query\Handler\GetUnconfirmedInvitationsHandler;
-use App\Invitation\Query\Handler\GetUnconfirmedInvitationsHandlerInterface;
-use App\Mapper\InvitationMapper;
+use App\Domain\Invitation\Event\InvitationReminderEvent;
+use App\Domain\Invitation\Query\GetTimeSlotByInvitationIdQuery;
+use App\Domain\Invitation\Query\GetUnconfirmedInvitationsQuery;
+use App\Domain\Invitation\Query\Handler\GetTimeSlotByInvitationIdHandler;
+use App\Domain\Invitation\Query\Handler\GetTimeSlotByInvitationIdInterface;
+use App\Domain\Invitation\Query\Handler\GetUnconfirmedInvitationsHandler;
+use App\Domain\Invitation\Query\Handler\GetUnconfirmedInvitationsHandlerInterface;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -21,21 +22,21 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 )]
 class SendInvitationRemindersCommand extends Command
 {
-    // time passed for invitation before sending reminder
-    // private const REMINDER_INTERVAL_HOURS = 1/60; // NOTE : testing
-
-    private GetUnconfirmedInvitationsHandlerInterface $handler;
+    private GetUnconfirmedInvitationsHandlerInterface $invitationHandler;
+    private GetTimeSlotByInvitationIdInterface $timeSlotHandler;
 
     public function __construct(
-        #[Autowire(service: GetUnconfirmedInvitationsHandler::class)] GetUnconfirmedInvitationsHandlerInterface $handler,
-        private EntityManagerInterface $entityManager,
-        private EventDispatcherInterface $eventDispatcher,
-        private InvitationMapper $invitationMapper,
+        #[Autowire(service: GetUnconfirmedInvitationsHandler::class)] GetUnconfirmedInvitationsHandlerInterface $invitationHandler,
+        #[Autowire(service: GetTimeSlotByInvitationIdHandler::class)] GetTimeSlotByInvitationIdInterface $timeSlotHandler,
+        private readonly EntityManagerInterface $entityManager,
         #[Autowire(env: 'REMINDER_INTERVAL_HOURS')] private string $reminder_interval_hours,
     ) {
         parent::__construct();
-        $this->handler = $handler;
-        $this->reminder_interval_hours = 1 / 60; // TODO : Remove this line, just for testing !!!!!!!!
+        $this->invitationHandler = $invitationHandler;
+        $this->timeSlotHandler = $timeSlotHandler;
+
+        // time passed for invitation before sending reminder
+        $this->reminder_interval_hours = 1 / 60; // TODO : Remove this line, just for testing (to make reminder logic send in 1mn without confirmation) !!!!!!!!
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -44,42 +45,35 @@ class SendInvitationRemindersCommand extends Command
         $reminderInterval = $now->modify(sprintf('-%d hours', $this->reminder_interval_hours));
 
         // findd invitations pending collaborator confirmation
-        $collaboratorPendingInvitations = $this->handler->handle(
+        $collaboratorPendingInvitations = $this->invitationHandler->handle(
             new GetUnconfirmedInvitationsQuery(
                 InvitationReminderEvent::TYPE_COLLABORATOR,
                 $reminderInterval)
         );
 
-        foreach ($collaboratorPendingInvitations as $invitation) {
-            $output->writeln(sprintf('Sending collaborator reminder for Invitation ID: %d', $invitation->getId()));
-            $invitationDto = $this->invitationMapper->toDTO($invitation);
+        $this->timeSlotHandler->handleMultipleInvitations(
+            new GetTimeSlotByInvitationIdQuery(
+                $collaboratorPendingInvitations,
+                InvitationReminderEvent::TYPE_COLLABORATOR,
+                $output
+            ),
+        );
 
-            $event = new InvitationReminderEvent($invitationDto, InvitationReminderEvent::TYPE_COLLABORATOR);
-            $this->eventDispatcher->dispatch($event);
-
-            // updating lastReminderSentAt to prevent immediate re-sending
-            $invitation->setLastReminderSentAt($now);
-            $this->entityManager->persist($invitation);
-        }
-
+        // ==========================================================================
         // find invitations pending doctor confirmation
-        $doctorPendingInvitations = $this->handler->handle(
+        $doctorPendingInvitations = $this->invitationHandler->handle(
             new GetUnconfirmedInvitationsQuery(
                 InvitationReminderEvent::TYPE_DOCTOR,
                 $reminderInterval)
         );
 
-        foreach ($doctorPendingInvitations as $invitation) {
-            $output->writeln(sprintf('Sending doctor reminder for Invitation ID: %d', $invitation->getId()));
-            $invitationDto = $this->invitationMapper->toDTO($invitation);
-
-            $event = new InvitationReminderEvent($invitationDto, InvitationReminderEvent::TYPE_DOCTOR);
-            $this->eventDispatcher->dispatch($event);
-
-            // Update lastReminderSentAt
-            $invitation->setLastReminderSentAt($now);
-            $this->entityManager->persist($invitation);
-        }
+        $this->timeSlotHandler->handleMultipleInvitations(
+            new GetTimeSlotByInvitationIdQuery(
+                $doctorPendingInvitations,
+                InvitationReminderEvent::TYPE_DOCTOR,
+                $output
+            ),
+        );
 
         $this->entityManager->flush();
 
