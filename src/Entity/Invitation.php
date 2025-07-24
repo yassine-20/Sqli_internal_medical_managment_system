@@ -51,6 +51,9 @@ class Invitation
     #[Map(if: false)]
     private ?\DateTimeImmutable $doctorConfirmedAt = null;
 
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $lastReminderSentAt = null; // When the last reminder was sent
+
     public function __construct()
     {
         $this->timeSlots = new ArrayCollection();
@@ -144,5 +147,17 @@ class Invitation
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getLastReminderSentAt(): ?\DateTimeImmutable
+    {
+        return $this->lastReminderSentAt;
+    }
+
+    public function setLastReminderSentAt(?\DateTimeImmutable $lastReminderSentAt): self
+    {
+        $this->lastReminderSentAt = $lastReminderSentAt;
+
+        return $this;
     }
 }
