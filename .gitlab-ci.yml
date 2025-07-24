@@ -20,15 +20,17 @@ deploy:
   timeout: 30m
   before_script:
     - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_ed25519 || echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - chmod 700 ~/.ssh
+    - echo "Validating SSH key format..."
+    - ssh-keygen -l -f ~/.ssh/id_ed25519 || echo "SSH key validation failed, but continuing..."
     - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
     - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
     - echo "Testing connections..."
     - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
-    - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"'
+    - timeout 15 ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"'
     - echo "Testing git access from CI runner with authentication..."
     - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
   script:
@@ -54,9 +56,11 @@ manual_preproduction_release:
   timeout: 30m
   before_script:
     - "mkdir -p ~/.ssh"
-    - "echo \"$SSH_PRIVATE_KEY\" | tr -d '\\r' > ~/.ssh/id_ed25519"
+    - "echo \"$SSH_PRIVATE_KEY\" | base64 -d > ~/.ssh/id_ed25519 || echo \"$SSH_PRIVATE_KEY\" > ~/.ssh/id_ed25519"
     - "chmod 600 ~/.ssh/id_ed25519"
     - "chmod 700 ~/.ssh"
+    - "echo \"Validating SSH key format...\""
+    - "ssh-keygen -l -f ~/.ssh/id_ed25519 || echo \"SSH key validation failed, but continuing...\""
     - "ssh-keyscan -H 10.42.6.119 >> ~/.ssh/known_hosts"
     - "ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts"
     - "which ansible-playbook || (apt-get update && apt-get install -y ansible)"
@@ -64,7 +68,7 @@ manual_preproduction_release:
     - "echo \"Preparing production release for version: $RELEASE_VERSION\""
     - "echo \"Testing production server connectivity...\""
     - "timeout 10 curl -I http://10.42.7.100 || echo \"GitLab server HTTP check completed\""
-    - "timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.119 'echo \"Production SSH OK\"'"
+    - "timeout 15 ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 yassine@10.42.6.119 'echo \"Production SSH OK\"'"
     - "echo \"Testing git access for production deployment...\""
     - "timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo \"Git access test completed\""
   script:
