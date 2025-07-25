@@ -9,21 +9,22 @@ parameters:
         - { group_name: 'ADMIN',  equivalent_roles: 'ROLE_ADMIN' }
         - { group_name: 'TLRH', equivalent_roles: 'ROLE_TLRH' }
         - { group_name: 'DOCTOR', equivalent_roles: 'ROLE_DOCTOR' }
-    
-    app.noReplyEmail: '%env(NOREPLY_EMAIL)%'
 
-    app.daily_rdv_recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
     app.files.allowed_mimtypes:
+        - 'image/webp'
+        - 'image/gif'
+        - 'image/png'
+        - 'image/jpeg'
+        - 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         - 'application/pdf'
         - 'application/msword'
-        - 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-        - 'image/jpeg'
-        - 'image/png'
-        - 'image/gif'
-        - 'image/webp'
-
+    app.files.allowed_mimtypes:
     app.files.allowed_file_size: '2M'
     app.cache.ttl: 3600
+    app.daily_rdv_recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+    app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+    app.noreply_email: '%env(NOREPLY_EMAIL)%'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -71,3 +72,8 @@ services:
         arguments:
             $emails: '%app.daily_rdv_recipients%'
             $noReplyEmail: '%app.noreply_email%'
+
+    App\Appointment\Command\ConfirmAppointmentCommand:
+        autowire: true
+        autoconfigure: true
+

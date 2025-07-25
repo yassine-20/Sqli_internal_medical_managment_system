@@ -4,6 +4,7 @@ namespace App\Mailer;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
+use Twig\Environment as TwigEnvironment;
 
 class Mailer
 {
