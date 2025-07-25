@@ -182,4 +182,13 @@ class Invitation
 
         return $notConfirmed && $hasFutureTimeSlot;
     }
+
+    public function hasAtLeastOneTimeSlotConfirmedByCollaborator(): bool
+    {
+        $confirmedByCollaborators = $this->timeSlots->filter(function (TimeSlot $item) {
+            return $item->isConfirmedByCollaborator() === true;
+        });
+
+        return $confirmedByCollaborators->isEmpty() === false;
+    }
 }

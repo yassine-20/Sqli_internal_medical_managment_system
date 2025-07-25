@@ -14,11 +14,15 @@ class GetAllInvitationsQueryHandler implements InvitationCollectionQueryHandlerI
     ) {
     }
 
-    public function handle(InvitationCollectionQueryInterface $query): array
+    public function handle(InvitationCollectionQueryInterface $query, InvitationCaseEnum $case): array
     {
         /** @var InvitationRepository $repository */
         $repository = $this->entityManager->getRepository(Invitation::class);
 
-        return $repository->findAllOrderedByCreationDate();
+        return match (true) {
+            $case === InvitationCaseEnum::CONFIRMED => $repository->getConfirmedInvitations(),
+            $case === InvitationCaseEnum::PENDING => $repository->getPendingInvitations(),
+            default => []
+        };
     }
 }

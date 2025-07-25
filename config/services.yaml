@@ -20,7 +20,7 @@ parameters:
 
     app.files.allowed_file_size: '2M'
     app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
-    app.cache.ttl: 3600
+    app.cache.ttl: 86400
 
 services:
     # default configuration for services in *this* file
