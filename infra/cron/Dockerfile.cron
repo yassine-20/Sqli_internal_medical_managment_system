@@ -1,0 +1,39 @@
+FROM php:8.2-cli
+
+RUN apt-get update && apt-get install -y cron git unzip zip
+
+RUN apt-get update && apt-get install -y libldap2-dev \
+    && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu \
+    && docker-php-ext-install ldap pdo pdo_mysql
+
+RUN apt-get update && apt-get install -y supervisor
+
+RUN apt-get update && apt-get install -y util-linux
+
+RUN apt-get update && apt-get install -y supervisor
+
+RUN apt-get update && apt-get install -y vim
+
+COPY infra/cron/supervisord.conf /etc/supervisord.conf
+
+COPY infra/cron/supervisord-once.conf /etc/supervisor/conf.d/
+
+WORKDIR /var/www/html
+
+# Copy full app from project root (one level up from infra/cron)
+COPY composer.json composer.lock ./
+
+
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
+     && composer install --no-interaction --no-progress --no-scripts
+
+COPY infra/cron/crontab.txt /etc/cron.d/symfony-cron
+
+RUN chmod 644 /etc/cron.d/symfony-cron 
+
+#RUN crontab /etc/cron.d/symfony-cron
+
+RUN touch /var/log/cron.log
+
+
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]

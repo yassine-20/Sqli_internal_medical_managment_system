@@ -102,6 +102,19 @@ services:
         restart: unless-stopped
         networks:
             - internal_network
+    
+    symfony-cron:
+        build:
+            context: .
+            dockerfile : ./infra/cron/Dockerfile.cron
+        container_name: symfony-cron
+        volumes:
+         - .:/var/www/html
+        networks:
+            - internal_network
+        depends_on:
+         - php 
+         - database
 
 volumes:
     db_admin_data:
