@@ -23,11 +23,64 @@ $(function () {
         },
         editable: true,
         droppable: true,
-        drop: function (info) {
-            console.log({
-                dragged: info.date
-            })
+
+        eventReceive: function(info) {
+            var event = info.event;
+
+            // Get input values
+            var collaboratorText = $('#invitation_collaborator option:selected').text();
+            var doctorText = $('#invitation_doctor option:selected').text();
+
+            var collaboratorVal = $('#invitation_collaborator').val()
+            var doctorVal = $('#invitation_doctor').val();
+
+            // Validate inputs
+            if (!collaboratorVal || !doctorVal) {
+                alert('Please select both Collaborator and Doctor.');
+                event.remove();
+                return;
+            }
+
+            var originalTitle = event.title;
+            event.setProp('title', `${originalTitle} - ${collaboratorText} with Dr. ${doctorText}`);
+
+            event.setExtendedProp('collaborator', collaboratorVal);
+            event.setExtendedProp('doctor', doctorVal);
+            event.setExtendedProp('visiteType', originalTitle);
+            event.setExtendedProp('isValid', true);
         },
+
+        // drop: function (info) {
+        //     var collaborator = $('#invitation_collaborator').val();
+        //     var doctor = $('#invitation_doctor').val();
+        //
+        //     if (!collaborator || !doctor) {
+        //         alert('Please select both Collaborator and Doctor.');
+        //         info.revert();  // cancel the drop
+        //         return;
+        //     }
+        //
+        //     var autoEvent = calendar.getEvents().find(e => e.startStr === info.dateStr);
+        //     if (autoEvent) {
+        //         autoEvent.remove();
+        //     }
+        //
+        //     // Get dragable title
+        //     var originalTitle = $(info.draggedEl).find('.fc-event-main').text().trim();
+        //
+        //     // new title
+        //     calendar.addEvent({
+        //         title: originalTitle + ' - ' + collaborator + ' with ' + doctor,
+        //         start: info.date,
+        //         allDay: info.allDay,
+        //         extendedProps: {
+        //             collaborator: collaborator,
+        //             doctor: doctor
+        //         }
+        //     });
+        // },
+
+
         eventResize: function (info) {
             console.log({
                 dragged: info.event.end
@@ -74,6 +127,75 @@ $(function () {
 
     calendar.render();
 
+    $('#saveTimeslots').on('click', function () {
+        let events = calendar.getEvents();
+        let scheduledData = [];
+
+        var collaboratorVal = $('#invitation_collaborator').val()
+        var doctorVal = $('#invitation_doctor').val();
+
+        // Validate inputs
+        if (!collaboratorVal || !doctorVal) {
+            alert('Please select both Collaborator and Doctor.');
+            return;
+        }
+
+        events.forEach(function (event) {
+            if (event.extendedProps.isValid === true){
+                scheduledData.push({
+                    date: event.start.toISOString(),
+                    timeslotType: event.extendedProps.visiteType,
+                    collaborator: event.extendedProps.collaborator,
+                    doctor: event.extendedProps.doctor
+                });
+            }
+        });
+
+        if (scheduledData.length === 0) {
+            alert('No new timeslots to save.');
+            return;
+        }
+
+        // TODO : After successful save in backend → mark events as saved (false)
+        // events.forEach(function (event) {
+        //     if (event.extendedProps.isValid === true) {
+        //         event.setExtendedProp('isTimeslot', false);
+        //     }
+        // });
+        //
+        // $('#invitation_collaborator').val('').trigger('change');
+        // $('#invitation_doctor').val('').trigger('change');
+
+        console.log(scheduledData);
+
+        SendTimeSlotsToBackend(scheduledData , events);
+    });
+
+    function SendTimeSlotsToBackend(scheduledData , events){
+        $.ajax({
+            url: '/save-timeslots',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ timeslots: scheduledData }),
+            success: function(response) {
+
+                $('#invitation_collaborator').val('').trigger('change');
+                $('#invitation_doctor').val('').trigger('change');
+                events.forEach(function (event) {
+                    if (event.extendedProps.isValid === true) {
+                        event.setExtendedProp('isTimeslot', false);
+                    }
+                });
+
+            },
+            error: function() {
+                alert('Error while saving');
+            }
+        });
+    }
+
+
+
     $('#populate-events').on('click', function () {
         const object = calendar.getEventById(1);
 
@@ -86,4 +208,6 @@ $(function () {
             }
         });
     });
+
+
 });
