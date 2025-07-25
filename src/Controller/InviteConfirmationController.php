@@ -58,7 +58,7 @@ final class InviteConfirmationController extends AbstractController
             ]);
         }
 
-        return $this->render('confirmationPages/list.html.twig', [
+        return $this->render('confirmationPages/index.html.twig', [
             'form' => $form,
         ]);
     }

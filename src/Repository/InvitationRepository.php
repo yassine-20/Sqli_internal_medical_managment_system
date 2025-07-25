@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Invitation;
+use App\Entity\TimeSlot;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -22,5 +23,31 @@ class InvitationRepository extends ServiceEntityRepository
             ->orderBy('i.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function getConfirmedInvitations(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->distinct()
+            ->innerJoin('i.timeSlots', 't')
+            ->andWhere('t.confirmedByCollaborator = TRUE')
+            ->where('t.confirmedByDoctor = TRUE')
+            ->orderBy('i.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getPendingInvitations(): array
+    {
+        $result = $this->findAllOrderedByCreationDate();
+
+        return \array_filter($result, function (Invitation $invitation) {
+            $pendingTimeSlots = $invitation->getTimeSlots()
+                ->filter(function (TimeSlot $timeSlot) {
+                    return $timeSlot->needsConfirmationByCollaborator() !== true || $timeSlot->needsConfirmationByDoctor() !== true;
+                });
+
+            return $pendingTimeSlots->isEmpty();
+        });
     }
 }
