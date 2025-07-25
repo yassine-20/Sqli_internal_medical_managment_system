@@ -64,15 +64,15 @@
                                             <span class="fc-event-main">ACCIDENT DE TRAVAIL</span>
                                         </div>
                                     </div>
+                                    <button type="button" class="btn btn-primary" id="saveTimeslots">
+                                        <i class="fas fa-save mr-1"></i> Enregistrer
+                                    </button>
                                 </div>
-                                <div class="col-9">
+
+
+                                <div class="col-9" style="max-height: calc(100vh - 350px); overflow-y: auto;">
                                     <section class="content">
                                         <div class="container-fluid">
-                                            <button type="button" class="btn btn-primary" id="populate-events">
-                                                <i class="fas fa-save mr-1"></i> Enregistrer
-                                            </button>
-
-
                                             <div class="row">
                                                 <div class="col-md-12">
                                                     <div class="card card-primary">
@@ -105,11 +105,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="card-footer">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save mr-1"></i> Enregistrer
-                            </button>
-                        </div>
+
                     </div>
                     {{ form_end(form) }}
                 </div>
@@ -124,9 +120,7 @@
             <div class="card-header">
                 <h3 class="card-title">Créneau à proposer</h3>
                 <div class="card-tools">
-                    <button class="btn btn-tool btn-delete" type="button">
-                        <i class="fas fa-trash"></i>
-                    </button>
+
                 </div>
             </div>
             <!-- /.card-header -->
