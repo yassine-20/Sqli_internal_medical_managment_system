@@ -23,10 +23,7 @@ parameters:
         - 'image/webp'
 
     app.files.allowed_file_size: '2M'
-    app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
     app.cache.ttl: 3600
-
-
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -65,16 +62,12 @@ services:
     App\File\Uploader:
         arguments:
             $storage: '@default.storage'
-
-    app.cache.apcu:
-        parent: 'cache.adapter.apcu'
-        arguments:
-            $defaultLifetime: '%app.cache.ttl%'
-
+            
     App\Command\SendAppointmentReminderCommand:
         arguments:
-            $noReplyEmail: '%app.noReplyEmail%'
+            $noReplyEmail: '%app.noreply_email%'
+    
     App\Command\SendDailyConfirmedAppointmentsReportCommand:
         arguments:
             $emails: '%app.daily_rdv_recipients%'
-            $noReplyEmail: '%app.noReplyEmail%'
+            $noReplyEmail: '%app.noreply_email%'
