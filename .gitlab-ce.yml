@@ -90,7 +90,7 @@ manual_preproduction_release:
     # Install ansible
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
     - export RELEASE_VERSION=$(echo $CI_COMMIT_REF_NAME | sed 's/release-//')
-    - echo "🚀 Preparing production release for version: $RELEASE_VERSION"
+    - echo " Preparing production release for version: $RELEASE_VERSION"
     # Test connectivity without host key verification
     - echo "Testing production server connectivity..."
     - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
@@ -99,8 +99,8 @@ manual_preproduction_release:
     - echo "Testing git access for production deployment..."
     - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
   script:
-    - echo "🎯 Starting PRODUCTION deployment for release: $CI_COMMIT_REF_NAME"
-    - echo "📦 Release version: $RELEASE_VERSION"
+    - echo " Starting PRODUCTION deployment for release: $CI_COMMIT_REF_NAME"
+    - echo " Release version: $RELEASE_VERSION"
     - timeout 60 ansible all -i ansible/inventory.ini -m ping
     - echo "Running PRODUCTION Ansible playbook..."
     - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
@@ -108,7 +108,7 @@ manual_preproduction_release:
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "release_version=$RELEASE_VERSION"
     - echo "Verifying PRODUCTION deployment..."
     - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
-    - echo "✅ Production deployment successful! Creating git tag..."
+    - echo " Production deployment successful! Creating git tag..."
     - git config --global user.email "ci@sqli.com"
     - git config --global user.name "GitLab CI"
     - git tag -a "prod-v$RELEASE_VERSION" -m "Production release version $RELEASE_VERSION deployed" || echo "Tag already exists"
