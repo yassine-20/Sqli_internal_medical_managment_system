@@ -19,32 +19,22 @@ deploy:
   stage: deploy
   timeout: 30m
   before_script:
+    - echo "Setting up SSH..."
     - apt-get update -qq && apt-get install -y -qq openssh-client
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    # Handle SSH private key (remove any carriage returns and decode if needed)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    # Debug SSH key format
     - echo "SSH key first line:"
     - head -1 ~/.ssh/id_ed25519
-    # Create SSH config to avoid host key issues
-    - |
-      cat > ~/.ssh/config << EOF
-      Host *
-          StrictHostKeyChecking no
-          UserKnownHostsFile /dev/null
-          LogLevel ERROR
-      EOF
+    - echo "Creating SSH config..."
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile /dev/null\n\tLogLevel ERROR" > ~/.ssh/config
     - chmod 600 ~/.ssh/config
-    # Install ansible
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
-    - echo "Testing connections..."
-    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
-    - echo "Testing SSH connection..."
-    - timeout 15 ssh -o ConnectTimeout=5 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"' || echo "SSH test failed, but continuing..."
-    - echo "Testing git access from CI runner with authentication..."
-    - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
+    - echo "Testing basic connectivity..."
+    - timeout 10 curl -I http://10.42.7.100 2>/dev/null || echo "GitLab server HTTP check completed"
+    - echo "Testing SSH (non-blocking)..."
+    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"' 2>/dev/null || echo "SSH test completed"
   script:
     - echo 'Starting deployment...'
     - timeout 60 ansible all -i ansible/inventory.ini -m ping
@@ -67,40 +57,29 @@ manual_preproduction_release:
   stage: release
   timeout: 30m
   before_script:
+    - echo "Setting up SSH for production release..."
     - apt-get update -qq && apt-get install -y -qq openssh-client
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    # Handle SSH private key (remove any carriage returns and decode if needed)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    # Debug SSH key format
     - echo "SSH key first line:"
     - head -1 ~/.ssh/id_ed25519
     - echo "SSH key last line:"
     - tail -1 ~/.ssh/id_ed25519
-    # Create SSH config to avoid host key issues
-    - |
-      cat > ~/.ssh/config << EOF
-      Host *
-          StrictHostKeyChecking no
-          UserKnownHostsFile /dev/null
-          LogLevel ERROR
-      EOF
+    - echo "Creating SSH config..."
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile /dev/null\n\tLogLevel ERROR" > ~/.ssh/config
     - chmod 600 ~/.ssh/config
-    # Install ansible
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
     - export RELEASE_VERSION=$(echo $CI_COMMIT_REF_NAME | sed 's/release-//')
-    - echo " Preparing production release for version: $RELEASE_VERSION"
-    # Test connectivity without host key verification
-    - echo "Testing production server connectivity..."
-    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
-    - echo "Testing SSH connection to production server..."
-    - timeout 15 ssh -o ConnectTimeout=5 -i ~/.ssh/id_ed25519 yassine@10.42.6.119 'echo "Production SSH OK"' || echo "SSH test failed, but continuing..."
-    - echo "Testing git access for production deployment..."
-    - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
+    - echo "🚀 Preparing production release for version: $RELEASE_VERSION"
+    - echo "Testing basic connectivity..."
+    - timeout 10 curl -I http://10.42.7.100 2>/dev/null || echo "GitLab server HTTP check completed"
+    - echo "Testing SSH to production (non-blocking)..."
+    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.119 'echo "Production SSH OK"' 2>/dev/null || echo "SSH test completed"
   script:
-    - echo " Starting PRODUCTION deployment for release: $CI_COMMIT_REF_NAME"
-    - echo " Release version: $RELEASE_VERSION"
+    - echo "🎯 Starting PRODUCTION deployment for release: $CI_COMMIT_REF_NAME"
+    - echo "📦 Release version: $RELEASE_VERSION"
     - timeout 60 ansible all -i ansible/inventory.ini -m ping
     - echo "Running PRODUCTION Ansible playbook..."
     - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
@@ -108,7 +87,7 @@ manual_preproduction_release:
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "release_version=$RELEASE_VERSION"
     - echo "Verifying PRODUCTION deployment..."
     - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
-    - echo " Production deployment successful! Creating git tag..."
+    - echo "✅ Production deployment successful! Creating git tag..."
     - git config --global user.email "ci@sqli.com"
     - git config --global user.name "GitLab CI"
     - git tag -a "prod-v$RELEASE_VERSION" -m "Production release version $RELEASE_VERSION deployed" || echo "Tag already exists"
