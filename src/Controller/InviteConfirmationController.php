@@ -53,12 +53,12 @@ final class InviteConfirmationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $commandHandler->handle($command, $selectedTimeSlot->selectedTimeSlot);
 
-            return $this->render('confirmationPages/thank_you.html.twig', [
+            return $this->render('confirmation_page/thank_you.html.twig', [
                 'slot' => $selectedTimeSlot->selectedTimeSlot,
             ]);
         }
 
-        return $this->render('confirmationPages/list.html.twig', [
+        return $this->render('confirmation_page/index.html.twig', [
             'form' => $form,
         ]);
     }
@@ -87,19 +87,19 @@ final class InviteConfirmationController extends AbstractController
                 // dd($confirmCommand);
                 $commandHandler->handle($confirmCommand, $slot);
 
-                return $this->render('confirmationPages/doc_confirmed.html.twig', [
+                return $this->render('confirmation_page/doc_confirmed.html.twig', [
                     'time_slot' => $slot,
                 ]);
             } elseif ($form->get('decline')->isClicked()) {
                 $commandHandler->handle($declineCommand, $slot);
 
-                return $this->render('confirmationPages/doc_declined.html.twig', [
+                return $this->render('confirmation_page/doc_declined.html.twig', [
                     'reason' => $slot->getDeclineReason(),
                 ]);
             }
         }
 
-        return $this->render('confirmationPages/doc_confirmation.html.twig', [
+        return $this->render('confirmation_page/doc_confirmation.html.twig', [
             'slot' => $slot,
             'collabName' => $invitation->getCollaborator(),
             'form' => $form->createView(),

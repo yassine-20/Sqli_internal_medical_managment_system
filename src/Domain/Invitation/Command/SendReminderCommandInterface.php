@@ -2,7 +2,6 @@
 
 namespace App\Domain\Invitation\Command;
 
-use App\Entity\Invitation;
 use App\Entity\TimeSlot;
 
 interface SendReminderCommandInterface

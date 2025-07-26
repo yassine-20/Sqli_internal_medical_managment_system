@@ -27,7 +27,7 @@ class ConfirmTimeSlotByCollaboratorCommand implements ConfirmTimeSlotCommandInte
         $timeSlot->setConfirmedByCollaborator(true);
 
         $event = new PostTimeSlotConfirmedEvent($timeSlot);
-        $this->dispatcher->dispatch($event, 'app.invitation.event.after_confirm_by_collab');
+        $this->dispatcher->dispatch($event, 'app.invitation.event.after_confirm_by_collaborator');
 
         $this->entityManager->flush();
 

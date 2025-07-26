@@ -9,7 +9,6 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-
 class SendInvitationReminderListener
 {
     public function __construct(
@@ -24,7 +23,6 @@ class SendInvitationReminderListener
     #[AsEventListener(priority: 100, event: 'app.invitation.event.send_invite')]
     public function __invoke(InvitationReminderEvent $event): void
     {
-
         $invitation = $event->getInvitation();
         $timeSlot = $event->getSelectedTimeSlot();
         $reminderType = $event->getReminderType();
@@ -36,7 +34,6 @@ class SendInvitationReminderListener
         $context = [];
 
         if (InvitationReminderEvent::TYPE_COLLABORATOR == $reminderType) {
-
             $to = $invitation->collaborator->mail;
             $subject = 'Rappel: Confirmation de date de visite';
             $template = 'emails/collaborator_reminder.html.twig';
@@ -53,10 +50,7 @@ class SendInvitationReminderListener
                 'pick_time_url' => $signedUrl,
                 'invitationId' => $invitation->identifier,
             ];
-
         } elseif (InvitationReminderEvent::TYPE_DOCTOR == $reminderType) {
-
-
             $to = $invitation->doctor->mail;
             $subject = 'Rappel: Confirmation de date de visite de collaborateur !';
             $template = 'emails/doctor_reminder.html.twig';

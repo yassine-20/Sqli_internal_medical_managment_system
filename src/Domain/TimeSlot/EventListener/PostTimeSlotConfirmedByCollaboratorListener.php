@@ -10,24 +10,28 @@ use App\Domain\TimeSlot\Event\PostTimeSlotConfirmedEvent;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
-class PostTimeSlotConfirmedByCollaboratorListener
+final readonly class PostTimeSlotConfirmedByCollaboratorListener
 {
     public function __construct(
         #[Autowire(service: DefaultConfirmCommandHandler::class)]
-        private readonly ConfirmTimeSlotCommandHandlerInterface $commandHandler,
+        private ConfirmTimeSlotCommandHandlerInterface $commandHandler,
 
         #[Autowire(service: CleanUnconfirmedTimeSlotsCommand::class)]
-        private readonly ConfirmTimeSlotCommandInterface $command
-    ) {}
+        private ConfirmTimeSlotCommandInterface $cleanCommand,
+    ) {
+    }
 
-
-    #[AsEventListener(priority: 100, event: 'app.invitation.event.after_confirm_by_collab')]
-    public function CleanOtherUnconfirmedSlots(
+    #[AsEventListener(priority: 100, event: 'app.invitation.event.after_confirm_by_collaborator')]
+    public function cleanOtherUnconfirmedSlots(
         PostTimeSlotConfirmedEvent $event,
     ): void {
         $timeSlot = $event->getTimeSlot();
 
+        if ($timeSlot->isConfirmedByCollaborator() !== true || $timeSlot->isConfirmedByDoctor() === true) {
+            return;
+        }
+
         // call cleaning
-        $this->commandHandler->handle($this->command, $timeSlot);
+        $this->commandHandler->handle($this->cleanCommand, $timeSlot);
     }
 }

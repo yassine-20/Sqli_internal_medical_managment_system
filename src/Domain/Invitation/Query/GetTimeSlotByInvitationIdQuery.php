@@ -2,12 +2,12 @@
 
 namespace App\Domain\Invitation\Query;
 
-use Symfony\Component\Console\Output\OutputInterface;
-
 class GetTimeSlotByInvitationIdQuery
 {
-    public function __construct(private array $invitations, private string $reminderType, private OutputInterface $output)
-    {
+    public function __construct(
+        private array $invitations,
+        private string $reminderType,
+    ) {
     }
 
     public function getInvitations(): array
@@ -19,10 +19,4 @@ class GetTimeSlotByInvitationIdQuery
     {
         return $this->reminderType;
     }
-
-    public function getOutput(): OutputInterface
-    {
-        return $this->output;
-    }
-
 }

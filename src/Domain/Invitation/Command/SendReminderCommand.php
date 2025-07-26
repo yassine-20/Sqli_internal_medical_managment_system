@@ -33,8 +33,6 @@ class SendReminderCommand implements SendReminderCommandInterface
 
     private function doDispatchSendInvitationReminderEvent(TimeSlot $timeSlot, Invitation $invitation, string $type): void
     {
-        //        dd($timeSlot, $invitation, $type);
-
         /** @var TimeSlotDTO $selectedTimeSlot */
         $selectedTimeSlot = $this->objectMapper->map($timeSlot, TimeSlotDTO::class);
 

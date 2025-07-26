@@ -11,7 +11,7 @@ class DoctorDeclinedEvent extends Event
         private InvitationDto $invitation,
         private string $collaboratorName = 'Zakariae',
         private string $doctorName = 'Issam',
-        private string $declineReason = 'Aucune raison fournie'
+        private string $declineReason = 'Aucune raison fournie',
     ) {
     }
 

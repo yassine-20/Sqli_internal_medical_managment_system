@@ -16,6 +16,10 @@ class CleanUnconfirmedTimeSlotsCommand implements ConfirmTimeSlotCommandInterfac
 
     public function execute(TimeSlot $timeSlot): void
     {
+        // @TODO disable temporarly this command
+        // @TODO we need to remove the timeslots only after approval of both doctor and collaborator
+        return;
+
         $invitation = $timeSlot->getInvitation();
 
         $otherSlots = $this->timeSlotRepository->cleanUnconfirmedTimeSlots($timeSlot, $invitation);

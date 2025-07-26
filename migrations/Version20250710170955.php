@@ -19,6 +19,7 @@ final class Version20250710170955 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        return;
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(<<<'SQL'
             ALTER TABLE invitation ADD doc_email VARCHAR(255) NOT NULL, CHANGE email collab_email VARCHAR(255) NOT NULL
