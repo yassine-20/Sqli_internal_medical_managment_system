@@ -6,15 +6,12 @@ namespace App\Form\DataTransformer;
 
 use App\DTO\User as UserDTO;
 use App\Profile\Query\GetUserProfileQuery;
-use App\Profile\Query\Handler\GetUserFromLdapQueryHandler;
 use App\Profile\Query\Handler\ProfileQueryHandlerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\DataTransformerInterface;
 
 class UserTypeTransformer implements DataTransformerInterface
 {
     public function __construct(
-        #[Autowire(service: GetUserFromLdapQueryHandler::class)]
         private ProfileQueryHandlerInterface $userQuery,
     ) {
     }

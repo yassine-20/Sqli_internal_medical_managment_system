@@ -97,17 +97,33 @@ services:
     mailcatcher:
         image: schickling/mailcatcher:latest
         ports:
-            - "1080:1080"   
-            - "1025:1025"   
+            - "1080:1080"
+            - "1025:1025"
         restart: unless-stopped
         networks:
             - internal_network
+    
+    scheduler:
+        build:
+            context: .
+            dockerfile: infra/cron/Dockerfile
+        volumes:
+            - .:/var/www/html
+            - ./data/cron/log/supervisord:/var/log/supervisor/
+            - socket:/var/run/:delegated # <--- CHANGE THIS LINE
+            - ./data/cron/logs:/var/log
+        networks:
+            - internal_network
+        depends_on:
+            - php
+            - database
 
 volumes:
     db_admin_data:
     mysql:
     mysql_user:
     esdata:
+    socket:
 
 networks:
     internal_network:

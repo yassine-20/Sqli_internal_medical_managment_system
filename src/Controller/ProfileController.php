@@ -28,7 +28,7 @@ class ProfileController extends AbstractController
 
         $appointments = $appointmentsHandler->handle($query);
 
-        return $this->render('profile/index.html.twig', [
+        return $this->render('profile/list.html.twig', [
             'appointments' => $appointments,
             'user' => $user,
         ]);

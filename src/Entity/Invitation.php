@@ -46,7 +46,7 @@ class Invitation
     /**
      * @var Collection<int, TimeSlot>
      */
-    #[ORM\OneToMany(targetEntity: TimeSlot::class, mappedBy: 'invitation', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: TimeSlot::class, mappedBy: 'invitation', cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[Assert\Valid]
     #[Map(if: false)]
     private Collection $timeSlots;
@@ -63,9 +63,9 @@ class Invitation
     #[Map(if: false)]
     private ?\DateTimeImmutable $doctorConfirmedAt = null;
 
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     #[Map(if: false)]
-    private ?\DateTimeImmutable $lastReminderSentAt = null;
+    private ?\DateTimeImmutable $lastReminderSentAt = null; // When the last reminder was sent
 
     public function __construct()
     {
@@ -160,5 +160,54 @@ class Invitation
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getCollaboratorConfirmedAt(): ?\DateTimeImmutable
+    {
+        return $this->collaboratorConfirmedAt;
+    }
+
+    public function getDoctorConfirmedAt(): ?\DateTimeImmutable
+    {
+        return $this->doctorConfirmedAt;
+    }
+
+    public function isEditable(): bool
+    {
+        $now = new \DateTimeImmutable();
+
+        $notConfirmed = null === $this->collaboratorConfirmedAt || null === $this->doctorConfirmedAt;
+
+        $timeSlots = $this->getTimeSlots();
+        $hasFutureTimeSlot = false;
+
+        foreach ($timeSlots as $slot) {
+            $slotDate = $slot->getDay();
+            $slotStartTime = $slot->getStartTime();
+
+            if ($slotDate instanceof \DateTimeInterface && $slotStartTime instanceof \DateTimeInterface) {
+                $dateTimeString = $slotDate->format('Y-m-d').' '.$slotStartTime->format('H:i:s');
+                $slotDateTime = new \DateTimeImmutable($dateTimeString);
+
+                if ($slotDateTime > $now) {
+                    $hasFutureTimeSlot = true;
+                    break;
+                }
+            }
+        }
+
+        return $notConfirmed && $hasFutureTimeSlot;
+    }
+
+    public function getLastReminderSentAt(): ?\DateTimeImmutable
+    {
+        return $this->lastReminderSentAt;
+    }
+
+    public function setLastReminderSentAt(?\DateTimeImmutable $lastReminderSentAt): self
+    {
+        $this->lastReminderSentAt = $lastReminderSentAt;
+
+        return $this;
     }
 }

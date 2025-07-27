@@ -35,7 +35,7 @@ class UriSignerFailureListener
 
         $response = new Response();
 
-        $response->setContent($this->twig->render('confirmationPages/invalid_invite.html.twig'));
+        $response->setContent($this->twig->render('confirmation_page/invalid_invite.html.twig'));
 
         $event->setResponse($response);
     }

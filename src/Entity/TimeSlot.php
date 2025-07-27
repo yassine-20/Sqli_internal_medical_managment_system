@@ -142,9 +142,9 @@ class TimeSlot
         }
     }
 
-    public function isConfirmedByCollaborator(): ?bool
+    public function isConfirmedByCollaborator(): bool
     {
-        return $this->confirmedByCollaborator;
+        return true === $this->confirmedByCollaborator;
     }
 
     public function setConfirmedByCollaborator(?bool $confirmedByCollaborator): static
@@ -154,9 +154,9 @@ class TimeSlot
         return $this;
     }
 
-    public function isConfirmedByDoctor(): ?bool
+    public function isConfirmedByDoctor(): bool
     {
-        return $this->confirmedByDoctor;
+        return true === $this->confirmedByDoctor;
     }
 
     public function setConfirmedByDoctor(?bool $confirmedByDoctor): static
@@ -176,5 +176,15 @@ class TimeSlot
         $this->declineReason = $declineReason;
 
         return $this;
+    }
+
+    public function needsCollboratorConfirmation(): bool
+    {
+        return null === $this->confirmedByCollaborator;
+    }
+
+    public function hasBeenConfirmedByCollaborator(): bool
+    {
+        return true === $this->confirmedByCollaborator;
     }
 }
