@@ -4,5 +4,7 @@ namespace App\Appointment\Query\Collection;
 
 interface AppointmentsByDateQueryInterface extends AppointmentsQueryInterface
 {
-    public function getCustomDate(string $customDateFromFormat): \DateTime;
+    public function getEnd(): \DateTimeInterface;
+
+    public function getStart(): \DateTimeInterface;
 }

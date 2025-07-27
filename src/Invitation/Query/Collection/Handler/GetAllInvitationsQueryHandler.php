@@ -7,10 +7,10 @@ use App\Invitation\Query\Collection\InvitationCollectionQueryInterface;
 use App\Repository\InvitationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
-class GetAllInvitationsQueryHandler implements InvitationCollectionQueryHandlerInterface
+readonly class GetAllInvitationsQueryHandler implements InvitationCollectionQueryHandlerInterface
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 

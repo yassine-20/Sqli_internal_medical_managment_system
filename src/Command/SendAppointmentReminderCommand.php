@@ -1,31 +1,36 @@
 <?php
 
-// src/Command/SendAppointmentReminderCommand.php
+/**
+ * Sends a report containing a list of appointments that are scheduled in an amount of time.
+ * This command is called with a cron job and with 3 ptions: +7 days, +3 days and +1 day.
+ *
+ * @see infra/cron/supervisord-once.conf
+ */
+
+declare(strict_types=1);
 
 namespace App\Command;
 
 use App\Appointment\Query\Collection\GetAppointmentsByDateQuery;
 use App\Appointment\Query\Collection\Handler\GetAppointmentsByDateQueryHandler;
 use App\Mailer\Mailer;
-use App\Repository\AppointmentRepository;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsCommand(name: 'app:send-appointment-reminders')]
 class SendAppointmentReminderCommand extends Command
 {
     public function __construct(
-        private AppointmentRepository $repository,
         private Mailer $mailer,
         private GetAppointmentsByDateQueryHandler $getAppointmentsHandler,
+        #[Autowire(param: 'app.noreply_email')]
         private string $noReplyEmail,
-        private LoggerInterface $logger,
     ) {
-        parent::__construct('app:send-appointment-reminders');
+        parent::__construct();
     }
 
     protected function configure(): void
@@ -43,26 +48,34 @@ class SendAppointmentReminderCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $opts = $input->getOption('interval');
-        $appointments = $this->getAppointmentsHandler->handleByTime(new GetAppointmentsByDateQuery($opts));
+        $appointments = $this->getAppointmentsHandler->handleAppointmentsWithPeriodicQuery(
+            new GetAppointmentsByDateQuery($opts),
+        );
 
         if (empty($appointments)) {
             $output->writeln("<info>Aucun rendez-vous dans $opts ".'</info>');
 
             return Command::SUCCESS;
         }
+
         $sent = 0;
+
         foreach ($appointments as $appt) {
-            $emailAddr = $appt->collaborator->mail;
-            $output->writeln('Sent reminder to '.$emailAddr);
-            $displayName = $appt->collaborator->displayName;
-            $doctorName = $appt->doctor->displayName;
             $when = $appt->visitDate->format('Y-m-d H:i');
-            $this->mailer->send($this->noReplyEmail, $emailAddr, "Rappel : rendez-vous le {$when}", 'emails/reminder_email.html.twig', ['displayName' => $displayName, 'when' => $when, 'doctorName' => $doctorName]);
+            $this->mailer->send(
+                $this->noReplyEmail,
+                $appt->collaborator->mail,
+                "Rappel : rendez-vous le {$when}",
+                'emails/reminder_email.html.twig', [
+                    'displayName' => $appt->collaborator->displayName,
+                    'when' => $when,
+                    'doctorName' => $appt->doctor->displayName,
+                ]);
             ++$sent;
         }
 
         $output->writeln("<info>Envoyé {$sent} rappel(s).</info>");
 
-        return $sent > 0 ? Command::SUCCESS : Command::FAILURE;
+        return Command::SUCCESS;
     }
 }

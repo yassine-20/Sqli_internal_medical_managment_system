@@ -21,9 +21,9 @@
         <tbody>
             {% for appt in appointments %}
                 <tr>
-                    <td>{{ appt.displayName }}</td>
-                    <td>{{ appt.date.format('H:i') }}</td>
-                    <td>{{ appt.displayNameDoctor ?? '—' }}</td>
+                    <td>{{ appt.collaborator.displayName }}</td>
+                    <td>{{ appt.visitDate.format('H:i') }}</td>
+                    <td>{{ appt.doctor.displayName ?? '—' }}</td>
                     <td>{{ enum('App\\Enum\\VisitType').label(appt.visitType) ?? '—' }}</td> 
                 </tr>
             {% else %}

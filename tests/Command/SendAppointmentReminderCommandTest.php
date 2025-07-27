@@ -8,8 +8,6 @@ use App\Mailer\Mailer;
 use App\Repository\AppointmentRepository;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 
 class SendAppointmentReminderCommandTest extends TestCase
 {

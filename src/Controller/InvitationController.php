@@ -8,6 +8,7 @@ use App\Domain\Invitation\Command\UpdateInvitationCommand;
 use App\Entity\Invitation;
 use App\Form\Type\InvitationType;
 use App\Invitation\Query\Collection\GetAllInvitationsQuery;
+use App\Invitation\Query\Collection\Handler\GetAllInvitationsQueryHandler;
 use App\Invitation\Query\Collection\Handler\InvitationCollectionQueryHandlerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -47,7 +48,7 @@ final class InvitationController extends AbstractController
 
     #[Route('/list', name: 'list')]
     public function listInvitations(
-        #[Autowire(service: \App\Invitation\Query\Collection\Handler\GetAllInvitationsQueryHandler::class)]
+        #[Autowire(service: GetAllInvitationsQueryHandler::class)]
         InvitationCollectionQueryHandlerInterface $handler,
     ): Response {
         $invitations = $handler->handle(new GetAllInvitationsQuery());

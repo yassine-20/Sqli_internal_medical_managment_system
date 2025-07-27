@@ -1,37 +1,51 @@
 <?php
 
+/**
+ * Sends the current day's appointments to the HR team.
+ * The report contains all the appointments scheduled for today starting from 00:00 to 23:59:59.
+ * This command is called using cron. @see infra/cron/supervisord-once.conf.
+ */
+
+declare(strict_types=1);
+
 namespace App\Command;
 
-use App\Appointment\Query\Collection\GetAppointmentsByDateQuery;
+use App\Appointment\Query\Collection\GetAppointmentsWithinPeriodQuery;
 use App\Appointment\Query\Collection\Handler\GetAppointmentsByDateQueryHandler;
+use App\Appointment\Query\Collection\Handler\PeriodicAppointmentsCollectionQueryHandlerInterface;
 use App\Mailer\Mailer;
-use App\Repository\AppointmentRepository;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsCommand(name: 'app:send-daily-rdv-report')]
+#[AsCommand(
+    description: 'Envoie le rapport quotidien des rendez-vous confirmés aux RHs (00:00 - 23:59).',
+    name: 'app:send-daily-rdv-report',
+)]
 class SendDailyConfirmedAppointmentsReportCommand extends Command
 {
     public function __construct(
-        private AppointmentRepository $appointmentRepository,
-        private GetAppointmentsByDateQueryHandler $getAppointmentsHandler,
+        #[Autowire(service: GetAppointmentsByDateQueryHandler::class)]
+        private PeriodicAppointmentsCollectionQueryHandlerInterface $getAppointmentsHandler,
         private Mailer $mailer,
+        #[Autowire(param: 'app.daily_rdv_recipients')]
         private array $emails,
-        private string $noReplyEmail,
+        #[Autowire(param: '%app.noreply_email%')]
+        private string $defaultFromAddress,
     ) {
         parent::__construct();
     }
 
-    protected function configure(): void
-    {
-        $this->setDescription('Envoie le rapport quotidien des rendez-vous confirmés aux RHs (00:00 - 23:59).');
-    }
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $appointments = $this->getAppointmentsHandler->handleByTime(new GetAppointmentsByDateQuery('today'));
+        $appointments = $this->getAppointmentsHandler->handleAppointmentsWithPeriodicQuery(
+            new GetAppointmentsWithinPeriodQuery(
+                new \DateTime('today midnight'),
+                new \DateTime('today 23:59:59'),
+            ),
+        );
 
         if (empty($appointments)) {
             $output->writeln('<info>Aucun rendez-vous confirmé aujourd’hui. Aucun email envoyé.</info>');
@@ -45,17 +59,14 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
 
             return Command::FAILURE;
         }
-        $data = [];
-        foreach ($appointments as $appt) {
-            \array_push($data, ['displayName' => $appt->collaborator->displayName, 'date' => $appt->visitDate, 'displayNameDoctor' => $appt->doctor->displayName, 'visitType' => $appt->visitType]);
-        }
-        $todayDate = (new \DateTime('now'))->format('H:i');
+
+        $todayDate = (new \DateTime('now'))->format('d/m/Y');
         $this->mailer->send(
-            $this->noReplyEmail,
+            $this->defaultFromAddress,
             $to,
-            "Rapport des rendez-vous confirmés – {$todayDate}",
+            "Rapport des rendez-vous confirmés – pour {$todayDate}",
             'emails/daily_appointments_report.html.twig',
-            ['appointments' => $data, 'date' => $todayDate]
+            ['appointments' => $appointments]
         );
 
         $output->writeln('<info>Email envoyé à : '.\implode(', ', $to).'</info>');

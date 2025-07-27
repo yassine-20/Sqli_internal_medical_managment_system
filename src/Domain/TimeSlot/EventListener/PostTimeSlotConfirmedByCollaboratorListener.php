@@ -27,7 +27,7 @@ final readonly class PostTimeSlotConfirmedByCollaboratorListener
     ): void {
         $timeSlot = $event->getTimeSlot();
 
-        if ($timeSlot->isConfirmedByCollaborator() !== true || $timeSlot->isConfirmedByDoctor() === true) {
+        if (true !== $timeSlot->isConfirmedByCollaborator() || true === $timeSlot->isConfirmedByDoctor()) {
             return;
         }
 

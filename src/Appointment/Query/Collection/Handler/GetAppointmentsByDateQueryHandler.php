@@ -10,7 +10,7 @@ use App\Repository\AppointmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
-class GetAppointmentsByDateQueryHandler extends AbstractDoctrineUserAppointmentsCollectionHandler implements BaseAppointmentsCollectionQueryHandlerInterface
+class GetAppointmentsByDateQueryHandler extends AbstractDoctrineUserAppointmentsCollectionHandler implements BaseAppointmentsCollectionQueryHandlerInterface, PeriodicAppointmentsCollectionQueryHandlerInterface
 {
     public function __construct(EntityManagerInterface $entityManager, ObjectMapperInterface $mapper)
     {
@@ -20,12 +20,14 @@ class GetAppointmentsByDateQueryHandler extends AbstractDoctrineUserAppointments
     /**
      * @return AppointmentDto[]
      */
-    public function handleByTime(AppointmentsByDateQueryInterface $query): array
+    public function handleAppointmentsWithPeriodicQuery(AppointmentsByDateQueryInterface $query): array
     {
         /** @var AppointmentRepository $repository */
         $repository = $this->entityManager->getRepository(Appointment::class);
-        $startDate = $query->getCustomDate('midnight');
-        $endDate = $query->getCustomDate('23:59');
+
+        $startDate = $query->getStart();
+        $endDate = $query->getEnd();
+
         $appointments = $repository->findConfirmedBetween(
             $startDate,
             $endDate,

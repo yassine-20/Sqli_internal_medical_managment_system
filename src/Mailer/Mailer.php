@@ -1,10 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Mailer;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Twig\Environment as TwigEnvironment;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 
 class Mailer
 {
@@ -15,9 +21,10 @@ class Mailer
     }
 
     /**
-     * @param string|array $to           - un seul email ou un tableau d'emails
-     * @param string       $htmlToRender - chemin vers le template Twig
-     * @param array        $context      - variables pour le template
+     * @throws TransportExceptionInterface
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
      */
     public function send(string $from, string|array $to, string $subject, string $htmlToRender, array $context = []): void
     {

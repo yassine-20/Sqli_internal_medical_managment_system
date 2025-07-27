@@ -8,10 +8,19 @@ class GetAppointmentsByDateQuery implements AppointmentsByDateQueryInterface
     {
     }
 
-    public function getCustomDate(string $customDateFromFormat): \DateTime
+    /**
+     * @throws \DateMalformedStringException
+     */
+    public function getEnd(): \DateTimeInterface
     {
-        $wantedDate = $this->interval.' '.$customDateFromFormat;
+        return new \DateTime($this->interval.' 23:59:59');
+    }
 
-        return new \DateTime($wantedDate);
+    /**
+     * @throws \DateMalformedStringException
+     */
+    public function getStart(): \DateTimeInterface
+    {
+        return new \DateTime($this->interval.' midnight');
     }
 }
