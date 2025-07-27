@@ -1,109 +1,81 @@
 <?php
 
+/**
+ * Sends a report containing a list of appointments that are scheduled in an amount of time.
+ * This command is called with a cron job and with 3 ptions: +7 days, +3 days and +1 day.
+ *
+ * @see infra/cron/supervisord-once.conf
+ */
+
+declare(strict_types=1);
+
 namespace App\Command;
 
-use App\Repository\AppointmentRepository;
-use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
-use App\User\Query\Collection\GetUsersQueryQuery;
+use App\Appointment\Query\Collection\GetAppointmentsByDateQuery;
+use App\Appointment\Query\Collection\Handler\GetAppointmentsByDateQueryHandler;
+use App\Mailer\Mailer;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsCommand(
-    name: 'app:send-appointment-reminders',
-    description: 'Send a reminder email to employees for their upcoming appointments',
-)]
+#[AsCommand(name: 'app:send-appointment-reminders')]
 class SendAppointmentReminderCommand extends Command
 {
     public function __construct(
-        private AppointmentRepository $repository,
-        private MailerInterface $mailer,
-        private GetSegregatedUsersHandlerInterface $queryHandler,
+        private Mailer $mailer,
+        private GetAppointmentsByDateQueryHandler $getAppointmentsHandler,
+        #[Autowire(param: 'app.noreply_email')]
+        private string $noReplyEmail,
     ) {
         parent::__construct();
     }
 
     protected function configure(): void
     {
-        $this->addOption(
-            'interval',
-            null,
-            InputOption::VALUE_REQUIRED,
-            'Intervalle avant le rendez-vous : 7d (7 jours), 3d (3 jours), 6h (6 heures)'
-        );
+        $this
+            ->setDescription('Envoyer un email de rappel aux collaborateurs pour leurs rendez-vous à venir.')
+            ->addOption(
+                'interval',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Intervalle avant le rendez-vous : 7d (7 jours), 3d (3 jours), 6h (6 heures)'
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $opt = $input->getOption('interval');
-        if (!preg_match('/^(\d+)([dh])$/', $opt, $m)) {
-            $output->writeln('<error>Format d’intervalle invalide. Utilisez 7d, 3d ou 6h.</error>');
-
-            return Command::INVALID;
-        }
-
-        [, $value, $unit] = $m;
-        $spec = 'h' === $unit ? "PT{$value}H" : "P{$value}D";
-        $target = (new \DateTime())->add(new \DateInterval($spec));
-
-        $appointments = 'd' === $unit
-            ? $this->repository->findByDate($target)
-            : $this->repository->findByExactTimestamp($target);
+        $opts = $input->getOption('interval');
+        $appointments = $this->getAppointmentsHandler->handleAppointmentsWithPeriodicQuery(
+            new GetAppointmentsByDateQuery($opts),
+        );
 
         if (empty($appointments)) {
-            $output->writeln("<info>Aucun rendez-vous dans +{$opt}.</info>");
+            $output->writeln("<info>Aucun rendez-vous dans $opts ".'</info>');
 
             return Command::SUCCESS;
         }
 
-        $users = $this->queryHandler->handle(new GetUsersQueryQuery());
         $sent = 0;
 
         foreach ($appointments as $appt) {
-            $collabCn = $appt->getCollaboratorCn();
-            $selectedUser = null;
-
-            foreach ($users as $user) {
-                if (null !== $user->cn && null !== $collabCn && $user->cn === $collabCn) {
-                    $selectedUser = $user;
-                    break;
-                }
-            }
-
-            if (!$selectedUser) {
-                $output->writeln("<error>Utilisateur non trouvé pour CN : {$collabCn}</error>");
-                continue;
-            }
-
-            $emailAddr = $selectedUser->mail;
-            $displayName = $selectedUser->displayName;
-            $when = $appt->getVisitDate()->format('Y-m-d H:i');
-
-            $email = (new Email())
-                ->from('no-reply@yourcompany.com')
-                ->to($emailAddr)
-                ->subject("Rappel : rendez-vous le {$when}")
-                ->text(
-                    <<<EOT
-Bonjour {$displayName},
-
-Ceci est un rappel pour votre rendez-vous programmé le {$when}.
-
-Cordialement,
-Votre Société
-EOT
-                );
-
-            $this->mailer->send($email);
+            $when = $appt->visitDate->format('Y-m-d H:i');
+            $this->mailer->send(
+                $this->noReplyEmail,
+                $appt->collaborator->mail,
+                "Rappel : rendez-vous le {$when}",
+                'emails/reminder_email.html.twig', [
+                    'displayName' => $appt->collaborator->displayName,
+                    'when' => $when,
+                    'doctorName' => $appt->doctor->displayName,
+                ]);
             ++$sent;
         }
 
         $output->writeln("<info>Envoyé {$sent} rappel(s).</info>");
 
-        return $sent > 0 ? Command::SUCCESS : Command::FAILURE;
+        return Command::SUCCESS;
     }
 }

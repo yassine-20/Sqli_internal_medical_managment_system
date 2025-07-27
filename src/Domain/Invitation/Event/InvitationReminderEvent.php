@@ -27,6 +27,7 @@ class InvitationReminderEvent extends Event
     {
         $this->selectedTimeSlot = $selectedTimeSlot;
     }
+
     public function getInvitation(): InvitationDTO
     {
         return $this->invitation;
@@ -36,5 +37,4 @@ class InvitationReminderEvent extends Event
     {
         return $this->reminderType;
     }
-
 }

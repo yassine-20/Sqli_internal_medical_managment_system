@@ -82,12 +82,6 @@ RUN echo "extension=ldap.so" > /usr/local/etc/php/conf.d/docker-php-ext-ldap.ini
 
 # === CRON SUPPORT ===
 
-# Copy the crontab file
-COPY cron/crontab /etc/cron.d/symfony-cron
-
-# Set permissions and install cron job
-RUN chmod 0644 /etc/cron.d/symfony-cron \
-    && crontab /etc/cron.d/symfony-cron
 
 # Create log file
 RUN touch /var/log/cron.log
