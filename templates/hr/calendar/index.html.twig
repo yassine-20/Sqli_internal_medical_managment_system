@@ -4,242 +4,164 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <!-- FullCalendar -->
     <link rel="stylesheet" href="{{ asset('plugins/fullcalendar/main.css') }}">
-    <!-- Calendar custom styles -->
     <link rel="stylesheet" href="{{ asset('styles/calendar/calendar.css') }}">
 {% endblock %}
 
 {% block content %}
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1>Calendrier des Rendez-vous Médicaux</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ path('app.home') }}">Accueil</a></li>
-                        <li class="breadcrumb-item active">Calendrier</li>
-                    </ol>
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>Calendrier des Rendez-vous Médicaux</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="{{ path('app.home') }}">Accueil</a></li>
+                    <li class="breadcrumb-item active">Calendrier</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <!-- Filtres dynamiques -->
+        <div class="card card-default mb-3">
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label>Collaborateur</label>
+                        <input type="text" id="filter-collaborator" class="form-control" placeholder="Nom du collaborateur">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label>Médecin</label>
+                        <input type="text" id="filter-doctor" class="form-control" placeholder="Nom du médecin">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label>Type de visite</label>
+                        <select id="filter-type" class="form-control">
+                        <option value="" selected>Tous</option>
+                        <option value="annual">VISITE ANNUELLE</option>
+                        <option value="spontaneous">SPONTANÉE</option>
+                        <option value="hiring">VISITE D'EMBAUCHE</option>
+                        <option value="prolonged_absence">ABSENCE PROLONGÉE</option>
+                        <option value="maternity">CONGÉ MATERNITÉ</option>
+                        <option value="work_accident">ACCIDENT DE TRAVAIL</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
-    </section>
 
-    <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="card card-primary">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-calendar-alt mr-2"></i>
-                                Rendez-vous Médicaux - {{ "now"|date("Y") }}
-                            </h3>
-                        </div>
-                        <div class="card-body p-0">
-                            <div id="calendar"></div>
-                        </div>
+        <!-- Calendrier -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-calendar-alt mr-2"></i>Rendez-vous - {{ "now"|date("Y") }}</h3>
                     </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Appointment Details Modal -->
-    <div class="modal fade" id="appointmentModal" tabindex="-1" role="dialog" aria-labelledby="appointmentModalLabel" aria-hidden="true">
-        <div class="modal-dialog appointment-popup" role="document">
-            <div class="modal-content">
-                <div class="modal-header bg-primary">
-                    <h5 class="modal-title text-white" id="appointmentModalLabel">
-                        <i class="fas fa-user-md mr-2"></i>
-                        Détails du Rendez-vous
-                    </h5>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="appointment-details">
-                        <strong>Collaborateur:</strong>
-                        <span id="modal-collaborator-name">-</span>
+                    <div class="card-body p-0">
+                        <div id="calendar"></div>
                     </div>
-                    <div class="appointment-details">
-                        <strong>Médecin:</strong>
-                        <span id="modal-doctor-name">-</span>
-                    </div>
-                    <div class="appointment-details">
-                        <strong>Type de visite:</strong>
-                        <span id="modal-visit-type">-</span>
-                    </div>
-                    <div class="appointment-details">
-                        <strong>Date et heure:</strong>
-                        <span id="modal-datetime">-</span>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        <i class="fas fa-times mr-1"></i>
-                        Fermer
-                    </button>
-                    <!-- Removed link button since route doesn't exist -->
-                    <!-- <a href="#" id="view-appointment-details" class="btn btn-primary">
-                        <i class="fas fa-eye mr-1"></i>
-                        Voir les détails complets
-                    </a> -->
                 </div>
             </div>
         </div>
     </div>
+</section>
+
+<!-- Modal Détails -->
+<div class="modal fade" id="appointmentModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog appointment-popup" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-user-md mr-2"></i>Détails du Rendez-vous
+                </h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div><strong>Collaborateur:</strong> <span id="modal-collaborator-name">-</span></div>
+                <div><strong>Médecin:</strong> <span id="modal-doctor-name">-</span></div>
+                <div><strong>Type de visite:</strong> <span id="modal-visit-type">-</span></div>
+                <div><strong>Date et heure:</strong> <span id="modal-datetime">-</span></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
-    <!-- jQuery UI 1.11.4 -->
     <script src="{{ asset('plugins/jquery-ui/jquery-ui.min.js') }}"></script>
-    <!-- Moment -->
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
-    <!-- FullCalendar -->
     <script src="{{ asset('plugins/fullcalendar/main.js') }}"></script>
-    <!-- Bootstrap Modal -->
     <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
     <script>
         $(function () {
-            var Calendar = FullCalendar.Calendar;
             var calendarEl = document.getElementById('calendar');
 
-            // Initialize calendar
-            var calendar = new Calendar(calendarEl, {
-                // Default to current week view
+            var calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'timeGridWeek',
-
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,timeGridDay'
                 },
-
-                // Set to current week by default
-                initialDate: new Date(),
-
-                // Localization
                 locale: 'fr',
-                firstDay: 1, // Monday first
-
-                // Theme
-                themeSystem: 'bootstrap',
-
-                // Time settings
+                firstDay: 1,
                 slotMinTime: '07:00:00',
                 slotMaxTime: '19:00:00',
                 slotDuration: '00:30:00',
-
-                // Business hours
                 businessHours: {
-                    daysOfWeek: [1, 2, 3, 4, 5], // Monday - Friday
+                    daysOfWeek: [1, 2, 3, 4, 5],
                     startTime: '08:00',
-                    endTime: '18:00',
+                    endTime: '18:00'
                 },
-
-                // Hide weekends - Saturday and Sunday
-                hiddenDays: [0, 6], // Hide Sunday (0) and Saturday (6)
-
-                // Height
+                hiddenDays: [0, 6],
                 height: 'auto',
 
-                // Medical appointments events - FIXED TO MATCH ENTITY PROPERTIES
-                events: [
-                    {% if appointments is defined %}
-                    {% for appointment in appointments %}
-                    {
-                        id: '{{ appointment.id }}',
-                        title: '{{ appointment.collaboratorCn|e('js') }}',
-                        start: '{{ appointment.visitDate|date('c') }}',
-                        backgroundColor: '{% if appointment.visitType.name == "Visite médicale périodique" %}#28a745{% elseif appointment.visitType.name == "Visite de reprise" %}#ffc107{% elseif appointment.visitType.name == "Visite d\'embauche" %}#007bff{% else %}#6c757d{% endif %}',
-                        borderColor: '{% if appointment.visitType.name == "Visite médicale périodique" %}#28a745{% elseif appointment.visitType.name == "Visite de reprise" %}#ffc107{% elseif appointment.visitType.name == "Visite d\'embauche" %}#007bff{% else %}#6c757d{% endif %}',
-                        textColor: '#ffffff',
-                        className: 'medical-appointment',
-                        extendedProps: {
-                            collaboratorName: '{{ appointment.collaboratorCn|e('js') }}',
-                            doctorName: '{{ appointment.doctor|e('js') }}',
-                            visitType: '{{ appointment.visitType.name|e('js') }}',
-                            appointmentId: '{{ appointment.id }}'
-                        }
-                    }{% if not loop.last %},{% endif %}
-                    {% endfor %}
-                    {% endif %}
-                ],
-
-                // Event click handler
-                eventClick: function(info) {
-                    // Prevent default navigation
-                    info.jsEvent.preventDefault();
-
-                    // Get appointment data
-                    var appointment = info.event.extendedProps;
-                    var startTime = info.event.start;
-
-                    // Format date and time
-                    var dateTimeStr = moment(startTime).format('DD/MM/YYYY à HH:mm');
-
-                    // Populate modal with appointment details
-                    $('#modal-collaborator-name').text(appointment.collaboratorName);
-                    $('#modal-doctor-name').text(appointment.doctorName);
-                    $('#modal-visit-type').text(appointment.visitType);
-                    $('#modal-datetime').text(dateTimeStr);
-
-                    // Set status with appropriate badge color
-                    var statusBadge = $('#modal-status');
-                    statusBadge.text('Planifié'); // Default status since it's not in the entity
-                    statusBadge.removeClass('badge-success badge-warning badge-danger badge-secondary');
-                    statusBadge.addClass('badge-warning');
-
-                    // Set the detail page link
-                    var detailUrl = '{{ path("app.appointment.show", {"appointment": 1}) }}'.replace('1', appointment.appointmentId);
-                    $('#view-appointment-details').attr('href', detailUrl);
-
-                    // Show modal
-                    $('#appointmentModal').modal('show');
-                },
-
-                // Event hover effects
-                eventMouseEnter: function(info) {
-                    $(info.el).tooltip({
-                        title: info.event.extendedProps.visitType + ' - ' + info.event.extendedProps.doctorName,
-                        placement: 'top',
-                        trigger: 'hover'
+              
+                events: function(fetchInfo, successCallback, failureCallback) {
+                    $.ajax({
+                        url: '{{ path("app_calendar_events") }}',
+                        method: 'GET',
+                        data: {
+                            collaborator: $('#filter-collaborator').val(),
+                            doctor: $('#filter-doctor').val(),
+                            type: $('#filter-type').val()
+                        },
+                        success: successCallback,
+                        error: failureCallback
                     });
                 },
 
-                // Responsive design
-                windowResize: function(view) {
-                    if (window.innerWidth < 768) {
-                        calendar.changeView('timeGridDay');
-                    } else {
-                        calendar.changeView('timeGridWeek');
-                    }
+                eventClick: function(info) {
+                    info.jsEvent.preventDefault();
+                    const props = info.event.extendedProps;
+
+                    $('#modal-collaborator-name').text(props.collaboratorName);
+                    $('#modal-doctor-name').text(props.doctorName);
+                    $('#modal-visit-type').text(props.visitType);
+                    $('#modal-datetime').text(moment(info.event.start).format('DD/MM/YYYY à HH:mm'));
+
+                    $('#appointmentModal').modal('show');
                 }
             });
 
-            // Render calendar
             calendar.render();
 
-            // Navigation helpers
-            $('.fc-prev-button, .fc-next-button').on('click', function() {
-                // Add any custom navigation logic here if needed
-                console.log('Calendar navigation:', calendar.view.currentStart);
-            });
-
-            // Today button enhancement
-            $('.fc-today-button').on('click', function() {
-                // Ensure we go to current week view
-                if (calendar.view.type !== 'timeGridWeek') {
-                    calendar.changeView('timeGridWeek');
-                }
+            
+            $('#filter-collaborator, #filter-doctor, #filter-type').on('input change', function () {
+                calendar.refetchEvents();
             });
         });
     </script>
