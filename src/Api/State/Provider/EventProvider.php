@@ -25,17 +25,30 @@ class EventProvider implements ProviderInterface
         /** @var TimeSlotEntity[] $elements */
         $elements = $repository->findAll();
 
-        return [
-            new EventResource(
+        $events = [];
+
+        foreach ($elements as $timeSlot) {
+            $invitation = $timeSlot->getInvitation();
+
+            $date = $timeSlot->getDay()->format('Y-m-d');
+            $startTime = $timeSlot->getStartTime()->format('H:i:s');
+            $endTime = $timeSlot->getEndTime()->format('H:i:s');
+
+
+            $startDateTimeString = new \DateTime($date.'T'.$startTime);
+            $endDateTimeString = new \DateTime($date.'T'.$endTime);
+
+            $events[] = new EventResource(
                 editable: false,
-                start: new \DateTime('2025-07-23T10:00:00'),
-                title: 'Visite Annuelle',
-                end: new \DateTime('2025-07-23T11:00:00'),
-                backgroundColor: '#3788d8',
+                start: $startDateTimeString,
+                end: $endDateTimeString,
+                title: $timeSlot->getType().' - '.$invitation->getCollaborator().' avec Dr. '.$invitation->getDoctor() ?? 'No title',
+                backgroundColor: 'green',
                 textColor: '#fff',
-                id: 1,
-            ),
-        ];
-        /*return $elements;*/
+                id: $timeSlot->getId()
+            );
+        }
+
+        return $events;
     }
 }
