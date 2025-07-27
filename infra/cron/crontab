@@ -1,1 +1,4 @@
 * * * * * /usr/local/bin/php /var/www/html/bin/console app:run-something >> /var/log/cron.log 2>&1
+
+# reminders for unconfirmed emails
+0 * * * * /usr/local/bin/php /var/www/html/bin/console app:send-invitation-reminders >> /var/log/symfony_reminders.log 2>&1

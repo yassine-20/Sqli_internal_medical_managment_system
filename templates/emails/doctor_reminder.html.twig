@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Rappel: Confirmation de visite de collaborateur</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .header h2 {
+            color: #ffc107; /* Yellow for reminder */
+            margin: 0;
+            font-size: 24px;
+        }
+        .content p {
+            margin-bottom: 15px;
+        }
+
+        .action-button {
+            display: inline-block;
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #777;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>Rappel: Action requise pour la visite médicale</h2>
+    </div>
+    <div class="content">
+        <p>Bonjour Dr. <strong>{{ doctorName }}</strong>,</p>
+        <p>Nous vous rappelons que la confirmation de la visite médicale avec <strong>{{ collabName }}</strong> est toujours en attente.</p>
+        <p>Le collaborateur a proposé la date et l'heure suivantes : <strong>{{ slot }}</strong>.</p>
+        <p>Veuillez vous connecter à votre portail pour confirmer ou refuser cette visite.</p>
+
+        <p style="text-align: center;">
+            <a href="{{ confirmUrl }}" class="action-button">Confirmer ma disponibilité</a>
+        </p>
+
+        <p>Si vous avez déjà répondu, veuillez ignorer cet e-mail.</p>
+        <p><strong>ID de l'invitation :</strong> {{ invitationId }}</p>
+    </div>
+
+    {% include 'emails/partials/email_footer.html.twig' %}
+</div>
+</body>
+</html>

@@ -19,6 +19,7 @@ final class Version20250720211712 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        return;
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(<<<'SQL'
             ALTER TABLE time_slot ADD decline_reason LONGTEXT DEFAULT NULL
