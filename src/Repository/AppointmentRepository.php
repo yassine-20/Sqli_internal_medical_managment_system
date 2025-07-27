@@ -190,4 +190,20 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    /**
+     * @return Appointment[]
+     */
+    public function findByDoctorAndDateRange(string $doctorCn, \DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('a')
+        ->andWhere('a.doctor = :doctor')
+        ->andWhere('a.visitDate BETWEEN :start AND :end')
+        ->setParameter('doctor', $doctorCn)
+        ->setParameter('start', $start)
+        ->setParameter('end', $end)
+        ->orderBy('a.visitDate', 'ASC')
+        ->getQuery()
+        ->getResult();
+    }
 }

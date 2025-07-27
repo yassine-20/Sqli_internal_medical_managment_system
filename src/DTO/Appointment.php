@@ -28,4 +28,10 @@ class Appointment
     public string $identifier;
 
     public ?bool $confirmed = false;
+
+    #[Map(target: 'status')]
+    public ?string $status = 'pending';
+
+    #[Map(target: 'isPresent')]
+    public ?bool $isPresent = null;
 }

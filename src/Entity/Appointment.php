@@ -39,6 +39,15 @@ class Appointment
     #[ORM\Column(type: 'boolean', options: ['default' => false], nullable: true)]
     private ?bool $confirmed = false;
 
+    #[ORM\OneToOne(mappedBy: 'appointment', targetEntity: Report::class, cascade: ['persist', 'remove'])]
+    private ?Report $report = null;
+
+    #[ORM\Column(length: 20)]
+    private ?string $status = 'pending';
+
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $isPresent = true;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -100,6 +109,46 @@ class Appointment
     public function setConfirmed(bool $confirmed): static
     {
         $this->confirmed = $confirmed;
+
+        return $this;
+    }
+
+    public function getReport(): ?Report
+    {
+        return $this->report;
+    }
+
+    public function setReport(?Report $report): static
+    {
+        if (null !== $report && $report->getAppointment() !== $this) {
+            $report->setAppointment($this);
+        }
+
+        $this->report = $report;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getIsPresent(): ?bool
+    {
+        return $this->isPresent;
+    }
+
+    public function setIsPresent(?bool $isPresent): self
+    {
+        $this->isPresent = $isPresent;
 
         return $this;
     }
