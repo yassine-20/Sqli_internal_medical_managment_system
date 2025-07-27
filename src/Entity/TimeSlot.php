@@ -29,6 +29,11 @@ class TimeSlot
     #[Map(target: 'day')]
     private ?\DateTime $day = null;
 
+    #[ORM\Column()]
+    #[Assert\NotNull, Assert\NotBlank()]
+    #[Map(target: 'type')]
+    private ?string $type = null;
+
     #[ORM\Column(type: Types::TIME_MUTABLE)]
     #[Assert\NotNull, Assert\NotBlank(), Assert\Type('DateTime')]
     #[Map(target: 'startTime')]
@@ -68,6 +73,14 @@ class TimeSlot
         return $this->day;
     }
 
+    /**
+     * @return string|null
+     */
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
     public function setDay(\DateTime $day): static
     {
         $this->day = $day;
@@ -97,6 +110,14 @@ class TimeSlot
         $this->endTime = $endTime;
 
         return $this;
+    }
+
+    /**
+     * @param string|null $type
+     */
+    public function setType(?string $type): void
+    {
+        $this->type = $type;
     }
 
     public function getInvitation(): ?Invitation
