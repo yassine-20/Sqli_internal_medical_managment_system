@@ -29,7 +29,6 @@ class Appointment
 
     public ?bool $confirmed = false;
 
-
     public ?string $doctorDisplayName = null;
 
     public ?string $collaboratorDisplayName = null;
