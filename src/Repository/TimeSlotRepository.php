@@ -38,8 +38,8 @@ class TimeSlotRepository extends ServiceEntityRepository
             (t.startTime < :endTime AND t.endTime > :startTime)
         ')
             ->setParameter('day', $day->format('Y-m-d'))
-            ->setParameter('startTime', $startTime->format('H:i:s'))
-            ->setParameter('endTime', $endTime->format('H:i:s'));
+            ->setParameter('startTime', $startTime->format('H:i'))
+            ->setParameter('endTime', $endTime->format('H:i'));
 
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
