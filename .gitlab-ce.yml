@@ -2,47 +2,40 @@ stages:
   - deploy
   - release
 
-default:
-  before_script:
-    - "echo '=== Environment Debug ==='"
-    - "echo 'SHELL: $SHELL'"
-    - "echo 'PATH: $PATH'"
-    - "echo 'PWD: $PWD'"
-    - "echo 'USER: $USER'"
-    - "env | grep -i nrm || echo 'No NRM environment variables found'"
-    - "export SHELL=/bin/bash"
-    - "export PATH='/usr/local/bin:/usr/bin:/bin:$PATH'"
-    - "unset NRM_DIR || true"
-    - "which nrm > /dev/null 2>&1 || echo 'nrm not found, continuing...'"
-
-deploy:
+# PREPROD DEPLOYMENT
+deploy_preprod:
   stage: deploy
   timeout: 30m
   before_script:
-    - echo "Setting up SSH..."
+    - echo "Setting up SSH for preprod deployment..."
     - apt-get update -qq && apt-get install -y -qq openssh-client
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+
+    # Your working SSH key setup
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    - echo "SSH key check - first line:"
-    - head -1 ~/.ssh/id_ed25519
-    - echo "Creating SSH config to bypass host checking..."
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile /dev/null\n\tLogLevel ERROR" > ~/.ssh/config
-    - chmod 600 ~/.ssh/config
+
+    - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
+    - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
-    - echo "Testing basic connectivity..."
-    - timeout 10 curl -I http://10.42.7.100 || echo "HTTP check done"
-    - echo "Testing SSH connection..."
-    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"' || echo "SSH test done (may have failed but continuing)"
+
+    # Connectivity tests
+    - echo "Testing connections..."
+    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
+    - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"'
+    - echo "Testing git access..."
+    - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "Git access test completed"
+
   script:
-    - echo 'Starting deployment...'
+    - echo 'Starting PREPROD deployment...'
     - timeout 60 ansible preprod -i ansible/inventory.ini -m ping
-    - echo "Running Ansible playbook..."
+    - echo "Running Ansible playbook for PREPROD..."
     - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300
-    - echo "Verifying deployment..."
+    - echo "Verifying PREPROD deployment..."
     - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
+
   variables:
     ANSIBLE_HOST_KEY_CHECKING: "False"
   when: manual
@@ -53,45 +46,48 @@ deploy:
   tags:
     - symfony
 
-manual_preproduction_release:
+# PREPROD RELEASE
+manual_preprod_release:
   stage: release
   timeout: 30m
   before_script:
-    - echo "Setting up SSH for production release..."
+    - echo "Setting up SSH for preprod release..."
     - apt-get update -qq && apt-get install -y -qq openssh-client
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+
+    # Your working SSH key setup
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    - echo "SSH key check - first line:"
-    - head -1 ~/.ssh/id_ed25519
-    - echo "SSH key check - last line:"
-    - tail -1 ~/.ssh/id_ed25519
-    - echo "Creating SSH config to bypass host checking..."
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile /dev/null\n\tLogLevel ERROR" > ~/.ssh/config
-    - chmod 600 ~/.ssh/config
+
+    - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
+    - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
+
     - export RELEASE_VERSION=$(echo $CI_COMMIT_REF_NAME | sed 's/release-//')
-    - echo "Preparing production release for version:" $RELEASE_VERSION
-    - echo "Testing basic connectivity..."
-    - timeout 10 curl -I http://10.42.7.100 || echo "HTTP check done"
-    - echo "Testing SSH to production server..."
-    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "Production SSH OK"' || echo "SSH test done (may have failed but continuing)"
+    - echo "Preparing preprod release for version:" $RELEASE_VERSION
+
+    # Connectivity tests
+    - echo "Testing connections..."
+    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
+    - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "Preprod SSH OK"'
+
   script:
-    - echo "Starting PRODUCTION deployment for release:" $CI_COMMIT_REF_NAME
+    - echo "Starting PREPROD deployment for release:" $CI_COMMIT_REF_NAME
     - echo "Release version:" $RELEASE_VERSION
     - timeout 60 ansible preprod -i ansible/inventory.ini -m ping
-    - echo "Running PRODUCTION Ansible playbook..."
+    - echo "Running PREPROD Ansible playbook..."
     - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
     - export RELEASE_VERSION=$RELEASE_VERSION
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "release_version=$RELEASE_VERSION"
-    - echo "Verifying PRODUCTION deployment..."
+    - echo "Verifying PREPROD deployment..."
     - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
-    - echo "Production deployment successful! Creating git tag..."
+    - echo "Preprod deployment successful! Creating git tag..."
     - git config --global user.email "ci@sqli.com"
     - git config --global user.name "GitLab CI"
-    - git tag -a "prod-v$RELEASE_VERSION" -m "Production release version $RELEASE_VERSION deployed" || echo "Tag already exists"
-    - git push origin "prod-v$RELEASE_VERSION" || echo "Could not push tag"
+    - git tag -a "preprod-v$RELEASE_VERSION" -m "Preprod release version $RELEASE_VERSION deployed" || echo "Tag already exists"
+    - git push origin "preprod-v$RELEASE_VERSION" || echo "Could not push tag"
+
   variables:
     ANSIBLE_HOST_KEY_CHECKING: "False"
   when: manual
