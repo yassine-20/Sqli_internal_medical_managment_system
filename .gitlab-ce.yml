@@ -25,24 +25,24 @@ deploy:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    - echo "SSH key first line:"
+    - echo "SSH key check - first line:"
     - head -1 ~/.ssh/id_ed25519
-    - echo "Creating SSH config..."
+    - echo "Creating SSH config to bypass host checking..."
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile /dev/null\n\tLogLevel ERROR" > ~/.ssh/config
     - chmod 600 ~/.ssh/config
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
     - echo "Testing basic connectivity..."
-    - timeout 10 curl -I http://10.42.7.100 2>/dev/null || echo "GitLab server HTTP check completed"
-    - echo "Testing SSH (non-blocking)..."
-    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"' 2>/dev/null || echo "SSH test completed"
+    - timeout 10 curl -I http://10.42.7.100 || echo "HTTP check done"
+    - echo "Testing SSH connection..."
+    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH OK"' || echo "SSH test done (may have failed but continuing)"
   script:
     - echo 'Starting deployment...'
-    - timeout 60 ansible all -i ansible/inventory.ini -m ping
+    - timeout 60 ansible preprod -i ansible/inventory.ini -m ping
     - echo "Running Ansible playbook..."
     - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300
     - echo "Verifying deployment..."
-    - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
+    - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
   variables:
     ANSIBLE_HOST_KEY_CHECKING: "False"
   when: manual
@@ -63,31 +63,31 @@ manual_preproduction_release:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
-    - echo "SSH key first line:"
+    - echo "SSH key check - first line:"
     - head -1 ~/.ssh/id_ed25519
-    - echo "SSH key last line:"
+    - echo "SSH key check - last line:"
     - tail -1 ~/.ssh/id_ed25519
-    - echo "Creating SSH config..."
+    - echo "Creating SSH config to bypass host checking..."
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile /dev/null\n\tLogLevel ERROR" > ~/.ssh/config
     - chmod 600 ~/.ssh/config
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
     - export RELEASE_VERSION=$(echo $CI_COMMIT_REF_NAME | sed 's/release-//')
-    - echo "🚀 Preparing production release for version: $RELEASE_VERSION"
+    - echo "Preparing production release for version:" $RELEASE_VERSION
     - echo "Testing basic connectivity..."
-    - timeout 10 curl -I http://10.42.7.100 2>/dev/null || echo "GitLab server HTTP check completed"
-    - echo "Testing SSH to production (non-blocking)..."
-    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.119 'echo "Production SSH OK"' 2>/dev/null || echo "SSH test completed"
+    - timeout 10 curl -I http://10.42.7.100 || echo "HTTP check done"
+    - echo "Testing SSH to production server..."
+    - timeout 10 ssh -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "Production SSH OK"' || echo "SSH test done (may have failed but continuing)"
   script:
-    - echo "🎯 Starting PRODUCTION deployment for release: $CI_COMMIT_REF_NAME"
-    - echo "📦 Release version: $RELEASE_VERSION"
-    - timeout 60 ansible all -i ansible/inventory.ini -m ping
+    - echo "Starting PRODUCTION deployment for release:" $CI_COMMIT_REF_NAME
+    - echo "Release version:" $RELEASE_VERSION
+    - timeout 60 ansible preprod -i ansible/inventory.ini -m ping
     - echo "Running PRODUCTION Ansible playbook..."
     - export CI_JOB_TOKEN=${CI_JOB_TOKEN}
     - export RELEASE_VERSION=$RELEASE_VERSION
     - timeout 1800 ansible-playbook -i ansible/inventory.ini ansible/playbook.yml -v --timeout=300 --extra-vars "release_version=$RELEASE_VERSION"
     - echo "Verifying PRODUCTION deployment..."
-    - ansible all -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
-    - echo "✅ Production deployment successful! Creating git tag..."
+    - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
+    - echo "Production deployment successful! Creating git tag..."
     - git config --global user.email "ci@sqli.com"
     - git config --global user.name "GitLab CI"
     - git tag -a "prod-v$RELEASE_VERSION" -m "Production release version $RELEASE_VERSION deployed" || echo "Tag already exists"
