@@ -19,9 +19,8 @@ parameters:
         - 'image/webp'
 
     app.files.allowed_file_size: '2M'
-    app.hr.recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
-    app.cache.ttl: 3600
-    app.daily_rdv_recipients: '%env(csv:DAILY_RDV_RECIPIENTS)%'
+    app.hr.recipients: '%env(csv:HR_RECIPIENTS)%'
+    app.cache.ttl: 86400
     app.noreply_email: '%env(NOREPLY_EMAIL)%'
 
 services:

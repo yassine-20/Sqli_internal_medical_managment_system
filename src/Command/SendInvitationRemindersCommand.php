@@ -72,8 +72,8 @@ class SendInvitationRemindersCommand extends Command
                 eventName: 'app.event.collaborator.confirmation',
             );
 
-            $inviation = $event->getInvitation();
-            $collaboratorPendingInvitation->setLastReminderSentAt($inviation->lastReminderSentAt);
+            $invitation = $event->getInvitation();
+            $collaboratorPendingInvitation->setLastReminderSentAt($invitation->lastReminderSentAt);
             $mustPersist = true;
         }
 

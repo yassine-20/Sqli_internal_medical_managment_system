@@ -117,6 +117,7 @@ services:
         depends_on:
             - php
             - database
+        command: /bin/bash -c "service cron start && supervisord -c /etc/supervisord.conf"
 
 volumes:
     db_admin_data:

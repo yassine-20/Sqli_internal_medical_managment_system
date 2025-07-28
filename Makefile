@@ -124,3 +124,5 @@ rebuild:
 	@if [ -n "$(service)" ]; then \
 		$(COMPOSE) up -d $(service) --build; \
 	fi
+
+panachi: clean build up install 

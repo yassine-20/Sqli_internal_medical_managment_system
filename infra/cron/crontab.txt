@@ -1,7 +1,7 @@
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
 
-* * * * * root echo "cron ran at $(date)" >> /var/log/cron_test.log
+* * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart Invitation_reminders
 * * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart reminder_day_1
 * * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart reminder_day_3
 * * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart reminder_day_7

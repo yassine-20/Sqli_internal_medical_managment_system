@@ -30,7 +30,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
         #[Autowire(service: GetAppointmentsByDateQueryHandler::class)]
         private PeriodicAppointmentsCollectionQueryHandlerInterface $getAppointmentsHandler,
         private Mailer $mailer,
-        #[Autowire(param: 'app.daily_rdv_recipients')]
+        #[Autowire(param: 'app.hr.recipients')]
         private array $emails,
         #[Autowire(param: 'app.noreply_email')]
         private string $defaultFromAddress,
