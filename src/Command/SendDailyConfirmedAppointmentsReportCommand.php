@@ -32,7 +32,7 @@ class SendDailyConfirmedAppointmentsReportCommand extends Command
         private Mailer $mailer,
         #[Autowire(param: 'app.daily_rdv_recipients')]
         private array $emails,
-        #[Autowire(param: '%app.noreply_email%')]
+        #[Autowire(param: 'app.noreply_email')]
         private string $defaultFromAddress,
     ) {
         parent::__construct();
