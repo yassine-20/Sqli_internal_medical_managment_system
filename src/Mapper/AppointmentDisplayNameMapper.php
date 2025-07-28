@@ -11,11 +11,13 @@ use Symfony\Component\ObjectMapper\MapperInterface;
 #[AsMapper]
 class AppointmentDisplayNameMapper implements MapperInterface
 {
-    public function __construct(private LdapUserHelper $ldapUserHelper) {}
+    public function __construct(private LdapUserHelper $ldapUserHelper)
+    {
+    }
 
     public function supports(object $source, string $targetClass): bool
     {
-        return $source instanceof Appointment && $targetClass === AppointmentDto::class;
+        return $source instanceof Appointment && AppointmentDto::class === $targetClass;
     }
 
     public function map(object $source, object $target, array $context = []): void
@@ -28,4 +30,3 @@ class AppointmentDisplayNameMapper implements MapperInterface
         $target->collaboratorDisplayName = $this->ldapUserHelper->getDisplayName($source->getCollaboratorCn());
     }
 }
-  
