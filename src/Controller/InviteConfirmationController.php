@@ -57,12 +57,12 @@ final class InviteConfirmationController extends AbstractController
             // This will prevent re confirming another timeslot
             $commandHandler->handle($command, $selectedTimeSlot->selectedTimeSlot);
 
-            return $this->render('confirmationPages/thank_you.html.twig', [
+            return $this->render('confirmation_pages/thank_you.html.twig', [
                 'slot' => $selectedTimeSlot->selectedTimeSlot,
             ]);
         }
 
-        return $this->render('confirmationPages/list.html.twig', [
+        return $this->render('confirmation_pages/list.html.twig', [
             'form' => $form,
         ]);
     }
