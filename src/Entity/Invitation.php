@@ -149,8 +149,6 @@ class Invitation
         return $this->createdAt;
     }
 
-
-
     public function getCollaboratorConfirmedAt(): ?\DateTimeImmutable
     {
         return $this->collaboratorConfirmedAt;
@@ -199,5 +197,4 @@ class Invitation
 
         return $this;
     }
-
 }
