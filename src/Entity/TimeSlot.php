@@ -6,15 +6,18 @@ use App\DTO\ConfirmedTimeSlot as ConfirmedTimeSlotDTO;
 use App\DTO\TimeSlot as TimeSlotDTO;
 use App\Repository\TimeSlotRepository;
 use App\Validator\Constraints\FutureDate;
+use App\Validator\Constraints\OverlapConstraint;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: TimeSlotRepository::class)]
 #[Map(target: TimeSlotDTO::class)]
 #[Map(target: ConfirmedTimeSlotDTO::class)]
+#[OverlapConstraint]
 class TimeSlot
 {
     #[ORM\Id]
@@ -28,6 +31,11 @@ class TimeSlot
     #[Map(target: 'selectDay')]
     #[Map(target: 'day')]
     private ?\DateTime $day = null;
+
+    #[ORM\Column()]
+    #[Assert\NotNull, Assert\NotBlank()]
+    #[Map(target: 'type')]
+    private ?string $type = null;
 
     #[ORM\Column(type: Types::TIME_MUTABLE)]
     #[Assert\NotNull, Assert\NotBlank(), Assert\Type('DateTime')]
@@ -45,6 +53,7 @@ class TimeSlot
     #[ORM\ManyToOne(inversedBy: 'timeSlots')]
     #[ORM\JoinColumn(nullable: false)]
     #[Map(if: false)]
+    #[Ignore]
     private ?Invitation $invitation = null;
 
     #[ORM\Column(nullable: true)]
@@ -66,6 +75,11 @@ class TimeSlot
     public function getDay(): ?\DateTime
     {
         return $this->day;
+    }
+
+    public function getType(): ?string
+    {
+        return $this->type;
     }
 
     public function setDay(\DateTime $day): static
@@ -97,6 +111,11 @@ class TimeSlot
         $this->endTime = $endTime;
 
         return $this;
+    }
+
+    public function setType(?string $type): void
+    {
+        $this->type = $type;
     }
 
     public function getInvitation(): ?Invitation
