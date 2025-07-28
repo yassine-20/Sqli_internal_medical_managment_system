@@ -9,7 +9,9 @@ use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 
 abstract class AbstractDoctrineUserAppointmentsCollectionHandler
 {
-    public function __construct(protected EntityManagerInterface $entityManager, protected ObjectMapperInterface $mapper)
-    {
+    public function __construct(
+        protected EntityManagerInterface $entityManager,
+        protected ObjectMapperInterface $mapper,
+    ) {
     }
 }

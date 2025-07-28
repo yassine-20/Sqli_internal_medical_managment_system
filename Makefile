@@ -116,3 +116,11 @@ restart: ## Restart a running service container (e.g., make restart service=php)
 	@if [ -n "$(service)" ]; then \
 		$(COMPOSE) restart $(service) ; \
 	fi
+
+consume-mail:
+	$(PHP_EXEC) sh -c 'php bin/console messenger:consume async'
+
+rebuild:
+	@if [ -n "$(service)" ]; then \
+		$(COMPOSE) up -d $(service) --build; \
+	fi

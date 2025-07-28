@@ -20,6 +20,14 @@ class SignInvitationUrlListener
     ) {
     }
 
+    #[AsEventListener(priority: 200, event: 'app.event.collaborator.confirmation')]
+    public function setReminderSent(InvitationCreatedEvent $event): void
+    {
+        $invitation = $event->getInvitation();
+        $invitation->lastReminderSentAt = new \DateTimeImmutable('now');
+        $event->setInvitation($invitation);
+    }
+
     #[AsEventListener(priority: 100, event: 'app.event.collaborator.confirmation')]
     public function signCollaboratorInvitationConfirmationUrl(InvitationCreatedEvent $event): void
     {
