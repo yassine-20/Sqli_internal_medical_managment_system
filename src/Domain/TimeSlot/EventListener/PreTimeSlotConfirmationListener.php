@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Domain\TimeSlot\EventListener;
 
 use App\Domain\TimeSlot\Event\PreTimeSlotConfirmedEvent;
@@ -10,22 +8,17 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 class PreTimeSlotConfirmationListener
 {
-    #[AsEventListener(priority: 100, event: 'app.invitation.event.before_decline')]
+    #[AsEventListener(priority: 100, event: 'app.invitation.event.before.decline')]
     public function declineTimeSlotByDoctor(PreTimeSlotDeclineEvent $event): void
     {
         $timeSlot = $event->getTimeSlot();
         $timeSlot->setConfirmedByDoctor(false);
-
-        $event->setTimeSlot($timeSlot);
     }
 
-    #[AsEventListener(priority: 100, event: 'app.invitation.event.before_approve')]
-    public function confirmTimeslotByDoctor(PreTimeSlotConfirmedEvent $event): void
+    #[AsEventListener(priority: 100, event: 'app.invitation.event.before.confirm')]
+    public function confirmTimeSlotByDoctor(PreTimeSlotConfirmedEvent $event): void
     {
         $timeSlot = $event->getTimeSlot();
-        $timeSlot->setConfirmedByDoctor(true)
-            ->setDeclineReason(null);
-
-        $event->setTimeSlot($timeSlot);
+        $timeSlot->setConfirmedByDoctor(true);
     }
 }

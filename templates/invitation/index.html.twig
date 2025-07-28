@@ -82,26 +82,38 @@
                     </button>
                 </div>
             </div>
-            <!-- /.card-header -->
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-12">
-                        {{ form_widget(form.day, {attr: {
-                            'data-inputmask-alias': 'datetime',
-                            'data-inputmask-inputformat': 'yyyy-mm-dd',
-                            'data-mask': true,
-                            class: 'datepicker'
-                        }}) }}
+                        {{ form_widget(form.day, {
+                            attr: {
+                                'data-inputmask-alias': 'datetime',
+                                'data-inputmask-inputformat': 'yyyy-mm-dd',
+                                'data-mask': true,
+                                class: 'datepicker form-control'
+                            }
+                        }) }}
                         {{ form_errors(form.day) }}
                     </div>
                 </div>
+
                 <div class="row mb-3">
                     <div class="col-6">
-                        {{ form_widget(form.startTime) }}
+                        {{ form_label(form.startTime, "Heure de début") }}
+                        {{ form_widget(form.startTime, {'attr': {'class': 'form-control'}}) }}
                         {{ form_errors(form.startTime) }}
                     </div>
                     <div class="col-6">
-                        {{ form_widget(form.endTime) }}
+                        {{ form_label(form.duration, "Durée (min)") }}
+                        {{ form_widget(form.duration, {'attr': {'class': 'form-control', 'placeholder': 'ex: 30'}}) }}
+                        {{ form_errors(form.duration) }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-12">
+                        {{ form_label(form.endTime, "Heure de fin ") }}
+                        {{ form_widget(form.endTime, {'attr': {'class': 'form-control', 'readonly': true}}) }}
                         {{ form_errors(form.endTime) }}
                     </div>
                 </div>
@@ -109,16 +121,20 @@
         </div>
     </div>
 {% endblock %}
+
 {% block costum_javascripts %}
     {{ parent() }}
     <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
     <script src="https://unpkg.com/bootstrap-datepicker@1.9.0/dist/js/bootstrap-datepicker.min.js"></script>
+
     <script>
         $(function () {
+            // 🔁 Suppression de créneau
             $('#visit-timeSlots-container').on('click', 'button.btn-delete', function () {
                 $(this).parents('.time-slot-item').remove();
             });
 
+            // ➕ Ajout de créneau
             $('#add-new-timeslot').on('click', function () {
                 const collectionHolder = $('#visit-timeSlots-container');
 
@@ -132,12 +148,11 @@
 
                 collectionHolder.attr('data-index', ++index);
 
-                $('[data-mask]').inputmask()
-
-                callDatepicker('.datepicker')
+                $('[data-mask]').inputmask();
+                callDatepicker('.datepicker');
             });
 
-            callDatepicker('.datepicker')
+            callDatepicker('.datepicker');
 
             $('.datepicker').on('changeDate', function (e) {
                 console.log('Date sélectionnée:', $(this).val());
@@ -151,9 +166,53 @@
                     orientation: 'bottom',
                 });
             }
-        }())
+
+            // ✅ Calcul automatique de endTime + animation + alerte
+            $(document).on('input change', '.time-slot-item input', function () {
+                const $container = $(this).closest('.time-slot-item');
+
+                const startInput = $container.find('input[id$="startTime"]');
+                const durationInput = $container.find('input[id$="duration"]');
+                const endInput = $container.find('input[id$="endTime"]');
+
+                const startTime = startInput.val();
+                const duration = parseInt(durationInput.val());
+
+                if (!startTime || isNaN(duration)) return;
+
+                // 🔴 Limite métier
+                if (duration > 240) {
+                    alert("⛔ La durée maximale autorisée est de 240 minutes (4 heures).");
+                    durationInput.val('240');
+                    return;
+                }
+
+                const [hours, minutes] = startTime.split(':').map(Number);
+                const startDate = new Date();
+                startDate.setHours(hours);
+                startDate.setMinutes(minutes);
+
+                const endDate = new Date(startDate.getTime() + duration * 60000);
+                const endHours = endDate.getHours().toString().padStart(2, '0');
+                const endMinutes = endDate.getMinutes().toString().padStart(2, '0');
+
+                endInput.val(`${endHours}:${endMinutes}`);
+
+                // 🟡 Animation flash
+                endInput.addClass('flash-highlight');
+                setTimeout(() => {
+                    endInput.removeClass('flash-highlight');
+                }, 800);
+            });
+        });
     </script>
-{% endblock costum_javascripts %}
+    <style>
+        .flash-highlight {
+            background-color: #fff3cd !important;
+            transition: background-color 0.8s ease;
+        }
+    </style>
+{% endblock %}
 {% block stylesheets %}
     {{ parent() }}
     <link id="bs-css"
