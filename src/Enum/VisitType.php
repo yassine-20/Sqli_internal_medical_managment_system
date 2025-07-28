@@ -30,4 +30,10 @@ enum VisitType: string
             array_map(fn (self $type) => $type->value, self::cases())
         );
     }
+
+    public static function valueFromLabel(string $label): ?string
+    {
+        $choices = self::choices();
+        return $choices[$label] ?? null;
+    }
 }

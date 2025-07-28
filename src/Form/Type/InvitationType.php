@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Form\Type;
 
 use App\Entity\Invitation;
-use App\User\Query\Collection\GetDoctorsQueryQuery;
+use App\User\Query\Collection\GetDoctorsQuery;
 use App\User\Query\Collection\GetSegregatedUsersHandlerInterface;
-use App\User\Query\Collection\GetUsersQueryQuery;
+use App\User\Query\Collection\GetUsersQuery;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -51,11 +51,11 @@ class InvitationType extends AbstractType
 
     private function retrieveCollaborators(): array
     {
-        return $this->queryHandler->handle(new GetUsersQueryQuery());
+        return $this->queryHandler->handle(new GetUsersQuery());
     }
 
     private function retrieveDoctors(): array
     {
-        return $this->queryHandler->handle(new GetDoctorsQueryQuery());
+        return $this->queryHandler->handle(new GetDoctorsQuery());
     }
 }

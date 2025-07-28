@@ -11,6 +11,9 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+        api:
+            pattern: ^/api/
+            security: false
         main:
             lazy: true
             provider: custom_ldap_user_provider

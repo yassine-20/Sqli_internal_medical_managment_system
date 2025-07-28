@@ -27,4 +27,20 @@ class TimeSlotRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    // Improved the request to verify if given timeslot is in the range of start and end time instead of just verifying for timslots with same start and end time
+    public function isTimeSlotOverlapping(\DateTime $day, \DateTime $startTime, \DateTime $endTime): bool
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->select('count(t.id)')
+            ->where('t.day = :day')
+            ->andWhere('
+            (t.startTime < :endTime AND t.endTime > :startTime)
+        ')
+            ->setParameter('day', $day->format('Y-m-d'))
+            ->setParameter('startTime', $startTime->format('H:i'))
+            ->setParameter('endTime', $endTime->format('H:i'));
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
 }

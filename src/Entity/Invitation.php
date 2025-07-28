@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\ApiResource\InvitationResource;
 use App\DTO\Invitation as InvitationDTO;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Repository\InvitationRepository;
@@ -13,6 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
 #[Map(target: InvitationDTO::class)]
+#[Map(source: InvitationResource::class)]
 class Invitation
 {
     #[ORM\Id]
@@ -52,6 +54,7 @@ class Invitation
     private ?\DateTimeImmutable $doctorConfirmedAt = null;
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[Map(if: false)]
     private ?\DateTimeImmutable $lastReminderSentAt = null; // When the last reminder was sent
 
     public function __construct()
