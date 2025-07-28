@@ -3,13 +3,11 @@
 namespace App\ApiResource;
 
 use App\Domain\Invitation\Command\CreateInvitationCommand;
-use App\Domain\Invitation\Command\Handler\DefaultInvitationCommandHandler;
 use App\Domain\Invitation\Command\Handler\InvitationCommandHandlerInterface;
-use App\Domain\Invitation\Command\InvitationCommadInterface;
 use App\Entity\Invitation;
+use App\Enum\VisitType;
 use App\Repository\TimeSlotRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -39,15 +37,15 @@ class InvitationController extends AbstractController
             $endTime = new \DateTime($slotData['endTime']);
 
             // validate timeslots before inserting
-            if ($timeSlotRepository->existsTimeSlot($day, $startTime, $endTime)) {
+            if ($timeSlotRepository->isTimeSlotOverlapping($day, $startTime, $endTime)) {
                 continue; // Already exists, skip
             }
 
-            $timeSlot = new \App\Entity\TimeSlot(); // TODO =========================
+            $timeSlot = new \App\Entity\TimeSlot(); // TODO =========== Should be DTO ==============
             $timeSlot->setDay($day);
             $timeSlot->setStartTime($startTime);
             $timeSlot->setEndTime($endTime);
-            $timeSlot->setType($slotData['type']);
+            $timeSlot->setType(VisitType::valueFromLabel($slotData['type'])); // stores key
 
             $invitation->addTimeSlot($timeSlot);
         }

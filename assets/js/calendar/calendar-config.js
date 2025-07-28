@@ -29,11 +29,22 @@ const CalendarConfig = {
         url: 'http://localhost/api/event_resources',
         method: 'GET',
         success: function(data) {
-            console.log('Events fetched:', data);
         },
         failure: function () {
             Swal.close();
-            Swal.fire('Erreur', 'Il y a eu une erreur lors du chargement des créneaux!', 'error');
+            Swal.fire({
+                title: 'Erreur',
+                text: 'Il y a eu une erreur lors du chargement des créneaux!',
+                icon: 'error',
+                confirmButtonColor: '#007BFF'
+            });
         },
+    },
+    eventDataTransform: function(eventData) { // TODO: this marks events coming from backend for filtering purposes
+        eventData.extendedProps = {
+            ...(eventData.extendedProps || {}),
+            isFromBackend: true
+        };
+        return eventData;
     },
 };

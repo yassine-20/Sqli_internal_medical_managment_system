@@ -1,6 +1,7 @@
 // event-handlers.js - All calendar event handlers
 const EventHandlers = {
     eventReceive: function(info) {
+        // =========================
         var event = info.event;
 
         // Get input values
@@ -12,7 +13,12 @@ const EventHandlers = {
         // Validate inputs
         if (!collaboratorVal || !doctorVal) {
             Swal.close();
-            Swal.fire('Erreur', 'Veuillez sélectionner un Collaborateur et Médecin.', 'error');
+            Swal.fire({
+                title: 'Erreur',
+                text: 'Veuillez sélectionner un Collaborateur et Médecin.',
+                icon: 'error',
+                confirmButtonColor: '#007BFF'
+            });
             event.remove();
             return;
         }
@@ -32,18 +38,88 @@ const EventHandlers = {
         event.setExtendedProp('isValid', true);
     },
 
-    // set all events from EventProvider to not allowed
     eventMouseEnter: function(info) {
+        // apply not allowed cursor on saved events
         if (info.event.extendedProps.isValid === false ||
             info.event.extendedProps.isValid === undefined) {
             info.el.style.cursor = 'not-allowed';
         }
+
+        // ========== Delete event logic ===========
+        const isFromBackend = info.event.extendedProps.isFromBackend;
+
+        if(isFromBackend === undefined){  // TODO: => NOTE: this apply delete logic on events that are not coming from backend !!!!
+            // Create delete button
+            const deleteButton = document.createElement('span');
+            deleteButton.innerHTML = '×';
+            deleteButton.className = 'event-delete-btn';
+            deleteButton.id = 'delete_btn'
+            deleteButton.style.cssText = `
+                position: absolute;
+                top: -5px;
+                right: -5px;
+                width: 18px;
+                height: 18px;
+                background: #ff4757;
+                color: white;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: bold;
+                line-height: 1;
+                z-index: 10;
+                opacity: 0;
+                transition: opacity 0.2s ease;
+            `;
+
+            if (getComputedStyle(info.el).position === 'static') {
+                info.el.style.position = 'relative';
+            }
+
+            // delete hover effect
+            info.el.addEventListener('mouseenter', function() {
+                deleteButton.style.opacity = '1';
+            });
+
+            info.el.addEventListener('mouseleave', function() {
+                deleteButton.style.opacity = '0';
+            });
+
+            // Handle delete click
+            deleteButton.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                Swal.close();
+
+                Swal.fire({
+                    text: 'Supprimer cet événement du calendrier ?',
+                    showCancelButton: true,
+                    confirmButtonColor: '#007BFF',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Supprimer',
+                    cancelButtonText: 'Annuler'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        info.event.remove();
+                    }
+                });
+            });
+
+            // Append delete button to event element
+            info.el.appendChild(deleteButton);
+        }
+
+
+    },
+    eventMouseLeave: function() {
+        const deleteBtn = document.getElementById('delete_btn')
+        deleteBtn?.remove();
     },
 
-    eventResize: function(info) {
-        console.log({
-            dragged: info.event.end
-        });
+    eventResize: function() {
     },
 
     dateClick: function(info) {
@@ -52,33 +128,4 @@ const EventHandlers = {
             window.calendar.gotoDate(info.date);
         }
     },
-
-    eventDragStart: function(info) {
-        const trashZone = document.getElementById('trash-zone');
-        if (trashZone) {
-            trashZone.style.display = 'flex';
-            trashZone.classList.add('drag-active');
-        }
-    },
-
-    eventDragStop: function(info) {
-        const mouseX = info.jsEvent.clientX;
-        const mouseY = info.jsEvent.clientY;
-
-        const elementUnderCursor = document.elementFromPoint(mouseX, mouseY);
-        console.log('Element under cursor:', elementUnderCursor);
-
-        if (elementUnderCursor &&
-            (elementUnderCursor.className === 'main-footer' ||
-                elementUnderCursor.closest('#trash-zone'))) {
-
-            if (confirm('Supprimer cet événement du calendrier ?')) {
-                info.event.remove();
-            } else {
-                info.revert();
-            }
-        }
-    }
-
-
 };

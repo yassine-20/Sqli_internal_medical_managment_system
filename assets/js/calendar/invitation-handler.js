@@ -11,7 +11,12 @@ const InvitationHandler = {
         // Validate inputs
         if (!collaboratorVal || !doctorVal) {
             Swal.close();
-            Swal.fire('Erreur', 'Veuillez sélectionner un Collaborateur et Médecin.', 'error');
+            Swal.fire({
+                title: 'Erreur',
+                text: 'Veuillez sélectionner un Collaborateur et Médecin.',
+                icon: 'error',
+                confirmButtonColor: '#007BFF'
+            });
             return;
         }
 
@@ -32,7 +37,12 @@ const InvitationHandler = {
 
         if (timeSlots.length === 0) {
             Swal.close();
-            Swal.fire('Erreur', 'Vous devez saisir des créneaux', 'error');
+            Swal.fire({
+                title: 'Erreur',
+                text: 'Vous devez saisir des créneaux',
+                icon: 'error',
+                confirmButtonColor: '#007BFF'
+            });
             return;
         }
 
@@ -76,7 +86,8 @@ const InvitationHandler = {
             if (event.extendedProps.isValid === true) {
                 let title = event.title;
                 event.setExtendedProp('isValid', false);
-                event.setProp('title', "=== Invitation envoyée ! ===");
+                event.setExtendedProp('isFromBackend', true);
+                event.setProp('title', "*** Invitation envoyée ! ***");
                 event.setProp('backgroundColor', 'green');
 
                 // Disable editing
@@ -93,12 +104,22 @@ const InvitationHandler = {
         });
 
         Swal.close();
-        Swal.fire('Succès', 'Invitation envoyée !', 'success');
+        Swal.fire({
+            title: 'Succès',
+            text: 'Invitation envoyée !',
+            icon: 'success',
+            confirmButtonColor: '#007BFF'
+        });
     },
 
     handleError: function(res) {
         Swal.close();
-        Swal.fire('Erreur', 'Une erreur est survenue.', 'error');
+        Swal.fire({
+            title: 'Erreur',
+            text: 'Une erreur est survenue.',
+            icon: 'error',
+            confirmButtonColor: '#007BFF'
+        });
         console.error('Invitation error:', res);
     }
 };
