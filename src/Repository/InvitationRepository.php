@@ -74,4 +74,35 @@ class InvitationRepository extends ServiceEntityRepository
 
         return $queryBuilder->getQuery()->getResult();
     }
+
+    public function findConfirmedByCollaboratorOnly(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->join('i.timeSlots', 'ts')
+            ->where('ts.confirmedByCollaborator = true')
+            ->andWhere('ts.confirmedByDoctor = false OR ts.confirmedByDoctor IS NULL')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findConfirmedByBoth(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->join('i.timeSlots', 'ts')
+            ->where('ts.confirmedByCollaborator = true')
+            ->andWhere('ts.confirmedByDoctor = true')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findFullyPending(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->innerJoin('i.timeSlots', 'ts')
+            ->andWhere('ts.confirmedByCollaborator = false OR ts.confirmedByCollaborator IS NULL')
+            ->andWhere('ts.confirmedByDoctor = false OR ts.confirmedByDoctor IS NULL')
+            ->groupBy('i.id')
+            ->getQuery()
+            ->getResult();
+    }
 }
