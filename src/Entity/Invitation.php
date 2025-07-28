@@ -176,7 +176,7 @@ class Invitation
     {
         $now = new \DateTimeImmutable();
 
-        $notConfirmed = null === $this->collaboratorConfirmedAt || null === $this->doctorConfirmedAt;
+        $noOneConfirmed = null === $this->collaboratorConfirmedAt && null === $this->doctorConfirmedAt;
 
         $timeSlots = $this->getTimeSlots();
         $hasFutureTimeSlot = false;
@@ -185,18 +185,16 @@ class Invitation
             $slotDate = $slot->getDay();
             $slotStartTime = $slot->getStartTime();
 
-            if ($slotDate instanceof \DateTimeInterface && $slotStartTime instanceof \DateTimeInterface) {
-                $dateTimeString = $slotDate->format('Y-m-d').' '.$slotStartTime->format('H:i:s');
-                $slotDateTime = new \DateTimeImmutable($dateTimeString);
+            $dateTimeString = $slotDate->format('Y-m-d').' '.$slotStartTime->format('H:i:s');
+            $slotDateTime = new \DateTimeImmutable($dateTimeString);
 
-                if ($slotDateTime > $now) {
-                    $hasFutureTimeSlot = true;
-                    break;
-                }
+            if ($slotDateTime > $now) {
+                $hasFutureTimeSlot = true;
+                break;
             }
         }
 
-        return $notConfirmed && $hasFutureTimeSlot;
+        return $noOneConfirmed && $hasFutureTimeSlot;
     }
 
     public function getLastReminderSentAt(): ?\DateTimeImmutable
