@@ -34,7 +34,6 @@ class EventProvider implements ProviderInterface
             $startTime = $timeSlot->getStartTime()->format('H:i:s');
             $endTime = $timeSlot->getEndTime()->format('H:i:s');
 
-
             $startDateTimeString = new \DateTime($date.'T'.$startTime);
             $endDateTimeString = new \DateTime($date.'T'.$endTime);
 
