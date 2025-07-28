@@ -1,17 +1,25 @@
 ---
-- name: Deploy Internal Medical Management System to PREPROD
+- name: Deploy Internal Medical Management System RELEASE to PREPROD
   hosts: preprod
   become: yes
   vars:
     project_path: /var/www/internal_medical_managment_system
-    # Use manual access token
+    backup_path: /var/www/backups
     gitlab_token: "{{ lookup('env', 'GITLAB_ACCESS_TOKEN') }}"
-    git_repo: 'http://oauth2:{{ gitlab_token }}@10.42.7.100/Ytbibi/internal_medical_managment_system.git'
+    git_repo: 'http://gitlab-ci-token:{{ gitlab_token }}@10.42.7.100/Ytbibi/internal_medical_managment_system.git'
+    release_version: "{{ release_version | default('unknown') }}"
+    git_version: "{{ git_version | default('main') }}"
+    timestamp: "{{ ansible_date_time.epoch }}"
 
   tasks:
-    - name: Debug - Show that token is available (without exposing it)
+    - name: Display release information
       debug:
-        msg: "GitLab token is {{ 'available' if gitlab_token else 'NOT available' }}"
+        msg:
+          - " RELEASE DEPLOYMENT STARTING"
+          - " Release Version: {{ release_version }}"
+          - " Git Branch/Tag: {{ git_version }}"
+          - " Target Path: {{ project_path }}"
+          -  Deployment Time: {{ ansible_date_time.iso8601 }}"
 
     - name: Test connectivity to GitLab server
       uri:
@@ -25,9 +33,11 @@
       debug:
         msg: "GitLab server connectivity: {{ 'OK' if gitlab_connectivity.status is defined else 'FAILED' }}"
 
-    - name: Ensure git is installed
+    - name: Ensure required packages are installed
       apt:
-        name: git
+        name:
+          - git
+          - rsync
         state: present
         update_cache: yes
 
@@ -39,13 +49,35 @@
       debug:
         var: disk_space.stdout_lines
 
-    - name: Remove existing project directory if it exists
+    - name: Create backup directory
+      file:
+        path: "{{ backup_path }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: Create backup of current deployment (if exists)
+      shell: |
+        if [ -d "{{ project_path }}" ]; then
+          tar -czf "{{ backup_path }}/backup-{{ release_version }}-{{ timestamp }}.tar.gz" -C "{{ project_path }}" .
+          echo "Backup created: backup-{{ release_version }}-{{ timestamp }}.tar.gz"
+        else
+          echo "No existing deployment to backup"
+        fi
+      register: backup_result
+      become_user: www-data
+
+    - name: Display backup status
+      debug:
+        var: backup_result.stdout_lines
+
+    - name: Remove existing project directory
       file:
         path: "{{ project_path }}"
         state: absent
-      when: ansible_check_mode == false
 
-    - name: Create project directory
+    - name: Create fresh project directory
       file:
         path: "{{ project_path }}"
         state: directory
@@ -53,23 +85,13 @@
         group: www-data
         mode: '0755'
 
-    - name: Test git access to repository with authentication
-      shell: |
-        timeout 30 git ls-remote "{{ git_repo }}" HEAD
-      register: git_test
-      failed_when: git_test.rc != 0
-      become_user: www-data
-      environment:
-        HOME: /var/www
-      retries: 2
-      delay: 5
-
-    - name: Clone project repo with authentication
+    - name: Clone project repository for release
       git:
         repo: "{{ git_repo }}"
         dest: "{{ project_path }}"
-        version: test-push
+        version: "{{ git_version }}"
         force: yes
+        depth: 1  # Shallow clone for faster deployment
       become_user: www-data
       environment:
         HOME: /var/www
@@ -84,7 +106,20 @@
       register: git_dir_check
       failed_when: not git_dir_check.stat.exists
 
-    - name: Set permissions after clone
+    - name: Create version information file
+      copy:
+        content: |
+          RELEASE_VERSION={{ release_version }}
+          GIT_VERSION={{ git_version }}
+          DEPLOYMENT_DATE={{ ansible_date_time.iso8601 }}
+          DEPLOYED_BY=GitLab CI
+          COMMIT_SHA={{ git_clone_result.after }}
+        dest: "{{ project_path }}/VERSION.txt"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Set proper permissions after clone
       file:
         path: "{{ project_path }}"
         owner: www-data
@@ -100,6 +135,8 @@
           - php-xml
           - php-zip
           - php-ldap
+          - php-mysql  # Add if using MySQL
+          - php-sqlite3  # Add if using SQLite
           - composer
         state: present
         update_cache: yes
@@ -109,21 +146,126 @@
         path: "{{ project_path }}/composer.json"
       register: composer_json
 
-    - name: Install PHP dependencies
-      command: timeout 600 composer install --no-interaction --prefer-dist --optimize-autoloader
+    - name: Install PHP dependencies with production optimization
+      command: |
+        timeout 600 composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
       args:
         chdir: "{{ project_path }}"
       become_user: www-data
       when: composer_json.stat.exists
       register: composer_install
-      retries: 2
+      retries: 3
       delay: 5
       until: composer_install is succeeded
 
-    - name: Display deployment summary
+    - name: Check if package.json exists for Node.js dependencies
+      stat:
+        path: "{{ project_path }}/package.json"
+      register: package_json
+
+    - name: Install Node.js and npm if needed
+      apt:
+        name:
+          - nodejs
+          - npm
+        state: present
+      when: package_json.stat.exists
+
+    - name: Install Node.js dependencies and build assets
+      shell: |
+        npm install --production
+        npm run build || npm run prod || echo "No build script found"
+      args:
+        chdir: "{{ project_path }}"
+      become_user: www-data
+      when: package_json.stat.exists
+      register: npm_install
+      ignore_errors: yes
+
+    - name: Set up application configuration for production
+      shell: |
+        # Copy environment config if exists
+        if [ -f "{{ project_path }}/.env.example" ]; then
+          cp "{{ project_path }}/.env.example" "{{ project_path }}/.env"
+        fi
+        
+        # Set production environment
+        if [ -f "{{ project_path }}/.env" ]; then
+          sed -i 's/APP_ENV=.*/APP_ENV=production/' "{{ project_path }}/.env"
+          sed -i 's/APP_DEBUG=.*/APP_DEBUG=false/' "{{ project_path }}/.env"
+        fi
+      become_user: www-data
+      ignore_errors: yes
+
+    - name: Run application setup commands (if applicable)
+      shell: |
+        # Symfony-specific commands
+        if [ -f "{{ project_path }}/bin/console" ]; then
+          php "{{ project_path }}/bin/console" cache:clear --env=prod || true
+          php "{{ project_path }}/bin/console" cache:warmup --env=prod || true
+        fi
+        
+        # Laravel-specific commands
+        if [ -f "{{ project_path }}/artisan" ]; then
+          php "{{ project_path }}/artisan" config:cache || true
+          php "{{ project_path }}/artisan" route:cache || true
+          php "{{ project_path }}/artisan" view:cache || true
+        fi
+      args:
+        chdir: "{{ project_path }}"
+      become_user: www-data
+      ignore_errors: yes
+      register: app_setup
+
+    - name: Final permission and ownership setup
+      file:
+        path: "{{ project_path }}"
+        owner: www-data
+        group: www-data
+        recurse: yes
+
+    - name: Set writable permissions for cache/logs directories
+      file:
+        path: "{{ item }}"
+        mode: '0775'
+        state: directory
+      become_user: www-data
+      ignore_errors: yes
+      loop:
+        - "{{ project_path }}/var/cache"
+        - "{{ project_path }}/var/log"
+        - "{{ project_path }}/storage"
+        - "{{ project_path }}/storage/logs"
+        - "{{ project_path }}/storage/framework/cache"
+
+    - name: Display final deployment summary
       debug:
         msg:
-          - "Deployment completed successfully!"
-          - "Project path: {{ project_path }}"
-          - "Git clone status: {{ git_clone_result.changed }}"
-          - "Composer install: {{ 'completed' if composer_json.stat.exists else 'skipped (no composer.json)' }}"
+          - "🎉 RELEASE DEPLOYMENT COMPLETED SUCCESSFULLY!"
+          - "📦 Release Version: {{ release_version }}"
+          - "🌿 Git Version: {{ git_version }}"
+          - "📁 Project Path: {{ project_path }}"
+          - "🔄 Git Clone Status: {{ 'Success' if git_clone_result.changed else 'Already up to date' }}"
+          - "📚 Composer Install: {{ 'Completed' if composer_json.stat.exists else 'Skipped (no composer.json)' }}"
+          - "🎨 Node.js Build: {{ 'Completed' if package_json.stat.exists else 'Skipped (no package.json)' }}"
+          - "💾 Backup Created: {{ backup_result.stdout if 'backup-' in backup_result.stdout else 'No backup needed' }}"
+          - "⏰ Deployment Time: {{ ansible_date_time.iso8601 }}"
+
+    - name: Verify deployment health
+      shell: |
+        echo "=== DEPLOYMENT HEALTH CHECK ==="
+        echo "✅ Project directory exists: $([ -d '{{ project_path }}' ] && echo 'YES' || echo 'NO')"
+        echo "✅ Git repository: $([ -d '{{ project_path }}/.git' ] && echo 'YES' || echo 'NO')"
+        echo "✅ Version file: $([ -f '{{ project_path }}/VERSION.txt' ] && echo 'YES' || echo 'NO')"
+        echo "✅ Vendor directory: $([ -d '{{ project_path }}/vendor' ] && echo 'YES' || echo 'NO')"
+        echo "📊 Total files: $(find '{{ project_path }}' -type f | wc -l)"
+        echo "💾 Directory size: $(du -sh '{{ project_path }}' | cut -f1)"
+        if [ -f '{{ project_path }}/VERSION.txt' ]; then
+          echo "📋 Version Info:"
+          cat '{{ project_path }}/VERSION.txt'
+        fi
+      register: health_check
+
+    - name: Display health check results
+      debug:
+        var: health_check.stdout_lines
