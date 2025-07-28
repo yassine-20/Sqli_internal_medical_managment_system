@@ -44,27 +44,30 @@
                                 {{ invitation.createdAt|date('H:i') }}
                             </td>
                             <td>
-                                <span class="badge {{ invitation.collaboratorConfirmedAt ? 'badge-success' : 'badge-secondary' }}">
-                                    Collab : {{ invitation.collaboratorConfirmedAt ? 'Oui' : 'Non' }}
-                                </span><br>
+                            <span class="badge {{ invitation.collaboratorConfirmedAt ? 'badge-success' : 'badge-secondary' }}">
+                                Collab : {{ invitation.collaboratorConfirmedAt ? 'Oui' : 'Non' }}
+                            </span><br>
                                 <span class="badge {{ invitation.doctorConfirmedAt ? 'badge-success' : 'badge-secondary' }}">
-                                    Doc : {{ invitation.doctorConfirmedAt ? 'Oui' : 'Non' }}
-                                </span>
+                                Doc : {{ invitation.doctorConfirmedAt ? 'Oui' : 'Non' }}
+                            </span>
                             </td>
                             <td class="project-actions">
-                                {# Condition modifiable: non confirmé (au moins un des deux) ET au moins un créneau dans le futur #}
-                                {% set now = "now"|date('Y-m-d H:i:s') %}
+                                {# Vérifie si l'invitation est modifiable : au moins un des deux non confirmé + un créneau dans le futur #}
+                                {% set now = "now"|date %}
                                 {% set notConfirmed = (invitation.collaboratorConfirmedAt is null or invitation.doctorConfirmedAt is null) %}
                                 {% set hasFutureSlot = false %}
 
                                 {% for slot in invitation.timeSlots %}
-                                    {% if slot.day > now %}
+                                    {% set slotDate = slot.day|date('Y-m-d') %}
+                                    {% set slotTime = slot.startTime|date('H:i:s') %}
+                                    {% set slotDateTime = (slotDate ~ ' ' ~ slotTime)|date('Y-m-d H:i:s')|date %}
+                                    {% if slotDateTime > now %}
                                         {% set hasFutureSlot = true %}
+{#                                        {% break %}#}
                                     {% endif %}
                                 {% endfor %}
 
                                 {% set modifiable = notConfirmed and hasFutureSlot %}
-
 
                                 {% if modifiable %}
                                     <a class="btn btn-outline-primary btn-sm" title="Modifier l'invitation"
