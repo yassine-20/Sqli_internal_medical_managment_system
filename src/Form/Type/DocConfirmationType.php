@@ -8,7 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use App\Validator\Constraints\RequireDeclineReasonIfDeclined;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class DocConfirmationType extends AbstractType
 {
@@ -23,7 +23,8 @@ class DocConfirmationType extends AbstractType
                 'label' => 'Raison du refus (obligatoire si refus)',
                 'required' => false, 
                 'constraints' => [
-                    new RequireDeclineReasonIfDeclined(),
+                    new Assert\NotBlank(groups:  ['visit_declined_group']),
+                    new Assert\NotNull(groups:  ['visit_declined_group']),
                 ],
                 'attr' => [
                     'class' => 'form-control',
@@ -34,6 +35,7 @@ class DocConfirmationType extends AbstractType
             ->add('decline', SubmitType::class, [
                 'label' => 'Refuser',
                 'attr' => ['class' => 'btn btn-danger'],
+                'validation_groups' => ['visit_declined_group'],
             ]);
     }
 
