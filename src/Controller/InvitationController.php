@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+#[IsGranted('ROLE_HR')]
 #[Route('/invitation', name: 'app.invitation.')]
 final class InvitationController extends AbstractController
 {
@@ -24,6 +25,7 @@ final class InvitationController extends AbstractController
     {
     }
 
+    
     #[Route('/new', name: 'new')]
     public function index(Request $request, CreateInvitationCommand $invitationCommand): Response
     {

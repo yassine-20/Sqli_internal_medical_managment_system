@@ -11,10 +11,10 @@
         }
     },
     {
-        "dn": "cn=USER,ou=groups,dc=ldaplocal,dc=com",
+        "dn": "cn=COLLABORATOR,ou=groups,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
-                "USER"
+                "COLLABORATOR"
             ],
             "objectClass": [
                 "groupOfNames"
@@ -28,10 +28,10 @@
         }
     },
     {
-        "dn": "cn=ADMIN,ou=groups,dc=ldaplocal,dc=com",
+        "dn": "cn=RH,ou=groups,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
-                "ADMIN"
+                "HR"
             ],
             "objectClass": [
                 "groupOfNames"

@@ -24,6 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class InviteConfirmationController extends AbstractController
 {
+    #[IsGranted('ROLE_COLLABORATOR')]
     #[Route('/pick-time/{id}', name: 'confirmation_pages', methods: ['GET', 'POST'])]
     public function pickTime(
         int $id,
@@ -63,6 +64,7 @@ final class InviteConfirmationController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_DOCTOR')]
     #[Route('/doc-confirm/{id}/time-slot/{slot}', name: 'doc_confirmation_pages', methods: ['GET', 'POST'])]
     public function docConfirmation(
         int $id,
