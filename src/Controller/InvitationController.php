@@ -8,7 +8,13 @@ use App\Domain\Invitation\Command\UpdateInvitationCommand;
 use App\Entity\Invitation;
 use App\Form\Type\InvitationType;
 use App\Invitation\Query\Collection\GetAllInvitationsQuery;
+use App\Invitation\Query\Collection\GetConfirmedByBothInvitationsQuery;
+use App\Invitation\Query\Collection\GetConfirmedByCollaboratorOnlyQuery;
+use App\Invitation\Query\Collection\GetFullyPendingInvitationsQuery;
 use App\Invitation\Query\Collection\Handler\GetAllInvitationsQueryHandler;
+use App\Invitation\Query\Collection\Handler\GetConfirmedByBothInvitationsQueryHandler;
+use App\Invitation\Query\Collection\Handler\GetConfirmedByCollaboratorOnlyQueryHandler;
+use App\Invitation\Query\Collection\Handler\GetFullyPendingInvitationsQueryHandler;
 use App\Invitation\Query\Collection\Handler\InvitationCollectionQueryHandlerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,6 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/invitation', name: 'app.invitation.')]
 final class InvitationController extends AbstractController
@@ -59,6 +66,7 @@ final class InvitationController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'edit')]
+    #[IsGranted('ROLE_HR')]
     public function edit(
         Invitation $invitation,
         Request $request,
@@ -84,6 +92,42 @@ final class InvitationController extends AbstractController
         return $this->render('invitation/edit.html.twig', [
             'form' => $form->createView(),
             'invitation' => $invitation,
+        ]);
+    }
+
+    #[Route('/pending', name: 'pending')]
+    public function fullyPending(
+        #[Autowire(service: GetFullyPendingInvitationsQueryHandler::class)]
+        InvitationCollectionQueryHandlerInterface $handler,
+    ): Response {
+        $invitations = $handler->handle(new GetFullyPendingInvitationsQuery());
+
+        return $this->render('invitation/list.html.twig', [
+            'invitations' => $invitations,
+        ]);
+    }
+
+    #[Route('/confirmed/collaborator', name: 'confirmed_by_collaborator')]
+    public function confirmedByCollaborator(
+        #[Autowire(service: GetConfirmedByCollaboratorOnlyQueryHandler::class)]
+        InvitationCollectionQueryHandlerInterface $handler,
+    ): Response {
+        $invitations = $handler->handle(new GetConfirmedByCollaboratorOnlyQuery());
+
+        return $this->render('invitation/list.html.twig', [
+            'invitations' => $invitations,
+        ]);
+    }
+
+    #[Route('/confirmed/both', name: 'confirmed_by_both')]
+    public function confirmedByBoth(
+        #[Autowire(service: GetConfirmedByBothInvitationsQueryHandler::class)]
+        InvitationCollectionQueryHandlerInterface $handler,
+    ): Response {
+        $invitations = $handler->handle(new GetConfirmedByBothInvitationsQuery());
+
+        return $this->render('invitation/list.html.twig', [
+            'invitations' => $invitations,
         ]);
     }
 }
