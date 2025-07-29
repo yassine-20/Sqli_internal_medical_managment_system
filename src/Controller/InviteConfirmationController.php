@@ -84,7 +84,6 @@ final class InviteConfirmationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if ($form->get('confirm')->isClicked()) {
-                // dd($confirmCommand);
                 $commandHandler->handle($confirmCommand, $slot);
 
                 return $this->render('confirmation_page/doc_confirmed.html.twig', [
