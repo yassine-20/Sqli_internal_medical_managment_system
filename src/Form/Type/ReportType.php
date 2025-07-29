@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\File;
 
 class ReportType extends AbstractType
 {
@@ -15,12 +16,24 @@ class ReportType extends AbstractType
     {
         $builder
             ->add('content', TextareaType::class, [
-                'label' => 'Rapport',
+                'label' => 'Rapport médical',
+                'required' => false,
+                'attr' => ['class' => 'ckeditor'], 
             ])
             ->add('attachment', FileType::class, [
                 'label' => 'Pièce jointe (PDF ou image)',
                 'mapped' => true,
                 'required' => false,
+                'constraints' => [
+                    new File([
+                        'maxSize' => '2M',
+                        'mimeTypes' => [
+                            'application/pdf',
+                            'image/*',
+                        ],
+                        'mimeTypesMessage' => 'Veuillez télécharger un fichier PDF ou une image valide',
+                    ])
+                ],
             ]);
     }
 

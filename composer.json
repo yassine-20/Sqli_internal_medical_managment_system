@@ -11,6 +11,7 @@
         "doctrine/doctrine-bundle": "2.15.0",
         "doctrine/doctrine-migrations-bundle": "^3.3",
         "doctrine/orm": "3.4.0",
+        "friendsofsymfony/ckeditor-bundle": "^2.6",
         "laminas/laminas-ldap": "^2.8",
         "league/flysystem-bundle": "^3.4",
         "league/flysystem-local": "^3.30",
