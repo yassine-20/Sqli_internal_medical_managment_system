@@ -260,6 +260,20 @@
 
 {% block javascripts %}
     {{ parent() }}
+
+
+    <script src="https://cdn.ckeditor.com/4.21.0/standard/ckeditor.js"></script>
+
+    <script>
+        // Initialise CKEditor sur tous les textarea qui ont la classe CKEditorType (ou sur un id précis)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof CKEDITOR !== 'undefined') {
+                CKEDITOR.replaceAll();
+            }
+        });
+    </script>
+
+
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous">
