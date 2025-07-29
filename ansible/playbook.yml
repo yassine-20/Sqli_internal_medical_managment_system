@@ -1,4 +1,3 @@
----
 - name: Deploy Internal Medical Management System RELEASE to PREPROD
   hosts: preprod
   become: yes
@@ -19,7 +18,7 @@
           - " Release Version: {{ release_version }}"
           - " Git Branch/Tag: {{ git_version }}"
           - " Target Path: {{ project_path }}"
-          -  Deployment Time: {{ ansible_date_time.iso8601 }}"
+          - " Deployment Time: {{ ansible_date_time.iso8601 }}"
 
     - name: Test connectivity to GitLab server
       uri:
@@ -241,27 +240,27 @@
     - name: Display final deployment summary
       debug:
         msg:
-          - "🎉 RELEASE DEPLOYMENT COMPLETED SUCCESSFULLY!"
-          - "📦 Release Version: {{ release_version }}"
-          - "🌿 Git Version: {{ git_version }}"
-          - "📁 Project Path: {{ project_path }}"
-          - "🔄 Git Clone Status: {{ 'Success' if git_clone_result.changed else 'Already up to date' }}"
-          - "📚 Composer Install: {{ 'Completed' if composer_json.stat.exists else 'Skipped (no composer.json)' }}"
-          - "🎨 Node.js Build: {{ 'Completed' if package_json.stat.exists else 'Skipped (no package.json)' }}"
-          - "💾 Backup Created: {{ backup_result.stdout if 'backup-' in backup_result.stdout else 'No backup needed' }}"
-          - "⏰ Deployment Time: {{ ansible_date_time.iso8601 }}"
+          - " RELEASE DEPLOYMENT COMPLETED SUCCESSFULLY!"
+          - " Release Version: {{ release_version }}"
+          - " Git Version: {{ git_version }}"
+          - " Project Path: {{ project_path }}"
+          - " Git Clone Status: {{ 'Success' if git_clone_result.changed else 'Already up to date' }}"
+          - " Composer Install: {{ 'Completed' if composer_json.stat.exists else 'Skipped (no composer.json)' }}"
+          - " Node.js Build: {{ 'Completed' if package_json.stat.exists else 'Skipped (no package.json)' }}"
+          - " Backup Created: {{ backup_result.stdout if 'backup-' in backup_result.stdout else 'No backup needed' }}"
+          - " Deployment Time: {{ ansible_date_time.iso8601 }}"
 
     - name: Verify deployment health
       shell: |
         echo "=== DEPLOYMENT HEALTH CHECK ==="
-        echo "✅ Project directory exists: $([ -d '{{ project_path }}' ] && echo 'YES' || echo 'NO')"
-        echo "✅ Git repository: $([ -d '{{ project_path }}/.git' ] && echo 'YES' || echo 'NO')"
-        echo "✅ Version file: $([ -f '{{ project_path }}/VERSION.txt' ] && echo 'YES' || echo 'NO')"
-        echo "✅ Vendor directory: $([ -d '{{ project_path }}/vendor' ] && echo 'YES' || echo 'NO')"
+        echo "📁 Project directory exists: $([ -d '{{ project_path }}' ] && echo 'YES' || echo 'NO')"
+        echo "🔄 Git repository: $([ -d '{{ project_path }}/.git' ] && echo 'YES' || echo 'NO')"
+        echo "📄 Version file: $([ -f '{{ project_path }}/VERSION.txt' ] && echo 'YES' || echo 'NO')"
+        echo "📦 Vendor directory: $([ -d '{{ project_path }}/vendor' ] && echo 'YES' || echo 'NO')"
         echo "📊 Total files: $(find '{{ project_path }}' -type f | wc -l)"
-        echo "💾 Directory size: $(du -sh '{{ project_path }}' | cut -f1)"
+        echo "💽 Directory size: $(du -sh '{{ project_path }}' | cut -f1)"
         if [ -f '{{ project_path }}/VERSION.txt' ]; then
-          echo "📋 Version Info:"
+          echo "ℹ️ Version Info:"
           cat '{{ project_path }}/VERSION.txt'
         fi
       register: health_check
