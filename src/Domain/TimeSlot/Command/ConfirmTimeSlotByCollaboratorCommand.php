@@ -39,7 +39,7 @@ class ConfirmTimeSlotByCollaboratorCommand implements ConfirmTimeSlotCommandInte
         $invitation = $timeSlot->getInvitation();
 
         /** @var InvitationDTO $invitationDto */
-        $invitationDto = $this->mapper->map($invitation);
+        $invitationDto = $this->mapper->map($invitation, InvitationDTO::class);
 
         /** @var TimeSlotDTO $selectedTimeSlot */
         $selectedTimeSlot = $this->mapper->map($timeSlot, TimeSlotDTO::class);

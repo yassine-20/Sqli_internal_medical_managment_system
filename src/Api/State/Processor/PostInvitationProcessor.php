@@ -8,22 +8,21 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\InvitationResource;
 use App\ApiResource\TimeSlotResource;
+use App\Domain\Invitation\Command\CreateInvitationCommand;
+use App\Domain\Invitation\Command\Handler\InvitationCommandHandlerInterface;
 use App\Entity\Invitation as InvitationEntity;
 use App\Entity\TimeSlot as TimeSlotEntity;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
-use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class PostInvitationProcessor implements ProcessorInterface
 {
     public function __construct(
-        #[Autowire(service: 'api_platform.doctrine.orm.state.persist_processor')]
-        private ProcessorInterface $persistProcessor,
         private ObjectMapperInterface $objectMapper,
         private ValidatorInterface $validator,
-        private SerializerInterface $serializer,
+        private InvitationCommandHandlerInterface $handler,
+        private CreateInvitationCommand $invitationCommand,
     ) {
     }
 
@@ -52,6 +51,8 @@ class PostInvitationProcessor implements ProcessorInterface
             return throw new UnprocessableEntityHttpException($errors->get(0)->getMessage());
         }
 
-        return $this->persistProcessor->process($entity, $operation, $uriVariables, $context);
+        $this->handler->handle($this->invitationCommand, $entity);
+
+        return $entity;
     }
 }
