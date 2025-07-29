@@ -1,24 +1,42 @@
+---
 - name: Deploy Internal Medical Management System RELEASE to PREPROD
   hosts: preprod
   become: yes
   vars:
     project_path: /var/www/internal_medical_managment_system
     backup_path: /var/www/backups
-    gitlab_token: "{{ lookup('env', 'GITLAB_ACCESS_TOKEN') }}"
-    git_repo: 'http://gitlab-ci-token:{{ gitlab_token }}@10.42.7.100/Ytbibi/internal_medical_managment_system.git'
-    release_version: "{{ release_version | default('unknown') }}"
-    git_version: "{{ git_version | default('main') }}"
     timestamp: "{{ ansible_date_time.epoch }}"
+
+    # These will be set by GitLab CI via --extra-vars, with fallbacks
+    # NO RECURSIVE REFERENCES - fixed the issue
+    final_release_version: "{{ release_version | default(lookup('env', 'RELEASE_VERSION')) | default('unknown') }}"
+    final_git_version: "{{ git_version | default(lookup('env', 'GIT_VERSION')) | default('main') }}"
+    final_gitlab_token: "{{ gitlab_token | default(lookup('env', 'GITLAB_ACCESS_TOKEN')) | default(lookup('env', 'CI_JOB_TOKEN')) | default('') }}"
+
+    git_repo: 'http://gitlab-ci-token:{{ final_gitlab_token }}@10.42.7.100/Ytbibi/internal_medical_managment_system.git'
 
   tasks:
     - name: Display release information
       debug:
         msg:
           - " RELEASE DEPLOYMENT STARTING"
-          - " Release Version: {{ release_version }}"
-          - " Git Branch/Tag: {{ git_version }}"
+          - " Release Version: {{ final_release_version }}"
+          - " Git Branch/Tag: {{ final_git_version }}"
           - " Target Path: {{ project_path }}"
           - " Deployment Time: {{ ansible_date_time.iso8601 }}"
+
+    - name: Debug environment variables
+      debug:
+        msg:
+          - "🔍 Environment Variables Debug:"
+          - "RELEASE_VERSION env: {{ lookup('env', 'RELEASE_VERSION') }}"
+          - "GIT_VERSION env: {{ lookup('env', 'GIT_VERSION') }}"
+          - "CI_COMMIT_REF_NAME env: {{ lookup('env', 'CI_COMMIT_REF_NAME') }}"
+          - "Passed release_version: {{ release_version | default('NOT_PASSED') }}"
+          - "Passed git_version: {{ git_version | default('NOT_PASSED') }}"
+          - "Passed gitlab_token: {{ 'PASSED' if gitlab_token is defined else 'NOT_PASSED' }}"
+          - "Final release_version: {{ final_release_version }}"
+          - "Final git_version: {{ final_git_version }}"
 
     - name: Test connectivity to GitLab server
       uri:
@@ -59,8 +77,8 @@
     - name: Create backup of current deployment (if exists)
       shell: |
         if [ -d "{{ project_path }}" ]; then
-          tar -czf "{{ backup_path }}/backup-{{ release_version }}-{{ timestamp }}.tar.gz" -C "{{ project_path }}" .
-          echo "Backup created: backup-{{ release_version }}-{{ timestamp }}.tar.gz"
+          tar -czf "{{ backup_path }}/backup-{{ final_release_version }}-{{ timestamp }}.tar.gz" -C "{{ project_path }}" .
+          echo "Backup created: backup-{{ final_release_version }}-{{ timestamp }}.tar.gz"
         else
           echo "No existing deployment to backup"
         fi
@@ -88,7 +106,7 @@
       git:
         repo: "{{ git_repo }}"
         dest: "{{ project_path }}"
-        version: "{{ git_version }}"
+        version: "{{ final_git_version }}"
         force: yes
         depth: 1  # Shallow clone for faster deployment
       become_user: www-data
@@ -108,8 +126,8 @@
     - name: Create version information file
       copy:
         content: |
-          RELEASE_VERSION={{ release_version }}
-          GIT_VERSION={{ git_version }}
+          RELEASE_VERSION={{ final_release_version }}
+          GIT_VERSION={{ final_git_version }}
           DEPLOYMENT_DATE={{ ansible_date_time.iso8601 }}
           DEPLOYED_BY=GitLab CI
           COMMIT_SHA={{ git_clone_result.after }}
@@ -146,8 +164,19 @@
       register: composer_json
 
     - name: Install PHP dependencies with production optimization
-      command: |
-        timeout 600 composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+      shell: |
+        # Set production environment variables BEFORE running composer
+        export APP_ENV=prod
+        export SYMFONY_ENV=prod
+        
+        # Install dependencies with --no-dev and proper environment
+        timeout 600 composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev --no-scripts
+        
+        # Manually clear and warm cache in production environment
+        if [ -f bin/console ]; then
+          php bin/console cache:clear --env=prod --no-debug || echo "Cache clear failed, continuing..."
+          php bin/console cache:warmup --env=prod --no-debug || echo "Cache warmup failed, continuing..."
+        fi
       args:
         chdir: "{{ project_path }}"
       become_user: www-data
@@ -155,7 +184,10 @@
       register: composer_install
       retries: 3
       delay: 5
-      until: composer_install is succeeded
+      environment:
+        APP_ENV: prod
+        SYMFONY_ENV: prod
+      until: composer_install.rc == 0
 
     - name: Check if package.json exists for Node.js dependencies
       stat:
@@ -188,13 +220,35 @@
           cp "{{ project_path }}/.env.example" "{{ project_path }}/.env"
         fi
         
-        # Set production environment
-        if [ -f "{{ project_path }}/.env" ]; then
-          sed -i 's/APP_ENV=.*/APP_ENV=production/' "{{ project_path }}/.env"
-          sed -i 's/APP_DEBUG=.*/APP_DEBUG=false/' "{{ project_path }}/.env"
+        # Ensure .env file exists (create minimal one if needed)
+        if [ ! -f "{{ project_path }}/.env" ]; then
+          echo "APP_ENV=prod" > "{{ project_path }}/.env"
+          echo "APP_DEBUG=false" >> "{{ project_path }}/.env"
+          echo "APP_SECRET=$(openssl rand -hex 32)" >> "{{ project_path }}/.env"
         fi
+        
+        # Set production environment - ensure these are set correctly
+        sed -i 's/APP_ENV=.*/APP_ENV=prod/' "{{ project_path }}/.env"
+        sed -i 's/APP_DEBUG=.*/APP_DEBUG=false/' "{{ project_path }}/.env"
+        
+        # Add APP_ENV if it doesn't exist
+        if ! grep -q "APP_ENV=" "{{ project_path }}/.env"; then
+          echo "APP_ENV=prod" >> "{{ project_path }}/.env"
+        fi
+        
+        # Add APP_DEBUG if it doesn't exist  
+        if ! grep -q "APP_DEBUG=" "{{ project_path }}/.env"; then
+          echo "APP_DEBUG=false" >> "{{ project_path }}/.env"
+        fi
+        
+        echo "Environment configuration completed:"
+        grep -E "APP_ENV|APP_DEBUG" "{{ project_path }}/.env" || echo "Environment variables set"
       become_user: www-data
-      ignore_errors: yes
+      register: env_setup_result
+
+    - name: Display environment setup results
+      debug:
+        var: env_setup_result.stdout_lines
 
     - name: Run application setup commands (if applicable)
       shell: |
@@ -241,8 +295,8 @@
       debug:
         msg:
           - " RELEASE DEPLOYMENT COMPLETED SUCCESSFULLY!"
-          - " Release Version: {{ release_version }}"
-          - " Git Version: {{ git_version }}"
+          - " Release Version: {{ final_release_version }}"
+          - " Git Version: {{ final_git_version }}"
           - " Project Path: {{ project_path }}"
           - " Git Clone Status: {{ 'Success' if git_clone_result.changed else 'Already up to date' }}"
           - " Composer Install: {{ 'Completed' if composer_json.stat.exists else 'Skipped (no composer.json)' }}"
@@ -253,14 +307,14 @@
     - name: Verify deployment health
       shell: |
         echo "=== DEPLOYMENT HEALTH CHECK ==="
-        echo "📁 Project directory exists: $([ -d '{{ project_path }}' ] && echo 'YES' || echo 'NO')"
-        echo "🔄 Git repository: $([ -d '{{ project_path }}/.git' ] && echo 'YES' || echo 'NO')"
-        echo "📄 Version file: $([ -f '{{ project_path }}/VERSION.txt' ] && echo 'YES' || echo 'NO')"
-        echo "📦 Vendor directory: $([ -d '{{ project_path }}/vendor' ] && echo 'YES' || echo 'NO')"
-        echo "📊 Total files: $(find '{{ project_path }}' -type f | wc -l)"
-        echo "💽 Directory size: $(du -sh '{{ project_path }}' | cut -f1)"
+        echo " Project directory exists: $([ -d '{{ project_path }}' ] && echo 'YES' || echo 'NO')"
+        echo " Git repository: $([ -d '{{ project_path }}/.git' ] && echo 'YES' || echo 'NO')"
+        echo " Version file: $([ -f '{{ project_path }}/VERSION.txt' ] && echo 'YES' || echo 'NO')"
+        echo " Vendor directory: $([ -d '{{ project_path }}/vendor' ] && echo 'YES' || echo 'NO')"
+        echo " Total files: $(find '{{ project_path }}' -type f | wc -l)"
+        echo " Directory size: $(du -sh '{{ project_path }}' | cut -f1)"
         if [ -f '{{ project_path }}/VERSION.txt' ]; then
-          echo "ℹ️ Version Info:"
+          echo " Version Info:"
           cat '{{ project_path }}/VERSION.txt'
         fi
       register: health_check
