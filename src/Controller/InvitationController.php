@@ -18,10 +18,13 @@ use App\Invitation\Query\Collection\Handler\GetConfirmedByBothInvitationsQueryHa
 use App\Invitation\Query\Collection\Handler\GetConfirmedByCollaboratorOnlyQueryHandler;
 use App\Invitation\Query\Collection\Handler\GetFullyPendingInvitationsQueryHandler;
 use App\Invitation\Query\Collection\Handler\InvitationCollectionQueryHandlerInterface;
+use App\Service\Reminder;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -119,11 +122,31 @@ final class InvitationController extends AbstractController
         #[Autowire(service: GetConfirmedByBothInvitationsQueryHandler::class)]
         InvitationCollectionQueryHandlerInterface $handler,
     ): Response {
-        // returns the appointments ** invitations ** confirmed by both collaborator and doctor.
         $invitations = $handler->handle(new GetConfirmedByBothInvitationsQuery());
 
         return $this->render('invitation/list.html.twig', [
             'invitations' => $invitations,
         ]);
+    }
+
+    #[Route('/{id}/send-reminder', name: 'reminder')]
+    /*    #[IsGranted('ROLE_HR')] */
+    public function sendReminder(
+        Invitation $invitation,
+        Reminder $reminder,
+        ObjectMapperInterface $mapper,
+    ): Response {
+        if (!$invitation->isEditable()) {
+            $this->addFlash('error', 'Impossible d\'envoyer un rappel : invitation non modifiable.');
+
+            return $this->redirectToRoute('app.invitation.list');
+        }
+
+        $invitationDto = $mapper->map($invitation);
+        $reminder->remind($invitationDto);
+
+        $this->addFlash('success', 'Rappel envoyé avec succès.');
+
+        return $this->redirectToRoute('app.invitation.list');
     }
 }
