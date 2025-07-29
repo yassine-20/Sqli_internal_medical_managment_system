@@ -9,6 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 class ReportType extends AbstractType
 {
@@ -19,6 +20,13 @@ class ReportType extends AbstractType
                 'label' => 'Rapport médical',
                 'required' => false,
                 'attr' => ['class' => 'ckeditor'], 
+            ])
+            ->add('attachmentName', TextType::class, [
+                'label' => 'Nom du fichier joint',
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Ex : ordonnance, bilan, radio...',
+                ],
             ])
             ->add('attachment', FileType::class, [
                 'label' => 'Pièce jointe (PDF ou image)',
