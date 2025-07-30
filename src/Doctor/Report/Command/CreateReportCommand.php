@@ -34,6 +34,8 @@ class CreateReportCommand implements ReportCommandInterface
 
         $report->setContent($input->content);
 
+        $report->setAttachmentName($input->attachmentName);
+
         if ($input->attachment) {
             $filename = $this->uploader->upload($input->attachment);
             $report->setAttachment($filename);

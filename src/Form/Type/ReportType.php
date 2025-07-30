@@ -8,6 +8,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 class ReportType extends AbstractType
 {
@@ -17,6 +18,14 @@ class ReportType extends AbstractType
             ->add('content', CKEditorType::class, [
                 'label' => 'Rapport',
             ])
+            ->add('attachmentName', TextType::class, [
+                'label' => 'Nom du fichier joint',
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Ex : ordonnance, bilan, radio...',
+                ],
+            ])
+
             ->add('attachment', FileType::class, [
                 'label' => 'Pièce jointe (PDF ou image)',
                 'mapped' => true,
