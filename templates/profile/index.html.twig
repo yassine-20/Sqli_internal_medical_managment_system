@@ -37,6 +37,7 @@
                                     <div class="form-group">
                                         <label><strong>Nom d'affichage :</strong></label>
                                         <p class="form-control-static">{{ app.user.entry.attribute('displayName')[0] }}</p>
+                                        <label class="badge badge-primary text-sm">{{  app.user.roles | join(', ') }}</label>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
