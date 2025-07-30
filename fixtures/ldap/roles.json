@@ -28,7 +28,7 @@
         }
     },
     {
-        "dn": "cn=RH,ou=groups,dc=ldaplocal,dc=com",
+        "dn": "cn=HR,ou=groups,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
                 "HR"
@@ -37,21 +37,6 @@
                 "groupOfNames"
             ],
             "member": [
-                "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
-            ]
-        }
-    },
-    {
-        "dn": "cn=TLRH,ou=groups,dc=ldaplocal,dc=com",
-        "attributes": {
-            "cn": [
-                "TLRH"
-            ],
-            "objectClass": [
-                "groupOfNames"
-            ],
-            "member": [
-                "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
                 "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
             ]
         }

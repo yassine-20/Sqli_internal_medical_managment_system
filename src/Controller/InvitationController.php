@@ -16,8 +16,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_HR')]
 #[Route('/invitation', name: 'app.invitation.')]
 final class InvitationController extends AbstractController
 {
@@ -25,8 +25,8 @@ final class InvitationController extends AbstractController
     {
     }
 
-    
     #[Route('/new', name: 'new')]
+    #[IsGranted('ROLE_HR', statusCode: Response::HTTP_NOT_FOUND, message: 'Page non trouvée')]
     public function index(Request $request, CreateInvitationCommand $invitationCommand): Response
     {
         $invitation = new Invitation();

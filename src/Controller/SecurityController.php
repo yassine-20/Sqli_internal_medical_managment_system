@@ -26,5 +26,4 @@ final class SecurityController extends AbstractController
     {
         return $this->render('security/access_denied.html.twig');
     }
-
 }

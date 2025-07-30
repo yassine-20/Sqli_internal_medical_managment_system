@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Domain\Invitation\Query\GetInvitationByIdQuery;
 use App\Domain\Invitation\Query\Handler\DoctrineInvitationGetItemQueryHandler;
 use App\Domain\Invitation\Query\Handler\InvitationGetItemQueryHandlerInterface;
 use App\Domain\TimeSlot\Command\ApproveTimeSlotCommand;
@@ -12,6 +11,7 @@ use App\Domain\TimeSlot\Command\DeclineTimeSlotCommand;
 use App\Domain\TimeSlot\Command\Handler\ConfirmTimeSlotCommandHandlerInterface;
 use App\Domain\TimeSlot\Command\Handler\DefaultConfirmCommandHandler;
 use App\DTO\SelectedTimeSlot;
+use App\Entity\Invitation;
 use App\Entity\TimeSlot;
 use App\Form\Type\DocConfirmationType;
 use App\Form\Type\SlotSelectionType;
@@ -21,23 +21,23 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class InviteConfirmationController extends AbstractController
 {
-    #[IsGranted('ROLE_COLLABORATOR')]
+    #[IsGranted(message: 'Page non trouvée', attribute: 'IS_INVITATION_OWNER', statusCode: Response::HTTP_NOT_FOUND, subject: 'invitation')]
     #[Route('/pick-time/{id}', name: 'confirmation_pages', methods: ['GET', 'POST'])]
     public function pickTime(
-        int $id,
-        #[Autowire(service: DoctrineInvitationGetItemQueryHandler::class)]
-        InvitationGetItemQueryHandlerInterface $handler,
+        // @TODO we need to change the logic to handle the DTO instead of the entity.
+        Invitation $invitation,
         Request $request,
         UriSigner $uriSigner,
-        #[Autowire(service: DefaultConfirmCommandHandler::class)] ConfirmTimeSlotCommandHandlerInterface $commandHandler,
-        #[Autowire(service: ConfirmTimeSlotByCollaboratorCommand::class)] ConfirmTimeSlotCommandInterface $command,
+        #[Autowire(service: DefaultConfirmCommandHandler::class)]
+        ConfirmTimeSlotCommandHandlerInterface $commandHandler,
+        #[Autowire(service: ConfirmTimeSlotByCollaboratorCommand::class)]
+        ConfirmTimeSlotCommandInterface $command,
     ): Response {
         $uriSigner->verify($request);
-
-        $invitation = $handler->handle(new GetInvitationByIdQuery($id));
 
         $selectedTimeSlot = new SelectedTimeSlot();
 
@@ -45,13 +45,15 @@ final class InviteConfirmationController extends AbstractController
             data: $selectedTimeSlot,
             type: SlotSelectionType::class,
             options: [
-                'choices' => $invitation->getTimeSlots()->toArray(),
+                'choices' => $invitation->getFuturScheduledTimeSlots()->toArray(),
             ]
         );
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // @TODO  : here we need to update also the invitation with a flag that will mention *Collaborator has confirmed a timeslot*
+            // This will prevent re confirming another timeslot
             $commandHandler->handle($command, $selectedTimeSlot->selectedTimeSlot);
 
             return $this->render('confirmation_page/thank_you.html.twig', [
@@ -64,10 +66,11 @@ final class InviteConfirmationController extends AbstractController
         ]);
     }
 
-    #[IsGranted('ROLE_DOCTOR')]
     #[Route('/doc-confirm/{id}/time-slot/{slot}', name: 'doc_confirmation_pages', methods: ['GET', 'POST'])]
+    #[IsGranted(subject: 'invitation', message: 'Page non trouvée', statusCode: Response::HTTP_NOT_FOUND, attribute: 'HAS_ABILITY_TO_CONFIRM')]
     public function docConfirmation(
-        int $id,
+        // @TODO we need to change the logic to handle the DTO instead of the entity.
+        Invitation $invitation,
         #[Autowire(service: DoctrineInvitationGetItemQueryHandler::class)]
         InvitationGetItemQueryHandlerInterface $handler,
         Request $request,
@@ -78,8 +81,6 @@ final class InviteConfirmationController extends AbstractController
         #[Autowire(service: DeclineTimeSlotCommand::class)] ConfirmTimeSlotCommandInterface $declineCommand,
     ): Response {
         $uriSigner->verify($request);
-
-        $invitation = $handler->handle(new GetInvitationByIdQuery($id));
 
         $form = $this->createForm(DocConfirmationType::class, $slot);
         $form->handleRequest($request);

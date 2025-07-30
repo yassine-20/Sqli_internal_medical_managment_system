@@ -34,6 +34,7 @@ enum VisitType: string
     public static function valueFromLabel(string $label): ?string
     {
         $choices = self::choices();
+
         return $choices[$label] ?? null;
     }
 }

@@ -21,10 +21,10 @@ class DocConfirmationType extends AbstractType
             ])
             ->add('decline_reason', TextareaType::class, [
                 'label' => 'Raison du refus (obligatoire si refus)',
-                'required' => false, 
+                'required' => false,
                 'constraints' => [
-                    new Assert\NotBlank(groups:  ['visit_declined_group']),
-                    new Assert\NotNull(groups:  ['visit_declined_group']),
+                    new Assert\NotBlank(groups: ['visit_declined_group']),
+                    new Assert\NotNull(groups: ['visit_declined_group']),
                 ],
                 'attr' => [
                     'class' => 'form-control',
