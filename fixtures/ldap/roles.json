@@ -11,10 +11,10 @@
         }
     },
     {
-        "dn": "cn=USER,ou=groups,dc=ldaplocal,dc=com",
+        "dn": "cn=COLLABORATOR,ou=groups,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
-                "USER"
+                "COLLABORATOR"
             ],
             "objectClass": [
                 "groupOfNames"
@@ -28,30 +28,15 @@
         }
     },
     {
-        "dn": "cn=ADMIN,ou=groups,dc=ldaplocal,dc=com",
+        "dn": "cn=HR,ou=groups,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
-                "ADMIN"
+                "HR"
             ],
             "objectClass": [
                 "groupOfNames"
             ],
             "member": [
-                "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
-            ]
-        }
-    },
-    {
-        "dn": "cn=TLRH,ou=groups,dc=ldaplocal,dc=com",
-        "attributes": {
-            "cn": [
-                "TLRH"
-            ],
-            "objectClass": [
-                "groupOfNames"
-            ],
-            "member": [
-                "cn=ikhadiri,ou=users,dc=ldaplocal,dc=com",
                 "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
             ]
         }
