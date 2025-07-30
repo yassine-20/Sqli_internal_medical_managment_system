@@ -30,7 +30,7 @@ class SendAppointmentReminderCommand extends Command
         #[Autowire(param: 'app.noreply_email')]
         private string $noReplyEmail,
         #[Autowire(param: 'app.hr.recipients')]
-        private array $emails
+        private array $emails,
     ) {
         parent::__construct();
     }
@@ -71,8 +71,8 @@ class SendAppointmentReminderCommand extends Command
                 'emails/reminder_email.html.twig', [
                     'displayName' => $appt->collaborator->displayName,
                     'when' => $when,
-                    'doctorName' => $appt->doctor->displayName
-                ] ,$this->emails );
+                    'doctorName' => $appt->doctor->displayName,
+                ], $this->emails);
             ++$sent;
         }
 

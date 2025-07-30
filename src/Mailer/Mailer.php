@@ -17,7 +17,8 @@ class Mailer
     public function __construct(
         private MailerInterface $mailer,
         private TwigEnvironment $twig,
-    ) {}
+    ) {
+    }
 
     /**
      * @throws TransportExceptionInterface
@@ -31,7 +32,7 @@ class Mailer
         string $subject,
         string $htmlToRender,
         array $context = [],
-        array $cc = []
+        array $cc = [],
     ): void {
         $html = $this->twig->render($htmlToRender, $context);
 
