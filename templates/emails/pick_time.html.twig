@@ -1,38 +1,49 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                font-size: 14px;
-                color: #333;
-                margin: 0;
-                padding: 20px;
+	<head>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				font-size: 14px;
+				color: #333;
+				margin: 0;
+				padding: 20px;
+			}
+            pre{
+                 background-color: #f8f9fa; 
+                 padding: 10px; 
+                 border: 1px solid #ddd; 
+                 font-family: monospace;
+                 white-space: normal;
             }
-            a {
-                color: #1a73e8;
-                text-decoration: none;
-            }
-            a:hover {
-                text-decoration: underline;
-            }
-            .container {
-                max-width: 600px;
-                margin: auto;
-            }
-        </style>
-        <title>Choisir votre créneau</title>
-    </head>
-    <body>
-        <div class="container">
-            <h2>Bonjour {{ displayName }},</h2>
-            <p>
-                Cliquez sur le lien suivant pour choisir votre créneau&nbsp;:
-                <a href="{{ pick_time_url }}">Choisir un créneau</a>
-            </p>
+			a {
+				color: #1a73e8;
+				text-decoration: none;
+			}
+			a:hover {
+				text-decoration: underline;
+			}
+			.container {
+				max-width: 600px;
+				margin: auto;
+			}
+		</style>
+		<title>Choisir votre créneau</title>
+	</head>
+	<body>
+		<div class="container">
+			<h2>Bonjour
+				{{ displayName }},</h2>
+			<p>
+				Veuillez copier le lien ci-dessous dans votre navigateur pour choisir votre créneau de rendez-vous :<br>
+			</p>
+			<pre>
+                {{ pick_time_url }}
+            </pre>
+			<p>
+				Ce lien est personnel et expirera prochainement. Merci de l’utiliser dès que possible.
+			</p>
+		</p>
 
-            {% include 'emails/partials/email_footer.html.twig' %}
-
-        </div>
-    </body>
-</html>
+		{% include 'emails/partials/email_footer.html.twig' %}</body>
+</html></div></body></html>
