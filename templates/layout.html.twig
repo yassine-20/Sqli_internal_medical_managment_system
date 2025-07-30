@@ -188,13 +188,14 @@
                                         <p>All Appointments</p>
                                     </a>
                                 </li>
-
+                                {% if is_granted('ROLE_HR') %}
                                 <li class="nav-item">
                                     <a href="{{ path('app.invitation.new') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>Nouvelle invitation</p>
                                     </a>
                                 </li>
+                                {% endif %}
                             </ul>
                         </li>
 
@@ -214,7 +215,7 @@
                         {% if is_granted('ROLE_COLLABORATOR') %}
                         <li class="nav-item">
                             <a href="{{ path('spontaneous_visit_new') }}" class="nav-link {{ app.request.get('_route') == 'spontaneous_visit_new' ? 'active' : '' }}">
-                                <i class="far fa-solid fa-calendar-check"></i>
+                                <i class="far fa-solid fa-calendar-check nav-icon"></i>
                                 <p>Visite spontanée</p>
                             </a>
                         </li>
