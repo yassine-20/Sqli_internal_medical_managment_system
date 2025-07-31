@@ -73,9 +73,6 @@ class TimeSlot
         return $this->day;
     }
 
-    /**
-     * @return string|null
-     */
     public function getType(): ?string
     {
         return $this->type;
@@ -112,9 +109,6 @@ class TimeSlot
         return $this;
     }
 
-    /**
-     * @param string|null $type
-     */
     public function setType(?string $type): void
     {
         $this->type = $type;

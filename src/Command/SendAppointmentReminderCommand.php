@@ -29,6 +29,8 @@ class SendAppointmentReminderCommand extends Command
         private GetAppointmentsByDateQueryHandler $getAppointmentsHandler,
         #[Autowire(param: 'app.noreply_email')]
         private string $noReplyEmail,
+        #[Autowire(param: 'app.hr.recipients')]
+        private array $emails,
     ) {
         parent::__construct();
     }
@@ -41,7 +43,7 @@ class SendAppointmentReminderCommand extends Command
                 'interval',
                 null,
                 InputOption::VALUE_REQUIRED,
-                'Intervalle avant le rendez-vous : 7d (7 jours), 3d (3 jours), 6h (6 heures)'
+                'Intervalle avant le rendez-vous : 7d (7 jours), 3d (3 jours), 1d (1 day)'
             );
     }
 
@@ -70,7 +72,7 @@ class SendAppointmentReminderCommand extends Command
                     'displayName' => $appt->collaborator->displayName,
                     'when' => $when,
                     'doctorName' => $appt->doctor->displayName,
-                ]);
+                ], $this->emails);
             ++$sent;
         }
 

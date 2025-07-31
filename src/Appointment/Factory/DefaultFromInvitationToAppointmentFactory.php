@@ -30,7 +30,9 @@ class DefaultFromInvitationToAppointmentFactory extends AbstractAppointementFact
 
         $outputObject->collaborator = $this->queryHandler->handle(new GetUserProfileQuery($timeSlot->getInvitation()->getCollaborator()));
         $outputObject->doctor = $this->queryHandler->handle(new GetUserProfileQuery($timeSlot->getInvitation()->getDoctor()));
-        $outputObject->visitType = 'annual';
+        $outputObject->visitType = 'annual'; // @TODO we need to automatically get the correct invitation type
+
+        // @TODO urgent : add link to timeslot one to one with timeslot
 
         $date = \DateTime::createFromFormat(
             'Y-m-d H:i',

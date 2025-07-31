@@ -6,6 +6,7 @@ namespace App\Domain\Invitation\Command\Handler;
 
 use App\Domain\Invitation\Command\InvitationCommadInterface;
 use App\Domain\Invitation\Event\InvitationCreatedEvent;
+use App\DTO\Invitation as InvitationDTO;
 use App\Entity\Invitation as InvitationEntity;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -24,7 +25,7 @@ class DefaultInvitationCommandHandler implements InvitationCommandHandlerInterfa
     {
         $command->execute($invitation);
 
-        $invitationOutputObject = $this->objectMapper->map($invitation);
+        $invitationOutputObject = $this->objectMapper->map($invitation, InvitationDTO::class);
 
         // dispatch the confirmation url to be sent to the collaborator
         $event = new InvitationCreatedEvent($invitationOutputObject);

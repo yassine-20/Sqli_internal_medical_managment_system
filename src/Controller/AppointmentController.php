@@ -30,6 +30,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/appointments', name: 'app.appointment.')]
+#[IsGranted('ROLE_HR')]
 class AppointmentController extends AbstractController
 {
     public function __construct(

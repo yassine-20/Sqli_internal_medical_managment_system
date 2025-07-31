@@ -32,7 +32,7 @@ class ApproveTimeSlotCommand implements ConfirmTimeSlotCommandInterface
         $this->entityManager->flush();
 
         // TODO: dispatch Event here after confirming the time slot by the doctor
-        $postTimeslotConfirmationEvent = new PostTimeSlotConfirmedEvent();
+        $postTimeslotConfirmationEvent = new PostTimeSlotConfirmedEvent($timeSlot);
         $this->eventDispatcher->dispatch(
             $postTimeslotConfirmationEvent,
             'app.invitation.event.after_approve',
