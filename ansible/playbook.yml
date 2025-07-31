@@ -28,7 +28,7 @@
     - name: Debug environment variables
       debug:
         msg:
-          - "🔍 Environment Variables Debug:"
+          - " Environment Variables Debug:"
           - "RELEASE_VERSION env: {{ lookup('env', 'RELEASE_VERSION') }}"
           - "GIT_VERSION env: {{ lookup('env', 'GIT_VERSION') }}"
           - "CI_COMMIT_REF_NAME env: {{ lookup('env', 'CI_COMMIT_REF_NAME') }}"
