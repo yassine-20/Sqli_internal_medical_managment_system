@@ -7,7 +7,9 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fa-regular fa-calendar-check"></i> Mettre à jour la visite médicale</h1>
+                    <h1 class="m-0">
+                        <i class="fa-regular fa-calendar-check"></i> Mettre à jour la visite médicale
+                    </h1>
                 </div>
                 <div class="col-sm-6">
                 </div>
@@ -19,7 +21,9 @@
         <div class="container-fluid">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-edit mr-2"></i> Modifier</h3>
+                    <h3 class="card-title">
+                        <i class="fas fa-edit mr-2"></i> Modifier
+                    </h3>
                 </div>
                 <div class="card-body">
 
@@ -37,28 +41,65 @@
                     {% endfor %}
 
                     {{ form_start(form, {'attr': {'id': 'appointmentForm'}}) }}
+
                     <div class="form-group">
                         {{ form_label(form.collaborator, "Collaborateur *") }}
-                        {{ form_widget(form.collaborator, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Sélectionnez le collaborateur concerné'}}) }}
+                        {{ form_widget(form.collaborator, {
+                            'attr': {
+                                'class': 'form-control',
+                                'data-toggle': 'tooltip',
+                                'title': 'Sélectionnez le collaborateur concerné'
+                            }
+                        }) }}
                         {{ form_errors(form.collaborator) }}
                     </div>
 
                     <div class="form-group">
                         {{ form_label(form.doctor, "Médecin *") }}
-                        {{ form_widget(form.doctor, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Choisissez le médecin assigné'}}) }}
+                        {{ form_widget(form.doctor, {
+                            'attr': {
+                                'class': 'form-control',
+                                'data-toggle': 'tooltip',
+                                'title': 'Choisissez le médecin assigné'
+                            }
+                        }) }}
                         {{ form_errors(form.doctor) }}
                     </div>
 
                     <div class="form-group">
                         {{ form_label(form.visitDate, "Date & Heure *") }}
-                        {{ form_widget(form.visitDate, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Entrez la date et l\'heure du rendez-vous'}}) }}
+                        {{ form_widget(form.visitDate, {
+                            'attr': {
+                                'class': 'form-control',
+                                'data-toggle': 'tooltip',
+                                'title': 'Entrez la date et l\'heure du rendez-vous'
+                            }
+                        }) }}
                         {{ form_errors(form.visitDate) }}
                     </div>
 
                     <div class="form-group">
                         {{ form_label(form.visitType, "Type de Visite *") }}
-                        {{ form_widget(form.visitType, {'attr': {'class': 'form-control', 'data-toggle': 'tooltip', 'title': 'Sélectionnez le type de visite'}}) }}
+                        {{ form_widget(form.visitType, {
+                            'attr': {
+                                'class': 'form-control',
+                                'data-toggle': 'tooltip',
+                                'title': 'Sélectionnez le type de visite'
+                            }
+                        }) }}
                         {{ form_errors(form.visitType) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.modificationReason, "Motif de modification") }}
+                        {{ form_widget(form.modificationReason, {
+                            'attr': {
+                                'class': 'form-control',
+                                'data-toggle': 'tooltip',
+                                'title': 'Expliquez pourquoi vous modifiez ce rendez-vous'
+                            }
+                        }) }}
+                        {{ form_errors(form.modificationReason) }}
                     </div>
 
                     <button type="submit" class="btn btn-outline-primary">

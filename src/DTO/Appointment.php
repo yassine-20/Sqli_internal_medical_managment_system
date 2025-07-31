@@ -38,4 +38,8 @@ class Appointment
 
     #[Map(target: 'isPresent')]
     public ?bool $isPresent = null;
+
+    #[Assert\Type('string')]
+     public ?string $modificationReason = null;
+
 }

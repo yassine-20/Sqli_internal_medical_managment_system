@@ -52,6 +52,21 @@ class Appointment
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?TimeSlot $timeSlot = null;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Map(target: 'modificationReason')]
+     private ?string $modificationReason = null;
+
+    public function getModificationReason(): ?string
+    {
+    return $this->modificationReason;
+    }
+
+     public function setModificationReason(?string $modificationReason): static
+    {
+    $this->modificationReason = $modificationReason;
+    return $this;
+    }
+
     public function getId(): ?int
     {
         return $this->id;
