@@ -6,18 +6,15 @@ use App\DTO\ConfirmedTimeSlot as ConfirmedTimeSlotDTO;
 use App\DTO\TimeSlot as TimeSlotDTO;
 use App\Repository\TimeSlotRepository;
 use App\Validator\Constraints\FutureDate;
-use App\Validator\Constraints\OverlapConstraint;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
-use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: TimeSlotRepository::class)]
 #[Map(target: TimeSlotDTO::class)]
 #[Map(target: ConfirmedTimeSlotDTO::class)]
-#[OverlapConstraint]
 class TimeSlot
 {
     #[ORM\Id]
@@ -53,7 +50,6 @@ class TimeSlot
     #[ORM\ManyToOne(inversedBy: 'timeSlots')]
     #[ORM\JoinColumn(nullable: false)]
     #[Map(if: false)]
-    #[Ignore]
     private ?Invitation $invitation = null;
 
     #[ORM\Column(nullable: true)]

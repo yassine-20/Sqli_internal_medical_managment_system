@@ -47,9 +47,11 @@ const InvitationHandler = {
         }
 
         const payload = {
-            doctor: doctorVal,
-            collaborator: collaboratorVal,
-            timeSlots: timeSlots
+            invitation: {
+                doctor: doctorVal,
+                collaborator: collaboratorVal,
+                timeSlots: timeSlots
+            }
         };
 
         Swal.fire({
@@ -63,7 +65,7 @@ const InvitationHandler = {
 
     sendToBackend: function(payload, events) {
         $.ajax({
-            url: '/api/new_invitation',  // @TODO we need to use FOSJSRouting Bundle ici
+            url: '/api/save_invitation',
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify(payload),

@@ -2,7 +2,9 @@
 
 namespace App\Entity;
 
-use App\ApiResource\InvitationResource;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Post;
+use App\ApiResource\InvitationController;
 use App\DTO\Invitation as InvitationDTO;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Repository\InvitationRepository;
@@ -12,9 +14,17 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 use Symfony\Component\Validator\Constraints as Assert;
 
+#[ApiResource(
+    operations: [
+        new Post(
+            uriTemplate: '/save_invitation',
+            controller: InvitationController::class,
+            deserialize: false
+        ),
+    ]
+)]
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
 #[Map(target: InvitationDTO::class)]
-#[Map(source: InvitationResource::class)]
 class Invitation
 {
     #[ORM\Id]
@@ -199,11 +209,5 @@ class Invitation
         $this->lastReminderSentAt = $lastReminderSentAt;
 
         return $this;
-    }
-
-    public function getFuturScheduledTimeSlots(): Collection
-    {
-        return $this->timeSlots
-            ->filter(fn (TimeSlot $timeSlot) => $timeSlot->getDay() > new \DateTime());
     }
 }
