@@ -94,103 +94,41 @@
                 </div>
             </div>
 
-            <!-- Weekly Summary Table -->
+            <!-- Calendrier Interactif -->
+            {% if is_granted('ROLE_HR') or is_granted('ROLE_DOCTOR') %}
             <div class="row">
                 <div class="col-12">
-                    <div class="card">
+                    <div class="card card-primary">
                         <div class="card-header">
                             <h3 class="card-title">
-                                <i class="fas fa-calendar-week mr-1"></i>
-                                Résumé des rendez-vous de la semaine
+                                <i class="fas fa-calendar-alt mr-2"></i>
+                                Rendez-vous - Vue Semaine / Jour
                             </h3>
-                            <div class="card-tools">
-                                <a href="{{ path('app_calendar') }}" class="btn btn-primary btn-sm">
-                                    <i class="fas fa-calendar-alt"></i> Voir le calendrier complet
-                                </a>
-                            </div>
                         </div>
-                        <div class="card-body">
-                            {% if weekAppointments|length > 0 %}
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-striped">
-                                        <thead>
-                                        <tr>
-                                            <th>Date & Heure</th>
-                                            <th>Collaborateur</th>
-                                            <th>Médecin</th>
-                                            <th>Type de visite</th>
-                                            <th>Statut</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        {% for appointment in weekAppointments %}
-                                            <tr>
-                                                <td>
-                                                    <strong>{{ appointment.visitDate|date('d/m/Y') }}</strong><br>
-                                                    <small class="text-muted">{{ appointment.visitDate|date('H:i') }}</small>
-                                                </td>
-                                                <td>
-                                                    <i class="fas fa-user mr-1"></i>
-                                                    {{ appointment.collaboratorCn }}
-                                                </td>
-                                                <td>
-                                                    <i class="fas fa-user-md mr-1"></i>
-                                                    {{ appointment.doctor }}
-                                                </td>
-                                                <td>
-                                                        <span class="badge badge-info">
-                                                            {{ appointment.visitType.value }}
-                                                        </span>
-                                                </td>
-                                                <td>
-                                                    {% set now = date() %}
-                                                    {% if appointment.visitDate < now %}
-                                                        <span class="badge badge-success">
-                                                                <i class="fas fa-check"></i> Terminé
-                                                            </span>
-                                                    {% elseif appointment.visitDate|date('Y-m-d') == now|date('Y-m-d') %}
-                                                        <span class="badge badge-warning">
-                                                                <i class="fas fa-clock"></i> Aujourd'hui
-                                                            </span>
-                                                    {% else %}
-                                                        <span class="badge badge-primary">
-                                                                <i class="fas fa-calendar"></i> Programmé
-                                                            </span>
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            {% else %}
-                                <div class="text-center py-4">
-                                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
-                                    <h5 class="text-muted">Aucun rendez-vous programmé cette semaine</h5>
-                                    <p class="text-muted">Les nouveaux rendez-vous apparaîtront ici.</p>
-                                </div>
-                            {% endif %}
+                        <div class="card-body p-0">
+                            <div id="calendar"></div>
                         </div>
-                        {% if weekAppointments|length > 0 %}
-                            <div class="card-footer">
-                                <div class="row">
-                                    <div class="col-sm-6">
-                                        <small class="text-muted">
-                                            Total: {{ weekAppointments|length }} rendez-vous cette semaine
-                                        </small>
-                                    </div>
-                                    <div class="col-sm-6 text-right">
-                                        <a href="#" class="btn btn-outline-primary btn-sm">
-                                            <i class="fas fa-external-link-alt"></i>
-                                            Ouvrir le calendrier
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
                     </div>
                 </div>
             </div>
+            {% endif %}
+
         </div>
     </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('plugins/jquery-ui/jquery-ui.min.js') }}"></script>
+    <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
+    <script src="{{ asset('plugins/fullcalendar/main.js') }}"></script>
+    <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+    {% if is_granted('ROLE_HR') or is_granted('ROLE_DOCTOR') %}
+        <script src="{{ asset('js/calendar-dashboard.js') }}"></script>
+    {% endif %}
+{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('plugins/fullcalendar/main.css') }}">
 {% endblock %}
