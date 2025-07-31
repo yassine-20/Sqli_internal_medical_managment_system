@@ -1,70 +1,10 @@
-stages:
-  - deploy
-  - release
-
-deploy_preprod:
-  stage: deploy
+deploy_prod:
+  stage: release
   timeout: 30m
   before_script:
     - export SHELL=/bin/bash
     - export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
-    - echo "Environment fixed, setting up SSH..."
-    - apt-get update -qq && apt-get install -y -qq openssh-client
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    - ssh-keygen -l -f ~/.ssh/id_ed25519 || (echo "Invalid SSH key format" && exit 1)
-    - echo "=== NETWORK CONNECTIVITY TESTS ==="
-    - ping -c 3 10.42.6.118 || echo "Ping to 10.42.6.118 failed"
-    - ping -c 3 10.42.7.100 || echo "Ping to 10.42.7.100 failed"
-    - which nc || apt-get install -y netcat-openbsd
-    - timeout 10 nc -zv 10.42.6.118 22 || echo "SSH port 22 not reachable on 10.42.6.118"
-    - timeout 10 nc -zv 10.42.7.100 22 || echo "SSH port 22 not reachable on 10.42.7.100"
-    - timeout 30 ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts 2>&1 || echo "ssh-keyscan failed for 10.42.6.118"
-    - timeout 30 ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts 2>&1 || echo "ssh-keyscan failed for 10.42.7.100"
-    - timeout 15 ssh -v -o ConnectTimeout=10 -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "SSH connection successful"' || echo "SSH connection test failed"
-    - which ansible-playbook || (apt-get update && apt-get install -y ansible)
-    - echo "Testing git access with CI_JOB_TOKEN..."
-    - timeout 30 git ls-remote http://gitlab-ci-token:${CI_JOB_TOKEN}@10.42.7.100/Ytbibi/internal_medical_managment_system.git HEAD || echo "CI_JOB_TOKEN git access test completed with issues"
-
-  script:
-    - echo 'Starting PREPROD deployment...'
-    - echo "Testing Ansible connectivity..."
-    - timeout 60 ansible preprod -i ansible/inventory.ini -m ping -vvv || (echo "Ansible ping failed" && exit 1)
-    - echo "Running Ansible playbook for PREPROD..."
-    - export RELEASE_VERSION="${CI_COMMIT_TAG:-${CI_COMMIT_REF_NAME}}"
-    - export GIT_VERSION="${CI_COMMIT_REF_NAME}"
-    - export GITLAB_ACCESS_TOKEN="${CI_JOB_TOKEN}"
-    - |
-      timeout 1800 ansible-playbook \
-        -i ansible/inventory.ini \
-        ansible/playbook.yml \
-        -v \
-        --timeout=300 \
-        --extra-vars "release_version=${RELEASE_VERSION} git_version=${GIT_VERSION} gitlab_token=${GITLAB_ACCESS_TOKEN}"
-    - echo "Verifying PREPROD deployment..."
-    - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
-
-  variables:
-    ANSIBLE_HOST_KEY_CHECKING: "False"
-    GIT_STRATEGY: clone
-
-  when: manual
-
-  only:
-    - main
-    - test-push
-    - /^release-\d+\.\d+\.\d+$/
-
-  tags:
-    - symfony
-
-manual_preprod_release:
-  stage: release
-  timeout: 30m
-  before_script:
-    - echo "Setting up SSH for preprod release..."
+    - echo "Environment fixed, setting up SSH for PROD..."
     - apt-get update -qq && apt-get install -y -qq openssh-client
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
@@ -73,42 +13,29 @@ manual_preprod_release:
     - ssh-keyscan -H 10.42.6.118 >> ~/.ssh/known_hosts
     - ssh-keyscan -H 10.42.7.100 >> ~/.ssh/known_hosts
     - which ansible-playbook || (apt-get update && apt-get install -y ansible)
-    - echo "Testing connections..."
-    - timeout 10 curl -I http://10.42.7.100 || echo "GitLab server HTTP check completed"
-    - timeout 15 ssh -o ConnectTimeout=10 -i ~/.ssh/id_ed25519 yassine@10.42.6.118 'echo "Preprod SSH OK"'
+    - echo "SSH ready for PROD deployment"
 
   script:
-    - echo "Starting PREPROD deployment for release:" $CI_COMMIT_REF_NAME
-    - export RELEASE_VERSION=$(echo $CI_COMMIT_REF_NAME | sed 's/release-//')
-    - export GIT_VERSION=$CI_COMMIT_REF_NAME
+    - echo "🚀 Starting PROD deployment for tag: $CI_COMMIT_TAG"
+    - export RELEASE_VERSION=$CI_COMMIT_TAG
+    - export GIT_VERSION=$CI_COMMIT_TAG
     - export GITLAB_ACCESS_TOKEN=${CI_JOB_TOKEN}
-    - echo "Release version:" $RELEASE_VERSION
-    - echo "Git version:" $GIT_VERSION
-    - timeout 60 ansible preprod -i ansible/inventory.ini -m ping
-    - echo "Running PREPROD Ansible playbook..."
-    - |
-      timeout 1800 ansible-playbook \
-        -i ansible/inventory.ini \
-        ansible/playbook.yml \
-        -v \
-        --timeout=300 \
-        --extra-vars "release_version=$RELEASE_VERSION git_version=$GIT_VERSION gitlab_token=$GITLAB_ACCESS_TOKEN"
-    - echo "Verifying PREPROD deployment..."
-    - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
-    - echo "Preprod deployment successful! Creating git tag..."
-    - git config --global user.email "ci@sqli.com"
-    - git config --global user.name "GitLab CI"
-    - git tag -a "preprod-v$RELEASE_VERSION" -m "Preprod release version $RELEASE_VERSION deployed" || echo "Tag already exists"
-    - git push origin "preprod-v$RELEASE_VERSION" || echo "Could not push tag"
+    - timeout 60 ansible prod -i ansible/inventory.ini -m ping
+    - timeout 1800 ansible-playbook \
+      -i ansible/inventory.ini \
+      ansible/playbook.yml \
+      -v \
+      --timeout=300 \
+      --extra-vars "release_version=$RELEASE_VERSION git_version=$GIT_VERSION gitlab_token=$GITLAB_ACCESS_TOKEN"
+    - echo "✅ PROD deployment complete!"
+    - ansible prod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
 
   variables:
-    RELEASE_VERSION: "${CI_COMMIT_TAG:-${CI_COMMIT_REF_NAME}}"
     ANSIBLE_HOST_KEY_CHECKING: "False"
+    GIT_STRATEGY: clone
 
-  when: manual
-
+  when: manual        # Pour cliquer Play avant de déployer en PROD
   only:
-    - /^release-\d+\.\d+\.\d+$/
-
+    - tags            # Déclenchement uniquement sur les tags
   tags:
     - symfony
