@@ -9,6 +9,10 @@ use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
+use App\Entity\AppointmentAttachment;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
 #[Map(target: AppointmentDto::class)]
@@ -183,4 +187,39 @@ class Appointment
 
         return $this;
     }
+    #[ORM\OneToMany(mappedBy: 'appointment', targetEntity: AppointmentAttachment::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $attachments;
+
+    public function __construct()
+    {
+        $this->attachments = new ArrayCollection();
+    }
+
+    public function getAttachments(): Collection
+    {
+        return $this->attachments;
+    }
+
+    public function addAttachment(AppointmentAttachment $attachment): static
+    {
+        if (!$this->attachments->contains($attachment)) {
+            $this->attachments[] = $attachment;
+            $attachment->setAppointment($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAttachment(AppointmentAttachment $attachment): static
+    {
+        if ($this->attachments->removeElement($attachment)) {
+            if ($attachment->getAppointment() === $this) {
+                $attachment->setAppointment(null);
+            }
+        }
+
+        return $this;
+    }
+
 }
+

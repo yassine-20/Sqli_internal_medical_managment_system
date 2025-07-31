@@ -7,7 +7,11 @@ use App\Appointment\Command\AppointmentCommandInterface;
 use App\Appointment\Command\ConfirmAppointmentCommand;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
+use App\Appointment\Command\CreateAppointmentAttachmentCommand;
+use App\Appointment\Command\DeleteAppointmentAttachmentCommand;
 use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
+use App\Appointment\Command\Handler\CreateAppointmentAttachmentHandlerInterface;
+use App\Appointment\Command\Handler\DeleteAppointmentAttachmentHandlerInterface;
 use App\Appointment\Confirmation\Handler\ConfirmationHandler;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
@@ -16,9 +20,12 @@ use App\Appointment\Query\Item\AppointmentGetByIdentifierQueryGetItem;
 use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
 use App\DTO\Appointment;
+use App\Entity\Appointment as AppointmentEntity;
 use App\Form\Type\AppointmentType;
+use App\Form\Type\AppointmentAttachmentType;
 use App\Form\Type\ConfirmAppointmentType;
 use App\Resolver\AppointmentInputResolver;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,8 +42,9 @@ class AppointmentController extends AbstractController
 {
     public function __construct(
         private readonly AppointmentCommandHandlerInterface $appointmentCommandHandler,
-    ) {
-    }
+        private readonly CreateAppointmentAttachmentHandlerInterface $createAttachmentHandler,
+        private readonly EntityManagerInterface $em,
+    ) {}
 
     #[Route('/list', name: 'list')]
     public function listAppointments(
@@ -52,8 +60,7 @@ class AppointmentController extends AbstractController
 
     #[Route('/{appointment}/view', name: 'show', requirements: ['appointment' => '\d+'])]
     public function show(
-        #[ValueResolver(resolver: AppointmentInputResolver::class)]
-        Appointment $appointment,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
     ): Response {
         return $this->render('hr/appointment/show.html.twig', [
             'appointment' => $appointment,
@@ -66,15 +73,12 @@ class AppointmentController extends AbstractController
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
         $appointment = new Appointment();
-
         $form = $this->createForm(AppointmentType::class, $appointment);
-
         $form->handleRequest($request);
+
         if ($form->isSubmitted() && $form->isValid()) {
             $this->appointmentCommandHandler->handle($command, $appointment);
-
-            $this->addFlash('success', 'appointments successfully added');
-
+            $this->addFlash('success', 'Appointment successfully added');
             return $this->redirectToRoute('app.appointment.list');
         }
 
@@ -83,60 +87,89 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route(
-        path: '/{appointment}/edit',
-        name: 'edit',
-        requirements: ['appointment' => '\d+'],
-        methods: ['GET', 'POST']
-    )]
+    #[Route('/{appointment}/edit', name: 'edit', requirements: ['appointment' => '\d+'], methods: ['GET', 'POST'])]
     public function editAppointment(
         Request $request,
-        #[ValueResolver(resolver: AppointmentInputResolver::class)]
-        Appointment $appointment,
+        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: EditAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
         $form = $this->createForm(AppointmentType::class, $appointment);
-
         $form->handleRequest($request);
+
+
+        $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)->find($appointment->identifier);
+
+        $attachmentForm = $this->createForm(AppointmentAttachmentType::class);
+        $attachmentForm->handleRequest($request);
+
+        if ($attachmentForm->isSubmitted() && $attachmentForm->isValid()) {
+            $data = $attachmentForm->getData();
+            $file = $attachmentForm->get('file')->getData();
+
+            if ($file) {
+               
+                ($this->createAttachmentHandler)(new CreateAppointmentAttachmentCommand(
+                    $appointmentEntity->getId(),
+                    $data['label'],
+                    $file
+                ));
+
+                $this->addFlash('success', 'Pièce jointe ajoutée avec succès.');
+                return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment->identifier]);
+            }
+        }
+
+        // Validation du formulaire principal
         if ($form->isSubmitted() && $form->isValid()) {
             $this->appointmentCommandHandler->handle($command, $appointment);
-
             $this->addFlash('success', 'Appointment successfully updated');
-
             return $this->redirectToRoute('app.appointment.list');
         }
 
         return $this->render('hr/appointment/edit_appointment.html.twig', [
             'form' => $form->createView(),
+            'attachmentForm' => $attachmentForm->createView(),
+            'attachments' => $appointmentEntity->getAttachments(),
+            'appointmentId' => $appointment->identifier,
+            'appointment' => $appointment, 
         ]);
     }
 
-    #[Route(
-        path: '/{appointment}/delete',
-        name: 'delete',
-        requirements: ['appointment' => '\d+'],
-        methods: ['POST'],
-    )]
+    #[Route('/{appointment}/attachment/{id}/delete', name: 'delete_attachment', requirements: ['appointment' => '\d+', 'id' => '\d+'], methods: ['POST'])]
+    public function deleteAttachment(
+        Request $request,
+        int $appointment,
+        int $id,
+        DeleteAppointmentAttachmentHandlerInterface $deleteAttachmentHandler
+    ): Response {
+        if (!$this->isCsrfTokenValid('delete_attachment_' . $id, $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        ($deleteAttachmentHandler)(new DeleteAppointmentAttachmentCommand($id));
+
+        $this->addFlash('success', 'Pièce jointe supprimée avec succès.');
+
+        return $this->redirectToRoute('app.appointment.edit', [
+            'appointment' => $appointment
+        ]);
+    }
+
+    #[Route('/{appointment}/delete', name: 'delete', requirements: ['appointment' => '\d+'], methods: ['POST'])]
     public function deleteAppointment(
         Request $request,
         #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: DeleteAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
-        if (!$this->isCsrfTokenValid(
-            'delete_appointment_'.$appointment->identifier,
-            $request->request->get('_token'),
-        )) {
-            throw $this->createAccessDeniedException('Invalid CSRF token');
+        if (!$this->isCsrfTokenValid('delete_appointment_' . $appointment->identifier, $request->request->get('_token'))) {
+            throw new AccessDeniedHttpException('Invalid CSRF token');
         }
 
         $this->appointmentCommandHandler->handle($command, $appointment);
-
         $this->addFlash('success', 'Appointment deleted');
-
         return $this->redirectToRoute('app.appointment.list');
     }
 
-    // for the confirmation link
     #[Route('/confirm/{appoinement}', name: 'confirm', requirements: ['appoinement' => '\d+'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function confirm(
@@ -152,24 +185,20 @@ class AppointmentController extends AbstractController
         }
 
         $query = new AppointmentGetByIdentifierQueryGetItem($appoinement->identifier);
-
         $appointment = $handler->handle($query);
 
         $confirmationForm = $this->createForm(ConfirmAppointmentType::class, $appointment);
         $confirmationForm->handleRequest($request);
 
         if ($confirmationForm->isSubmitted() && $confirmationForm->isValid()) {
-            $appointment->confirmed = $confirmationForm->get('confirm')->isClicked();
-
+            $appointment->confirmed = $confirmationForm->get('confirm')->getData();
             $command->execute($appointment);
 
-            $this->addFlash('info',
-                $appointment->confirmed ? 'Votre présence a été confirmée.' : 'Vous avez décliné le rendez-vous.'
-            );
+            $this->addFlash('info', $appointment->confirmed
+                ? 'Votre présence a été confirmée.'
+                : 'Vous avez décliné le rendez-vous.');
 
-            $signedUrl = $confirmationHandler->generateConfirmationLink($appointment);
-
-            return $this->redirect($signedUrl);
+            return $this->redirect($confirmationHandler->generateConfirmationLink($appointment));
         }
 
         return $this->render('appointment/confirm.html.twig', [
@@ -178,7 +207,6 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // note l3echran: this route is used for testing purposes to generate a confirmation link, it should be deleted later
     #[Route('/test/{appoinement}/generate-link', name: 'test_generate_link')]
     public function generateLink(
         ConfirmationHandler $confirmationHandler,
@@ -186,10 +214,9 @@ class AppointmentController extends AbstractController
     ): Response {
         try {
             $link = $confirmationHandler->generateConfirmationLink($appointment);
-
             return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
         } catch (\Exception $e) {
-            return new Response('Error generating link: '.$e->getMessage());
+            return new Response('Error generating link: ' . $e->getMessage());
         }
     }
 }
