@@ -97,8 +97,8 @@ manual_prod_release:
     - echo "Verifying PRODUCTION deployment..."
     - ansible preprod -i ansible/inventory.ini -m shell -a "ls -la /var/www/internal_medical_managment_system/"
     - echo "Production deployment successful! Creating git tag..."
-    - git config --global user.email "ci@sqli.com"
-    - git config --global user.name "GitLab CI"
+    - git config --global user.email "tbibi1184@gmail.com"
+    - git config --global user.name "Ytbibi"
     - git tag -a "production-v$RELEASE_VERSION" -m "Production release version $RELEASE_VERSION deployed" || echo "Tag already exists"
     - git push origin "production-v$RELEASE_VERSION" || echo "Could not push tag"
 
