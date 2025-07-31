@@ -7,7 +7,7 @@
     <div class="container-fluid">
         <div class="row mb-2">
             <div class="col-sm-6">
-                <h1 class="m-0">
+                <h1 class="m-0 text-dark">
                     <i class="fa-regular fa-calendar-check"></i> Mettre à jour la visite médicale
                 </h1>
             </div>
@@ -17,119 +17,171 @@
 
 <section class="content">
     <div class="container-fluid">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-edit mr-2"></i> Modifier
+        <div class="card shadow-sm border-0">
+            {# Header bleu marine entreprise #}
+            <div class="card-header text-white" style="background-color: #0056b3; border-radius: 0.25rem 0.25rem 0 0;">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-edit mr-2"></i> Modifier le rendez-vous
                 </h3>
             </div>
-            <div class="card-body">
+
+            <div class="card-body bg-light">
 
                 {# Messages flash #}
                 {% for message in app.flashes('success') %}
-                    <div class="alert alert-success alert-dismissible fade show">
-                        {{ message }}
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm">
+                        <i class="fas fa-check-circle mr-1"></i> {{ message }}
                         <button type="button" class="close" data-dismiss="alert">&times;</button>
                     </div>
                 {% endfor %}
                 {% for message in app.flashes('error') %}
-                    <div class="alert alert-danger alert-dismissible fade show">
-                        {{ message }}
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> {{ message }}
                         <button type="button" class="close" data-dismiss="alert">&times;</button>
                     </div>
                 {% endfor %}
 
                 {# Formulaire principal #}
-                {{ form_start(form, {'attr': {'id': 'appointmentForm'}}) }}
+                <div class="p-3 mb-4 bg-white border rounded shadow-sm">
+                    {{ form_start(form, {'attr': {'id': 'appointmentForm'}}) }}
 
-                <div class="form-group">
-                    {{ form_label(form.collaborator, "Collaborateur *") }}
-                    {{ form_widget(form.collaborator, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.collaborator) }}
+                    <div class="form-group">
+                        {{ form_label(form.collaborator, "Collaborateur *") }}
+                        {{ form_widget(form.collaborator, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.doctor, "Médecin *") }}
+                        {{ form_widget(form.doctor, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.visitDate, "Date & Heure *") }}
+                        {{ form_widget(form.visitDate, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.visitType, "Type de Visite *") }}
+                        {{ form_widget(form.visitType, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form_label(form.modificationReason, "Motif de modification") }}
+                        {{ form_widget(form.modificationReason, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+
+                    <div class="text-right mt-4">
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                            <i class="fas fa-save mr-1"></i> Enregistrer
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
                 </div>
-
-                <div class="form-group">
-                    {{ form_label(form.doctor, "Médecin *") }}
-                    {{ form_widget(form.doctor, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.doctor) }}
-                </div>
-
-                <div class="form-group">
-                    {{ form_label(form.visitDate, "Date & Heure *") }}
-                    {{ form_widget(form.visitDate, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.visitDate) }}
-                </div>
-
-                <div class="form-group">
-                    {{ form_label(form.visitType, "Type de Visite *") }}
-                    {{ form_widget(form.visitType, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.visitType) }}
-                </div>
-
-                <div class="form-group">
-                    {{ form_label(form.modificationReason, "Motif de modification") }}
-                    {{ form_widget(form.modificationReason, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.modificationReason) }}
-                </div>
-
-                <button type="submit" class="btn btn-outline-primary">
-                    <i class="fas fa-save mr-1"></i> Enregistrer
-                </button>
-
-                {{ form_end(form) }}
-
-                <hr>
 
                 {# Formulaire d'ajout de pièce jointe #}
-                <h5 class="mt-4"><i class="fas fa-paperclip mr-1"></i> Ajouter une pièce jointe</h5>
+                <div class="p-3 mb-4 bg-white border rounded shadow-sm">
+                    <h5 class="text-dark mb-3">
+                        <i class="fas fa-paperclip mr-1"></i> Ajouter une pièce jointe
+                    </h5>
 
-                {{ form_start(attachmentForm, {
-                    'attr': {'enctype': 'multipart/form-data'}
-                }) }}
+                    {{ form_start(attachmentForm, {
+                        'attr': {'enctype': 'multipart/form-data', 'class': 'row'}
+                    }) }}
 
-                <div class="form-group">
-                    {{ form_label(attachmentForm.label) }}
-                    {{ form_widget(attachmentForm.label, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(attachmentForm.label) }}
+                    <div class="form-group col-md-6">
+                        {{ form_label(attachmentForm.label) }}
+                        {{ form_widget(attachmentForm.label, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+
+                    <div class="form-group col-md-6">
+                        {{ form_label(attachmentForm.file) }}
+                        {{ form_widget(attachmentForm.file, {'attr': {'class': 'form-control-file'}}) }}
+                    </div>
+
+                    <div class="col-12 text-right">
+                        <button type="submit" class="btn btn-success px-4 shadow-sm">
+                            <i class="fas fa-plus"></i> Ajouter
+                        </button>
+                    </div>
+
+                    {{ form_end(attachmentForm) }}
                 </div>
-
-                <div class="form-group">
-                    {{ form_label(attachmentForm.file) }}
-                    {{ form_widget(attachmentForm.file, {'attr': {'class': 'form-control-file'}}) }}
-                    {{ form_errors(attachmentForm.file) }}
-                </div>
-
-                <button type="submit" class="btn btn-outline-success">
-                    <i class="fas fa-plus"></i> Ajouter
-                </button>
-
-                {{ form_end(attachmentForm) }}
 
                 {# Liste des pièces jointes existantes #}
                 {% if attachments is not empty %}
-                    <h5 class="mt-5"><i class="fas fa-folder-open"></i> Pièces jointes existantes</h5>
-                    <ul class="list-group">
-                        {% for attachment in attachments %}
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <a href="{{ asset('uploads/appointments/' ~ attachment.filename) }}" target="_blank">
-                                    📎 {{ attachment.originalName }}
-                                </a>
+                    <div class="p-3 bg-white border rounded shadow-sm">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-folder-open"></i> Pièces jointes existantes
+                        </h5>
 
-                                {# Formulaire de suppression #}
-                                <form method="post"
-                                      action="{{ path('app.appointment.delete_attachment', {
-                                          appointment: appointmentId,
-                                          id: attachment.id
-                                      }) }}"
-                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette pièce jointe ?');">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_attachment_' ~ attachment.id) }}">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">
-                                        <i class="fas fa-trash-alt"></i> Supprimer
-                                    </button>
-                                </form>
-                            </li>
-                        {% endfor %}
-                    </ul>
+                        <table class="table table-bordered table-hover text-center align-middle shadow-sm">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Nom de la pièce jointe</th>
+                                    <th>Nom du fichier</th>
+                                    <th>Type</th>
+                                    <th>Télécharger</th>
+                                    <th>Modifier</th>
+                                    <th>Supprimer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attachment in attachments %}
+                                    {% set ext = attachment.originalName|split('.')|last|lower %}
+                                    <tr>
+                                        <td class="text-left">{{ attachment.label }}</td>
+                                        <td class="text-left">{{ attachment.originalName }}</td>
+                                        <td>
+                                            {% if ext in ['pdf'] %}
+                                                <span class="badge badge-danger">PDF</span>
+                                            {% elseif ext in ['doc','docx'] %}
+                                                <span class="badge badge-primary">Word</span>
+                                            {% elseif ext in ['jpg','jpeg','png','gif'] %}
+                                                <span class="badge badge-success">Image</span>
+                                            {% else %}
+                                                <span class="badge badge-secondary">{{ ext|upper }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ asset('uploads/appointments/' ~ attachment.filename) }}" 
+                                               target="_blank" 
+                                               class="btn btn-sm btn-info shadow-sm">
+                                                <i class="fas fa-download"></i> Télécharger
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <form method="post"
+                                                  action="{{ path('app.appointment.edit_attachment', {
+                                                      appointment: appointmentId,
+                                                      id: attachment.id
+                                                  }) }}"
+                                                  enctype="multipart/form-data"
+                                                  class="d-flex justify-content-center">
+                                                <input type="file" name="new_file" class="form-control-file form-control-sm mr-2" required style="max-width: 150px;">
+                                                <button class="btn btn-sm btn-warning shadow-sm" type="submit">
+                                                    <i class="fas fa-edit"></i> Modifier
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <form method="post"
+                                                  action="{{ path('app.appointment.delete_attachment', {
+                                                      appointment: appointmentId,
+                                                      id: attachment.id
+                                                  }) }}"
+                                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette pièce jointe ?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_attachment_' ~ attachment.id) }}">
+                                                <button class="btn btn-sm btn-danger shadow-sm" type="submit">
+                                                    <i class="fas fa-trash-alt"></i> Supprimer
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 {% endif %}
             </div>
         </div>

@@ -21,6 +21,7 @@ use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
 use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
 use App\DTO\Appointment;
 use App\Entity\Appointment as AppointmentEntity;
+use App\Entity\AppointmentAttachment;
 use App\Form\Type\AppointmentType;
 use App\Form\Type\AppointmentAttachmentType;
 use App\Form\Type\ConfirmAppointmentType;
@@ -59,11 +60,17 @@ class AppointmentController extends AbstractController
     }
 
     #[Route('/{appointment}/view', name: 'show', requirements: ['appointment' => '\d+'])]
-    public function show(
-        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
-    ): Response {
+    public function show(int $appointment): Response
+    {
+        $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)->find($appointment);
+
+        if (!$appointmentEntity) {
+            throw $this->createNotFoundException('Rendez-vous introuvable.');
+        }
+
         return $this->render('hr/appointment/show.html.twig', [
-            'appointment' => $appointment,
+            'appointment' => $appointmentEntity,
+            'attachments' => $appointmentEntity->getAttachments(),
         ]);
     }
 
@@ -96,9 +103,9 @@ class AppointmentController extends AbstractController
         $form = $this->createForm(AppointmentType::class, $appointment);
         $form->handleRequest($request);
 
-
         $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)->find($appointment->identifier);
 
+        // Formulaire d'ajout PJ
         $attachmentForm = $this->createForm(AppointmentAttachmentType::class);
         $attachmentForm->handleRequest($request);
 
@@ -107,7 +114,6 @@ class AppointmentController extends AbstractController
             $file = $attachmentForm->get('file')->getData();
 
             if ($file) {
-               
                 ($this->createAttachmentHandler)(new CreateAppointmentAttachmentCommand(
                     $appointmentEntity->getId(),
                     $data['label'],
@@ -131,7 +137,7 @@ class AppointmentController extends AbstractController
             'attachmentForm' => $attachmentForm->createView(),
             'attachments' => $appointmentEntity->getAttachments(),
             'appointmentId' => $appointment->identifier,
-            'appointment' => $appointment, 
+            'appointment' => $appointment,
         ]);
     }
 
@@ -153,6 +159,41 @@ class AppointmentController extends AbstractController
         return $this->redirectToRoute('app.appointment.edit', [
             'appointment' => $appointment
         ]);
+    }
+
+    #[Route('/{appointment}/attachment/{id}/edit', name: 'edit_attachment', requirements: ['appointment' => '\d+', 'id' => '\d+'], methods: ['POST'])]
+    public function editAttachment(
+        Request $request,
+        int $appointment,
+        int $id,
+    ): Response {
+        $file = $request->files->get('new_file');
+        /** @var AppointmentAttachment $attachment */
+        $attachment = $this->em->getRepository(AppointmentAttachment::class)->find($id);
+
+        if (!$attachment || !$file) {
+            $this->addFlash('error', 'Veuillez sélectionner un fichier valide.');
+            return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment]);
+        }
+
+        // Supprimer l’ancien fichier
+        $oldPath = $this->getParameter('kernel.project_dir').'/public/uploads/appointments/'.$attachment->getFilename();
+        if (file_exists($oldPath)) {
+            unlink($oldPath);
+        }
+
+        // Nouveau fichier
+        $newFilename = uniqid().'.'.$file->guessExtension();
+        $file->move($this->getParameter('kernel.project_dir').'/public/uploads/appointments', $newFilename);
+
+        $attachment->setFilename($newFilename);
+        $attachment->setOriginalName($file->getClientOriginalName());
+        $attachment->setUpdatedAt(new \DateTimeImmutable());
+
+        $this->em->flush();
+
+        $this->addFlash('success', 'Pièce jointe mise à jour avec succès.');
+        return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment]);
     }
 
     #[Route('/{appointment}/delete', name: 'delete', requirements: ['appointment' => '\d+'], methods: ['POST'])]

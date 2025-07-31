@@ -1,67 +1,135 @@
 {% extends 'layout.html.twig' %}
 
-{% block title %}Gestion RH - Appointment Details{% endblock %}
+{% block title %}Gestion RH - Détails du rendez-vous{% endblock %}
 
 {% block content %}
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1><i class="fa-regular fa-calendar"></i> Détails du rendez-vous</h1>
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0 text-dark">
+                    <i class="fa-regular fa-calendar-check"></i> Détails du rendez-vous
+                </h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        {# Carte infos principales #}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white d-flex justify-content-between align-items-center" style="background-color:#000080;">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-info-circle mr-2"></i> Informations
+                </h3>
+                <a href="{{ path('app_calendar') }}" class="btn btn-tool text-white">
+                    <i class="fas fa-calendar"></i> Voir le calendrier
+                </a>
+            </div>
+
+            <div class="card-body bg-light">
+                <table class="table table-bordered bg-white shadow-sm mb-3">
+                    <tbody>
+                        <tr>
+                            <th style="width: 30%">Collaborateur</th>
+                            <td>{{ appointment.collaboratorCn }}</td>
+                        </tr>
+                        <tr>
+                            <th>Médecin</th>
+                            <td>{{ appointment.doctor }}</td>
+                        </tr>
+                        <tr>
+                            <th>Type de visite</th>
+                            <td>{{ appointment.visitType ? appointment.visitType.label() : '' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date de visite</th>
+                            <td>{{ appointment.visitDate ? appointment.visitDate|date('d/m/Y H:i') : 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Motif de modification</th>
+                            <td>{{ appointment.modificationReason|raw }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-3">
+                    <a class="btn" style="border:1px solid #000080;color:#000080;" href="{{ path('app.appointment.edit', {appointment: appointment.id}) }}">
+                        <i class="fas fa-pencil-alt"></i> Modifier
+                    </a>
+
+                    <form method="post"
+                          action="{{ path('app.appointment.delete', {appointment: appointment.id}) }}"
+                          class="d-inline"
+                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce rendez-vous ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_appointment_' ~ appointment.id) }}">
+                        <button class="btn" style="border:1px solid #dc3545;color:#dc3545;">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
-    </section>
-        <section class="content">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title"><i class="fa-solid fa-calendar-day"></i> Appointment Details</h3>
-                    <div class="card-tools">
-                        <a href="{{ path('app_calendar') }}" class="btn btn-tool">
-                            <i class="fas fa-calendar"></i> Voir le calendrier
-                        </a>
-                    </div>
-                </div>
 
-                <div class="card-body">
-                    <table class="table table-bordered">
+        {# Carte des pièces jointes #}
+        {% if attachments is not empty %}
+            <div class="card shadow-sm">
+                <div class="card-header text-white" style="background-color:#000080;">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-paperclip mr-2"></i> Pièces jointes
+                    </h3>
+                </div>
+                <div class="card-body bg-light p-0">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="thead-light text-center">
+                            <tr>
+                                <th>Nom de la pièce jointe</th>
+                                <th>Nom du fichier</th>
+                                <th>Type</th>
+                                <th>Date d’ajout</th>
+                                <th>Télécharger</th>
+                            </tr>
+                        </thead>
                         <tbody>
-                        <tr>
-                            <th style="width: 30%">Collaborator</th>
-                            <td>{{ appointment.collaborator.displayName }}</td>
-                        </tr>
-                        <tr>
-                            <th>Doctor</th>
-                            <td>{{ appointment.doctor.displayName }}</td>
-                        </tr>
-                        <tr>
-                            <th>Visit Type</th>
-                            <td>{{ appointment.visitType }}</td>
-                        </tr>
-                        <tr>
-                            <th>Visit Date</th>
-                            <td>{{ appointment.visitDate ? appointment.visitDate|date('Y-m-d H:i') : 'N/A' }}</td>
-                        </tr>
+                            {% for attachment in attachments %}
+                                {% set ext = attachment.originalName|split('.')|last|lower %}
+                                <tr class="text-center">
+                                    <td class="text-left">{{ attachment.label }}</td>
+                                    <td class="text-left">{{ attachment.originalName }}</td>
+                                    <td>
+                                        {% if ext in ['pdf'] %}
+                                            <i class="fas fa-file-pdf text-danger"></i> PDF
+                                        {% elseif ext in ['doc','docx'] %}
+                                            <i class="fas fa-file-word text-primary"></i> Word
+                                        {% elseif ext in ['jpg','jpeg','png','gif'] %}
+                                            <i class="fas fa-file-image text-success"></i> Image
+                                        {% else %}
+                                            <i class="fas fa-file text-secondary"></i> {{ ext|upper }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ attachment.createdAt ? attachment.createdAt|date('d/m/Y H:i') : '-' }}</td>
+                                    <td>
+                                        <a href="{{ asset('uploads/appointments/' ~ attachment.filename) }}" 
+                                           class="btn btn-sm text-white shadow-sm"
+                                           style="background-color:#000080;border-color:#000080;"
+                                           target="_blank">
+                                            <i class="fas fa-download"></i> Télécharger
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
-
-                    <div class="mt-3">
-                        <a class="btn btn-outline-primary" href="{{ path('app.appointment.edit', {appointment: appointment.identifier}) }}">
-                            <i class="fas fa-pencil-alt"></i> Modifier
-                        </a>
-
-                        <form method="post"
-                              action="{{ path('app.appointment.delete', {appointment: appointment.identifier}) }}"
-                              style="display: inline"
-                              onsubmit="return confirm('Are you sure you want to delete this appointment?');">
-                            <input type="hidden" name="_token" value="{{ csrf_token('delete_appointment_' ~ appointment.identifier) }}">
-                            <button class="btn btn-outline-primary">
-                                <i class="fas fa-trash"></i> Supprimer
-                            </button>
-                        </form>
-                    </div>
                 </div>
             </div>
-        </section>
+        {% else %}
+            <div class="alert alert-info mt-4 shadow-sm">
+                <i class="fas fa-info-circle"></i> Aucune pièce jointe pour ce rendez-vous.
+            </div>
+        {% endif %}
 
+    </div>
+</section>
 {% endblock %}

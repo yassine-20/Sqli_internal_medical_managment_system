@@ -25,7 +25,10 @@ class AppointmentAttachment
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\ManyToOne(targetEntity: Appointment::class)]
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null; // nouvelle colonne pour suivi des modifications
+
+    #[ORM\ManyToOne(targetEntity: Appointment::class, inversedBy: 'attachments')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Appointment $appointment = null;
 
@@ -34,19 +37,68 @@ class AppointmentAttachment
         $this->createdAt = new \DateTimeImmutable();
     }
 
-    public function getId(): ?int { return $this->id; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
-    public function getLabel(): ?string { return $this->label; }
-    public function setLabel(?string $label): static { $this->label = $label; return $this; }
+    public function getLabel(): ?string
+    {
+        return $this->label;
+    }
 
-    public function getFilename(): ?string { return $this->filename; }
-    public function setFilename(string $filename): static { $this->filename = $filename; return $this; }
+    public function setLabel(?string $label): static
+    {
+        $this->label = $label;
+        return $this;
+    }
 
-    public function getOriginalName(): ?string { return $this->originalName; }
-    public function setOriginalName(string $originalName): static { $this->originalName = $originalName; return $this; }
+    public function getFilename(): ?string
+    {
+        return $this->filename;
+    }
 
-    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function setFilename(string $filename): static
+    {
+        $this->filename = $filename;
+        return $this;
+    }
 
-    public function getAppointment(): ?Appointment { return $this->appointment; }
-    public function setAppointment(?Appointment $appointment): static { $this->appointment = $appointment; return $this; }
+    public function getOriginalName(): ?string
+    {
+        return $this->originalName;
+    }
+
+    public function setOriginalName(string $originalName): static
+    {
+        $this->originalName = $originalName;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
+        return $this;
+    }
+
+    public function getAppointment(): ?Appointment
+    {
+        return $this->appointment;
+    }
+
+    public function setAppointment(?Appointment $appointment): static
+    {
+        $this->appointment = $appointment;
+        return $this;
+    }
 }
