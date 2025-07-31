@@ -25,7 +25,7 @@ class DeleteAppointmentAttachmentCommandHandler implements DeleteAppointmentAtta
             unlink($filePath);
         }
 
-        // Supprimer en base de données
+        // Supprimer mn bd
         $this->em->remove($attachment);
         $this->em->flush();
     }

@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Appointment\Command\AddAppointmentCommand;
 use App\Appointment\Command\AppointmentCommandInterface;
-use App\Appointment\Command\ConfirmAppointmentCommand;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
 use App\Appointment\Command\CreateAppointmentAttachmentCommand;
@@ -12,30 +11,23 @@ use App\Appointment\Command\DeleteAppointmentAttachmentCommand;
 use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
 use App\Appointment\Command\Handler\CreateAppointmentAttachmentHandlerInterface;
 use App\Appointment\Command\Handler\DeleteAppointmentAttachmentHandlerInterface;
-use App\Appointment\Confirmation\Handler\ConfirmationHandler;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
 use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
-use App\Appointment\Query\Item\AppointmentGetByIdentifierQueryGetItem;
-use App\Appointment\Query\Item\Handler\AppointmentGetItemQueryHandlerInterface;
-use App\Appointment\Query\Item\Handler\DoctrineAppointmentGetItemQueryHandler;
 use App\DTO\Appointment;
 use App\Entity\Appointment as AppointmentEntity;
 use App\Entity\AppointmentAttachment;
 use App\Form\Type\AppointmentType;
 use App\Form\Type\AppointmentAttachmentType;
-use App\Form\Type\ConfirmAppointmentType;
 use App\Resolver\AppointmentInputResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/appointments', name: 'app.appointment.')]
 #[IsGranted('ROLE_HR')]
@@ -80,7 +72,9 @@ class AppointmentController extends AbstractController
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
         $appointment = new Appointment();
-        $form = $this->createForm(AppointmentType::class, $appointment);
+        $form = $this->createForm(AppointmentType::class, $appointment, [
+            'is_edit' => false, // mode création
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -100,12 +94,15 @@ class AppointmentController extends AbstractController
         #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: EditAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
-        $form = $this->createForm(AppointmentType::class, $appointment);
+        // Formulaire principal en mode édition (lecture seule pour les champs clés)
+        $form = $this->createForm(AppointmentType::class, $appointment, [
+            'is_edit' => true,
+        ]);
         $form->handleRequest($request);
 
         $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)->find($appointment->identifier);
 
-        // Formulaire d'ajout PJ
+        // Formulaire d'ajout de pièce jointe
         $attachmentForm = $this->createForm(AppointmentAttachmentType::class);
         $attachmentForm->handleRequest($request);
 
@@ -209,55 +206,5 @@ class AppointmentController extends AbstractController
         $this->appointmentCommandHandler->handle($command, $appointment);
         $this->addFlash('success', 'Appointment deleted');
         return $this->redirectToRoute('app.appointment.list');
-    }
-
-    #[Route('/confirm/{appoinement}', name: 'confirm', requirements: ['appoinement' => '\d+'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
-    public function confirm(
-        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appoinement,
-        Request $request,
-        UriSigner $uriSigner,
-        #[Autowire(service: DoctrineAppointmentGetItemQueryHandler::class)] AppointmentGetItemQueryHandlerInterface $handler,
-        #[Autowire(service: ConfirmAppointmentCommand::class)] ConfirmAppointmentCommand $command,
-        ConfirmationHandler $confirmationHandler,
-    ): Response {
-        if (!$uriSigner->checkRequest($request)) {
-            throw new AccessDeniedHttpException('Lien invalide ou expiré.');
-        }
-
-        $query = new AppointmentGetByIdentifierQueryGetItem($appoinement->identifier);
-        $appointment = $handler->handle($query);
-
-        $confirmationForm = $this->createForm(ConfirmAppointmentType::class, $appointment);
-        $confirmationForm->handleRequest($request);
-
-        if ($confirmationForm->isSubmitted() && $confirmationForm->isValid()) {
-            $appointment->confirmed = $confirmationForm->get('confirm')->getData();
-            $command->execute($appointment);
-
-            $this->addFlash('info', $appointment->confirmed
-                ? 'Votre présence a été confirmée.'
-                : 'Vous avez décliné le rendez-vous.');
-
-            return $this->redirect($confirmationHandler->generateConfirmationLink($appointment));
-        }
-
-        return $this->render('appointment/confirm.html.twig', [
-            'appointment' => $appointment,
-            'confirmForm' => $confirmationForm,
-        ]);
-    }
-
-    #[Route('/test/{appoinement}/generate-link', name: 'test_generate_link')]
-    public function generateLink(
-        ConfirmationHandler $confirmationHandler,
-        #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
-    ): Response {
-        try {
-            $link = $confirmationHandler->generateConfirmationLink($appointment);
-            return new Response("<html><body>Test Link: <a href='$link' target='_blank'>$link</a></body></html>");
-        } catch (\Exception $e) {
-            return new Response('Error generating link: ' . $e->getMessage());
-        }
     }
 }
