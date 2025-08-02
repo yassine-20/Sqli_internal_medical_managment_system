@@ -72,5 +72,3 @@ services:
             $baseDn: 'ou=users,dc=ldaplocal,dc=com'
 
     Symfony\Component\Ldap\LdapInterface: '@Symfony\Component\Ldap\Ldap'
-
-

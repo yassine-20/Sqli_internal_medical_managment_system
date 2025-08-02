@@ -1,7 +1,6 @@
 {% extends 'layout.html.twig' %}
-
 {% block title %}Calendrier des Rendez-vous Médicaux{% endblock %}
-
+{% form_theme form _self %}
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('plugins/fullcalendar/main.css') }}">
@@ -9,160 +8,104 @@
 {% endblock %}
 
 {% block content %}
-<section class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1>Calendrier des Rendez-vous Médicaux</h1>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="{{ path('app.home') }}">Accueil</a></li>
-                    <li class="breadcrumb-item active">Calendrier</li>
-                </ol>
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Planning des rendez-vous médicaux</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ path('app.home') }}">Accueil</a></li>
+                        <li class="breadcrumb-item active">Calendrier</li>
+                    </ol>
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="content">
-    <div class="container-fluid">
+    <section class="content">
+        <div class="container-fluid">
 
-        <!-- Filtres dynamiques -->
-        <div class="card card-default mb-3">
-            <div class="card-body">
-                <div class="form-row">
-                    <div class="form-group col-md-4">
-                        <label>Collaborateur</label>
-                        <input type="text" id="filter-collaborator" class="form-control" placeholder="Nom du collaborateur">
+            <div class="row">
+                <div class="col-3">
+                    {{ form_start(form) }}
+                    <div class="card card-default mb-3">
+                        <div class="card-body">
+                            {{ form_row(form) }}
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fa-solid fa-filter"></i> Filtrer
+                            </button>
+                        </div>
                     </div>
-                    <div class="form-group col-md-4">
-                        <label>Médecin</label>
-                        <input type="text" id="filter-doctor" class="form-control" placeholder="Nom du médecin">
-                    </div>
-                    <div class="form-group col-md-4">
-                        <label>Type de visite</label>
-                        <select id="filter-type" class="form-control">
-                        <option value="" selected>Tous</option>
-                        <option value="annual">VISITE ANNUELLE</option>
-                        <option value="spontaneous">SPONTANÉE</option>
-                        <option value="hiring">VISITE D'EMBAUCHE</option>
-                        <option value="prolonged_absence">ABSENCE PROLONGÉE</option>
-                        <option value="maternity">CONGÉ MATERNITÉ</option>
-                        <option value="work_accident">ACCIDENT DE TRAVAIL</option>
-                        </select>
+                    {{ form_end(form) }}
+                </div>
+                <div class="col-9">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card card-primary">
+                                <div class="card-header">
+                                    <h3 class="card-title"><i class="fas fa-calendar-alt mr-2"></i>Rendez-vous
+                                        - {{ "now"|date("Y") }}</h3>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div id="calendar"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </section>
 
-        <!-- Calendrier -->
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card card-primary">
-                    <div class="card-header">
-                        <h3 class="card-title"><i class="fas fa-calendar-alt mr-2"></i>Rendez-vous - {{ "now"|date("Y") }}</h3>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="calendar"></div>
-                    </div>
+    <div class="modal fade" id="appointmentModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog appointment-popup" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title text-white">
+                        <i class="fas fa-user-md mr-2"></i>Détails du Rendez-vous
+                    </h5>
+                    <button type="button" class="close text-white" data-bs-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div><strong>Collaborateur:</strong> <span id="modal-collaborator-name">-</span></div>
+                    <div><strong>Médecin:</strong> <span id="modal-doctor-name">-</span></div>
+                    <div><strong>Type de visite:</strong> <span id="modal-visit-type">-</span></div>
+                    <div><strong>Date et heure:</strong> <span id="modal-datetime">-</span></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
                 </div>
             </div>
         </div>
     </div>
-</section>
-
-<!-- Modal Détails -->
-<div class="modal fade" id="appointmentModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog appointment-popup" role="document">
-        <div class="modal-content">
-            <div class="modal-header bg-primary">
-                <h5 class="modal-title text-white">
-                    <i class="fas fa-user-md mr-2"></i>Détails du Rendez-vous
-                </h5>
-                <button type="button" class="close text-white" data-bs-dismiss="modal">
-                    <span>&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div><strong>Collaborateur:</strong> <span id="modal-collaborator-name">-</span></div>
-                <div><strong>Médecin:</strong> <span id="modal-doctor-name">-</span></div>
-                <div><strong>Type de visite:</strong> <span id="modal-visit-type">-</span></div>
-                <div><strong>Date et heure:</strong> <span id="modal-datetime">-</span></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
+
     <script src="{{ asset('plugins/jquery-ui/jquery-ui.min.js') }}"></script>
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
     <script src="{{ asset('plugins/fullcalendar/main.js') }}"></script>
     <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/gh/xcash/bootstrap-autocomplete@v2.3.7/dist/latest/bootstrap-autocomplete.min.js"></script>
 
-    <script>
-        $(function () {
-            var calendarEl = document.getElementById('calendar');
-
-            var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'timeGridWeek',
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
-                },
-                locale: 'fr',
-                firstDay: 1,
-                slotMinTime: '07:00:00',
-                slotMaxTime: '19:00:00',
-                slotDuration: '00:30:00',
-                businessHours: {
-                    daysOfWeek: [1, 2, 3, 4, 5],
-                    startTime: '08:00',
-                    endTime: '18:00'
-                },
-                hiddenDays: [0, 6],
-                height: 'auto',
-
-              
-                events: function(fetchInfo, successCallback, failureCallback) {
-                    $.ajax({
-                        url: '{{ path("app_calendar_events") }}',
-                        method: 'GET',
-                        data: {
-                            collaborator: $('#filter-collaborator').val(),
-                            doctor: $('#filter-doctor').val(),
-                            type: $('#filter-type').val()
-                        },
-                        success: successCallback,
-                        error: failureCallback
-                    });
-                },
-
-                eventClick: function(info) {
-                    info.jsEvent.preventDefault();
-                    const props = info.event.extendedProps;
-
-                    $('#modal-collaborator-name').text(props.collaboratorName);
-                    $('#modal-doctor-name').text(props.doctorName);
-                    $('#modal-visit-type').text(props.visitType);
-                    $('#modal-datetime').text(moment(info.event.start).format('DD/MM/YYYY à HH:mm'));
-
-                    $('#appointmentModal').modal('show');
-                }
-            });
-
-            calendar.render();
-
-            
-            $('#filter-collaborator, #filter-doctor, #filter-type').on('input change', function () {
-                calendar.refetchEvents();
-            });
-        });
-    </script>
+    {{ importmap('calendar') }}
 {% endblock %}
+
+{% block _appointment_filter_row %}
+    <div class="form-group">
+        {{ form_row(form.collaborator, {attr: {class: 'form-control'}}) }}
+    </div>
+    <div class="form-group">
+        {{ form_row(form.doctor, {attr: {class: 'form-control'}}) }}
+    </div>
+    <div class="form-group">
+        {{ form_row(form.visitType, {attr: {class: 'form-control'}}) }}
+    </div>
+{% endblock _appointment_filter_row %}

@@ -1,5 +1,5 @@
 // calendar-config.js - Calendar settings and configuration
-const CalendarConfig = {
+export const CalendarConfig = {
     timeZone: 'local',
     headerToolbar: {
         left: 'prev,next today',

@@ -202,7 +202,7 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findByFilters(
+    public function getAppointmentsBetweenDates(
         \DateTimeInterface $start,
         \DateTimeInterface $end,
         ?string $collaborator = null,
@@ -211,26 +211,24 @@ class AppointmentRepository extends ServiceEntityRepository
     ): array {
         $qb = $this->createQueryBuilder('a')
             ->andWhere('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $start)
-            ->setParameter('end', $end);
+            ->setParameter('start', $start->format('y-m-d'))
+            ->setParameter('end', $end->format('y-m-d'));
 
-        if ($collaborator) {
-            $qb->andWhere('LOWER(a.collaboratorCn) LIKE :collaborator')
-                ->setParameter('collaborator', '%'.strtolower($collaborator).'%');
+        if (false === empty($collaborator)) {
+            $qb->andWhere('LOWER(a.collaboratorCn) = :collaborator')
+                ->setParameter('collaborator', \strtolower($collaborator));
         }
 
-        if ($doctor) {
-            $qb->andWhere('LOWER(a.doctor) LIKE :doctor')
-                ->setParameter('doctor', '%'.strtolower($doctor).'%');
+        if (false === empty($doctor)) {
+            $qb->andWhere('LOWER(a.doctor) = :doctor')
+                ->setParameter('doctor', \strtolower($doctor));
         }
 
-        if ($type) {
+        if (false === empty($type)) {
             $qb->andWhere('a.visitType = :type')
                 ->setParameter('type', $type);
         }
 
-        return $qb->orderBy('a.visitDate', 'ASC')
-            ->getQuery()
-            ->getResult();
+        return $qb->getQuery()->getResult();
     }
 }
