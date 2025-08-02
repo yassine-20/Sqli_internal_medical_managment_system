@@ -23,9 +23,9 @@
             <div class="card-body">
                 <dl class="row">
                     <dt class="col-sm-4">Docteur</dt>
-                    <dd class="col-sm-8">{{ time_slot.invitation.doctor | upper }}</dd>
+                    <dd class="col-sm-8">{{ doctorName }}</dd>
                     <dt class="col-sm-4">Collaborateur</dt>
-                    <dd class="col-sm-8">{{ time_slot.invitation.collaborator | upper }}</dd>
+                    <dd class="col-sm-8">{{ collabName }}</dd>
                     <dt class="col-sm-4">Date de la visite</dt>
                     <dd class="col-sm-8">{{ time_slot.day | date('d/m/Y') }}</dd>
                     <dt class="col-sm-4">Heure</dt>
