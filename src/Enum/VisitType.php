@@ -37,4 +37,16 @@ enum VisitType: string
 
         return $choices[$label] ?? null;
     }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::Annual => '#16232E',
+            self::Spontaneous => '#BDA523',
+            self::Hiring => '#CC8D1A',
+            self::ProlongedAbsence => '#164C45',
+            self::Maternity => '#E3C75F',
+            self::WorkAccident => '#0593A2',
+        };
+    }
 }

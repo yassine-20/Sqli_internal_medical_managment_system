@@ -14,6 +14,7 @@
         "doctrine/doctrine-bundle": "2.15.0",
         "doctrine/doctrine-migrations-bundle": "3.4.2",
         "doctrine/orm": "3.4.0",
+        "friendsofsymfony/jsrouting-bundle": "3.5.2",
         "laminas/laminas-ldap": "^2.8",
         "league/flysystem-bundle": "3.5.0",
         "league/flysystem-local": "3.30.0",

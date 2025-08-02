@@ -37,7 +37,11 @@ class Appointment
     private ?\DateTime $visitDate = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => false], nullable: true)]
+    //    #[Map(if: false)]
     private ?bool $confirmed = false;
+
+    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    private ?TimeSlot $timeSlot = null;
 
     public function getId(): ?int
     {
@@ -100,6 +104,18 @@ class Appointment
     public function setConfirmed(bool $confirmed): static
     {
         $this->confirmed = $confirmed;
+
+        return $this;
+    }
+
+    public function getTimeSlot(): ?TimeSlot
+    {
+        return $this->timeSlot;
+    }
+
+    public function setTimeSlot(?TimeSlot $timeSlot): static
+    {
+        $this->timeSlot = $timeSlot;
 
         return $this;
     }

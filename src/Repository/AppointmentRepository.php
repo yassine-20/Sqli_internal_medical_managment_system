@@ -201,4 +201,34 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function getAppointmentsBetweenDates(
+        \DateTimeInterface $start,
+        \DateTimeInterface $end,
+        ?string $collaborator = null,
+        ?string $doctor = null,
+        ?string $type = null,
+    ): array {
+        $qb = $this->createQueryBuilder('a')
+            ->andWhere('a.visitDate BETWEEN :start AND :end')
+            ->setParameter('start', $start->format('y-m-d'))
+            ->setParameter('end', $end->format('y-m-d'));
+
+        if (false === empty($collaborator)) {
+            $qb->andWhere('LOWER(a.collaboratorCn) = :collaborator')
+                ->setParameter('collaborator', \strtolower($collaborator));
+        }
+
+        if (false === empty($doctor)) {
+            $qb->andWhere('LOWER(a.doctor) = :doctor')
+                ->setParameter('doctor', \strtolower($doctor));
+        }
+
+        if (false === empty($type)) {
+            $qb->andWhere('a.visitType = :type')
+                ->setParameter('type', $type);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
