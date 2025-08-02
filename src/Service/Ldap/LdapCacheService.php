@@ -13,7 +13,7 @@ class LdapCacheService
     ) {
     }
 
-    public function get(string $cacheKey, callable $callback, int $ttlSeconds = 3600): mixed
+    public function get(string $cacheKey, callable $callback): mixed
     {
         $item = $this->ldapCache->getItem($cacheKey);
 
@@ -22,7 +22,7 @@ class LdapCacheService
         }
 
         $value = $callback();
-        $item->set($value)->expiresAfter($ttlSeconds);
+        $item->set($value);
         $this->ldapCache->save($item);
 
         return $value;

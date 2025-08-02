@@ -15,6 +15,7 @@ use App\Entity\Invitation;
 use App\Entity\TimeSlot;
 use App\Form\Type\DocConfirmationType;
 use App\Form\Type\SlotSelectionType;
+use App\Service\LdapUserHelper;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -79,11 +80,18 @@ final class InviteConfirmationController extends AbstractController
         #[Autowire(service: DefaultConfirmCommandHandler::class)] ConfirmTimeSlotCommandHandlerInterface $commandHandler,
         #[Autowire(service: ApproveTimeSlotCommand::class)] ConfirmTimeSlotCommandInterface $confirmCommand,
         #[Autowire(service: DeclineTimeSlotCommand::class)] ConfirmTimeSlotCommandInterface $declineCommand,
+        #[Autowire(service: LdapUserHelper::class)] LdapUserHelper $ldapHelper,
     ): Response {
         $uriSigner->verify($request);
 
         $form = $this->createForm(DocConfirmationType::class, $slot);
         $form->handleRequest($request);
+
+        $doctorCn = $invitation->getDoctor();
+        $collabCn = $invitation->getCollaborator();
+
+        $doctorName = $ldapHelper->getDisplayName($doctorCn);
+        $collabName = $ldapHelper->getDisplayName($collabCn);
 
         if ($form->isSubmitted() && $form->isValid()) {
             if ($form->get('confirm')->isClicked()) {
@@ -91,6 +99,8 @@ final class InviteConfirmationController extends AbstractController
 
                 return $this->render('confirmation_page/doc_confirmed.html.twig', [
                     'time_slot' => $slot,
+                    'collabName' => $collabName,
+                    'doctorName' => $doctorName,
                 ]);
             } elseif ($form->get('decline')->isClicked()) {
                 $commandHandler->handle($declineCommand, $slot);
@@ -105,6 +115,7 @@ final class InviteConfirmationController extends AbstractController
             'slot' => $slot,
             'collabName' => $invitation->getCollaborator(),
             'form' => $form->createView(),
+            'collabName' => $collabName,
         ]);
     }
 }
