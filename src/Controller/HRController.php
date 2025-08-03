@@ -8,6 +8,7 @@ use App\Repository\AppointmentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_HR')]
 class HRController extends AbstractController
@@ -17,7 +18,7 @@ class HRController extends AbstractController
     {
         $appointments = $appointmentRepository->findCurrentWeekAppointments();
 
-        return $this->render('hr/calendar/list.html.twig', [
+        return $this->render('hr/calendar/index.html.twig', [
             'appointments' => $appointments,
         ]);
     }
@@ -27,7 +28,7 @@ class HRController extends AbstractController
     {
         $appointments = $appointmentRepository->findAllOrderedByDate();
 
-        return $this->render('hr/calendar/list.html.twig', [
+        return $this->render('hr/calendar/index.html.twig', [
             'appointments' => $appointments,
         ]);
     }

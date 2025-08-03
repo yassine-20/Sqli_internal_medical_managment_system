@@ -161,9 +161,5 @@
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js"></script>
     <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
-    <script src="{{ asset('js/calendar/calendar-config.js') }}"></script>
-    <script src="{{ asset('js/calendar/event-handlers.js') }}"></script>
-    <script src="{{ asset('js/calendar/invitation-handler.js') }}"></script>
-    <script src="{{ asset('js/calendar/trash-zone.js') }}"></script>
-    <script src="{{ asset('js/calendar/main.js') }}"></script>
+    {{ importmap('invitation') }}
 {% endblock costum_javascripts %}

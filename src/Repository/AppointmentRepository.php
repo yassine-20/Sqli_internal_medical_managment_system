@@ -57,6 +57,21 @@ class AppointmentRepository extends ServiceEntityRepository
         return (bool) $qb->getQuery()->getOneOrNullResult();
     }
 
+    //    /**
+    //     * @return Appointment[] Returns an array of Appointment objects
+    //     */
+    //    public function findByExampleField($value): array
+    //    {
+    //        return $this->createQueryBuilder('a')
+    //            ->andWhere('a.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->orderBy('a.id', 'ASC')
+    //            ->setMaxResults(10)
+    //            ->getQuery()
+    //            ->getResult()
+    //        ;
+    //    }
+
     /**
      * Find appointments for current week.
      *
@@ -174,6 +189,22 @@ class AppointmentRepository extends ServiceEntityRepository
             ->setParameter('nextWeek', $nextWeek)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * @return Appointment[]
+     */
+    public function findByDoctorAndDateRange(string $doctorCn, \DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('a')
+        ->andWhere('a.doctor = :doctor')
+        ->andWhere('a.visitDate BETWEEN :start AND :end')
+        ->setParameter('doctor', $doctorCn)
+        ->setParameter('start', $start)
+        ->setParameter('end', $end)
+        ->orderBy('a.visitDate', 'ASC')
+        ->getQuery()
+        ->getResult();
     }
 
     public function findByScheduledAt(\DateTimeInterface $date): array

@@ -32,4 +32,13 @@ class Appointment
     public ?string $doctorDisplayName = null;
 
     public ?string $collaboratorDisplayName = null;
+
+    #[Map(target: 'status')]
+    public ?string $status = 'pending';
+
+    #[Map(target: 'isPresent')]
+    public ?bool $isPresent = null;
+
+    #[Assert\Type('string')]
+    public ?string $modificationReason = null;
 }

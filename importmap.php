@@ -29,4 +29,8 @@ return [
     '@hotwired/turbo' => [
         'version' => '7.3.0',
     ],
+    'invitation' => [
+        'path' => './assets/js/calendar/main.js',
+        'entrypoint' => true,
+    ],
 ];
