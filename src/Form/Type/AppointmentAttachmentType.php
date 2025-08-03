@@ -2,6 +2,8 @@
 
 namespace App\Form\Type;
 
+use App\DTO\AppointmentWithAttachment;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -12,10 +14,18 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class AppointmentAttachmentType extends AbstractType
 {
+    public function __construct(
+        #[Autowire(param: 'app.files.allowed_mimtypes')]
+        private array $allowedFileTypeMimes,
+        #[Autowire(param: 'app.files.allowed_file_size')]
+        private string $maxAllowedFileSize,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('label', TextType::class, [
+            ->add('title', TextType::class, [
                 'label' => 'Nom de la pièce jointe',
                 'required' => true,
                 'constraints' => [
@@ -24,18 +34,11 @@ class AppointmentAttachmentType extends AbstractType
             ])
             ->add('file', FileType::class, [
                 'label' => 'Fichier à joindre',
-                'mapped' => false,
                 'required' => true,
                 'constraints' => [
                     new File([
-                        'maxSize' => '2M',
-                        'mimeTypes' => [
-                            'application/pdf',
-                            'application/msword',
-                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                            'image/jpeg',
-                            'image/png',
-                        ],
+                        'maxSize' => $this->maxAllowedFileSize,
+                        'mimeTypes' => $this->allowedFileTypeMimes,
                         'mimeTypesMessage' => 'Seuls les fichiers PDF, DOCX ou images (JPEG, PNG) sont autorisés.',
                     ]),
                 ],
@@ -45,7 +48,7 @@ class AppointmentAttachmentType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            // 
+            'data_class' => AppointmentWithAttachment::class,
         ]);
     }
 }

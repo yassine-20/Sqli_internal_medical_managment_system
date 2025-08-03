@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Appointment\Command\Handler;
+namespace App\Domain\Attachment\Command\Handler;
 
-use App\Appointment\Command\DeleteAppointmentAttachmentCommand;
+use App\Domain\Attachment\Command\DeleteAppointmentAttachmentCommand;
 
 interface DeleteAppointmentAttachmentHandlerInterface
 {

@@ -1,15 +1,17 @@
 <?php
 
-namespace App\Appointment\Command\Handler;
+namespace App\Domain\Attachment\Command\Handler;
 
-use App\Appointment\Command\DeleteAppointmentAttachmentCommand;
+use App\Domain\Attachment\Command\DeleteAppointmentAttachmentCommand;
 use App\Entity\AppointmentAttachment;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class DeleteAppointmentAttachmentCommandHandler implements DeleteAppointmentAttachmentHandlerInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em) {}
+    public function __construct(private readonly EntityManagerInterface $em)
+    {
+    }
 
     public function __invoke(DeleteAppointmentAttachmentCommand $command): void
     {
@@ -19,8 +21,8 @@ class DeleteAppointmentAttachmentCommandHandler implements DeleteAppointmentAtta
             throw new NotFoundHttpException('Attachment not found');
         }
 
-        // Supprimer le fichier physique cote serveur dossier 
-        $filePath = __DIR__ . '/../../../public/uploads/appointments/' . $attachment->getFilename();
+        // Supprimer le fichier physique cote serveur dossier
+        $filePath = __DIR__.'/../../../public/uploads/appointments/'.$attachment->getFilename();
         if (file_exists($filePath)) {
             unlink($filePath);
         }

@@ -7,12 +7,10 @@ use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
-use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\ObjectMapper\Attribute\Map;
-use App\Entity\AppointmentAttachment;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\ObjectMapper\Attribute\Map;
 
 #[ORM\Entity(repositoryClass: AppointmentRepository::class)]
 #[Map(target: AppointmentDto::class)]
@@ -58,17 +56,18 @@ class Appointment
 
     #[ORM\Column(type: 'text', nullable: true)]
     #[Map(target: 'modificationReason')]
-     private ?string $modificationReason = null;
+    private ?string $modificationReason = null;
 
     public function getModificationReason(): ?string
     {
-    return $this->modificationReason;
+        return $this->modificationReason;
     }
 
-     public function setModificationReason(?string $modificationReason): static
+    public function setModificationReason(?string $modificationReason): static
     {
-    $this->modificationReason = $modificationReason;
-    return $this;
+        $this->modificationReason = $modificationReason;
+
+        return $this;
     }
 
     public function getId(): ?int
@@ -220,6 +219,4 @@ class Appointment
 
         return $this;
     }
-
 }
-

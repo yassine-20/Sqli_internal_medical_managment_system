@@ -40,6 +40,5 @@ class Appointment
     public ?bool $isPresent = null;
 
     #[Assert\Type('string')]
-     public ?string $modificationReason = null;
-
+    public ?string $modificationReason = null;
 }

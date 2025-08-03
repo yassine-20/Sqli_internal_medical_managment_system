@@ -1,19 +1,13 @@
+import { CalendarConfig } from './calendar-config.js';
+import { EventHandlers } from './event-handlers.js';
+import { InvitationHandler } from './invitation-handler.js';
+
 $(function () {
     let Calendar = FullCalendar.Calendar;
     var Draggable = FullCalendar.Draggable;
 
     let calendarEl = document.getElementById('calendar');
     var containerEl = document.getElementById('external-events');
-
-
-    // new Draggable(containerEl, {
-    //     itemSelector: '.fc-event',
-    //     eventData: function (eventEl) {
-    //         return {
-    //             title: eventEl.innerText
-    //         };
-    //     }
-    // });
 
     // Create calendar with config and handlers
     let calendarConfig = {

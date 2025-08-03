@@ -38,7 +38,7 @@ class DoctorController extends AbstractController
         $todayEnd = new \DateTimeImmutable('tomorrow 00:00:00');
 
         $weekStart = new \DateTimeImmutable('tomorrow midnight');
-        $weekEnd = new \DateTimeImmutable('sunday this week 23:59:59');
+        $weekEnd = new \DateTimeImmutable('tomorrow +8days');
 
         $query = new AppointmentsForDoctorQuery(
             doctorCn: $doctorCn,

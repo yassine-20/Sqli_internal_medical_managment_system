@@ -22,12 +22,10 @@ class Report
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $attachment = null;
-    
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $attachmentName = null;
 
-     
-    
     public function getId(): ?int
     {
         return $this->id;
@@ -69,7 +67,6 @@ class Report
         return $this;
     }
 
-
     public function getAttachmentName(): ?string
     {
         return $this->attachmentName;
@@ -81,5 +78,4 @@ class Report
 
         return $this;
     }
-
 }

@@ -50,6 +50,7 @@ class AppointmentAttachment
     public function setLabel(?string $label): static
     {
         $this->label = $label;
+
         return $this;
     }
 
@@ -61,6 +62,7 @@ class AppointmentAttachment
     public function setFilename(string $filename): static
     {
         $this->filename = $filename;
+
         return $this;
     }
 
@@ -72,6 +74,7 @@ class AppointmentAttachment
     public function setOriginalName(string $originalName): static
     {
         $this->originalName = $originalName;
+
         return $this;
     }
 
@@ -88,6 +91,7 @@ class AppointmentAttachment
     public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
+
         return $this;
     }
 
@@ -99,6 +103,7 @@ class AppointmentAttachment
     public function setAppointment(?Appointment $appointment): static
     {
         $this->appointment = $appointment;
+
         return $this;
     }
 }

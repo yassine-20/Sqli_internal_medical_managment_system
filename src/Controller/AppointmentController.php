@@ -6,19 +6,21 @@ use App\Appointment\Command\AddAppointmentCommand;
 use App\Appointment\Command\AppointmentCommandInterface;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
-use App\Appointment\Command\CreateAppointmentAttachmentCommand;
-use App\Appointment\Command\DeleteAppointmentAttachmentCommand;
 use App\Appointment\Command\Handler\AppointmentCommandHandlerInterface;
-use App\Appointment\Command\Handler\CreateAppointmentAttachmentHandlerInterface;
-use App\Appointment\Command\Handler\DeleteAppointmentAttachmentHandlerInterface;
 use App\Appointment\Query\Collection\BaseAppointmentsQuery;
 use App\Appointment\Query\Collection\Handler\BaseAppointmentsCollectionQueryHandlerInterface;
 use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryHandler;
+use App\Domain\Attachment\Command\CreateAppointmentAttachmentCommand;
+use App\Domain\Attachment\Command\DeleteAppointmentAttachmentCommand;
+use App\Domain\Attachment\Command\Handler\AppointmentAttachmentHandlerInterface;
+use App\Domain\Attachment\Command\Handler\DeleteAppointmentAttachmentHandlerInterface;
 use App\DTO\Appointment;
+use App\DTO\AppointmentWithAttachment;
 use App\Entity\Appointment as AppointmentEntity;
 use App\Entity\AppointmentAttachment;
-use App\Form\Type\AppointmentType;
 use App\Form\Type\AppointmentAttachmentType;
+use App\Form\Type\AppointmentType;
+use App\Form\Type\EditAppointmentType;
 use App\Resolver\AppointmentInputResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,6 +30,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\ValueResolver;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/appointments', name: 'app.appointment.')]
 #[IsGranted('ROLE_HR')]
@@ -35,9 +38,9 @@ class AppointmentController extends AbstractController
 {
     public function __construct(
         private readonly AppointmentCommandHandlerInterface $appointmentCommandHandler,
-        private readonly CreateAppointmentAttachmentHandlerInterface $createAttachmentHandler,
         private readonly EntityManagerInterface $em,
-    ) {}
+    ) {
+    }
 
     #[Route('/list', name: 'list')]
     public function listAppointments(
@@ -80,6 +83,7 @@ class AppointmentController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->appointmentCommandHandler->handle($command, $appointment);
             $this->addFlash('success', 'Appointment successfully added');
+
             return $this->redirectToRoute('app.appointment.list');
         }
 
@@ -93,39 +97,34 @@ class AppointmentController extends AbstractController
         Request $request,
         #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: EditAppointmentCommand::class)] AppointmentCommandInterface $command,
+        AppointmentAttachmentHandlerInterface $appointmentAttachmentHandler,
+        CreateAppointmentAttachmentCommand $createAttachmentCommand,
     ): Response {
-        // Formulaire principal en mode édition (lecture seule pour les champs clés)
-        $form = $this->createForm(AppointmentType::class, $appointment, [
-            'is_edit' => true,
-        ]);
+        $form = $this->createForm(EditAppointmentType::class, $appointment);
+
         $form->handleRequest($request);
 
-        $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)->find($appointment->identifier);
+        $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)
+            ->find($appointment->identifier);
 
         // Formulaire d'ajout de pièce jointe
-        $attachmentForm = $this->createForm(AppointmentAttachmentType::class);
+        $attachment = new AppointmentWithAttachment($appointment);
+        $attachmentForm = $this->createForm(AppointmentAttachmentType::class, $attachment);
         $attachmentForm->handleRequest($request);
 
         if ($attachmentForm->isSubmitted() && $attachmentForm->isValid()) {
-            $data = $attachmentForm->getData();
-            $file = $attachmentForm->get('file')->getData();
+            $appointmentAttachmentHandler->handle($createAttachmentCommand, $attachment);
 
-            if ($file) {
-                ($this->createAttachmentHandler)(new CreateAppointmentAttachmentCommand(
-                    $appointmentEntity->getId(),
-                    $data['label'],
-                    $file
-                ));
+            $this->addFlash('success', 'Pièce jointe ajoutée avec succès.');
 
-                $this->addFlash('success', 'Pièce jointe ajoutée avec succès.');
-                return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment->identifier]);
-            }
+            return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment->identifier]);
         }
 
         // Validation du formulaire principal
         if ($form->isSubmitted() && $form->isValid()) {
             $this->appointmentCommandHandler->handle($command, $appointment);
             $this->addFlash('success', 'Appointment successfully updated');
+
             return $this->redirectToRoute('app.appointment.list');
         }
 
@@ -143,9 +142,9 @@ class AppointmentController extends AbstractController
         Request $request,
         int $appointment,
         int $id,
-        DeleteAppointmentAttachmentHandlerInterface $deleteAttachmentHandler
+        DeleteAppointmentAttachmentHandlerInterface $deleteAttachmentHandler,
     ): Response {
-        if (!$this->isCsrfTokenValid('delete_attachment_' . $id, $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete_attachment_'.$id, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
 
@@ -154,7 +153,7 @@ class AppointmentController extends AbstractController
         $this->addFlash('success', 'Pièce jointe supprimée avec succès.');
 
         return $this->redirectToRoute('app.appointment.edit', [
-            'appointment' => $appointment
+            'appointment' => $appointment,
         ]);
     }
 
@@ -170,6 +169,7 @@ class AppointmentController extends AbstractController
 
         if (!$attachment || !$file) {
             $this->addFlash('error', 'Veuillez sélectionner un fichier valide.');
+
             return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment]);
         }
 
@@ -190,6 +190,7 @@ class AppointmentController extends AbstractController
         $this->em->flush();
 
         $this->addFlash('success', 'Pièce jointe mise à jour avec succès.');
+
         return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment]);
     }
 
@@ -199,12 +200,13 @@ class AppointmentController extends AbstractController
         #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
         #[Autowire(service: DeleteAppointmentCommand::class)] AppointmentCommandInterface $command,
     ): Response {
-        if (!$this->isCsrfTokenValid('delete_appointment_' . $appointment->identifier, $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete_appointment_'.$appointment->identifier, $request->request->get('_token'))) {
             throw new AccessDeniedHttpException('Invalid CSRF token');
         }
 
         $this->appointmentCommandHandler->handle($command, $appointment);
         $this->addFlash('success', 'Appointment deleted');
+
         return $this->redirectToRoute('app.appointment.list');
     }
 }

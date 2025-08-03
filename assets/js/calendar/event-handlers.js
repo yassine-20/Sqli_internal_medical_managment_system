@@ -1,5 +1,5 @@
 // event-handlers.js - All calendar event handlers
-const EventHandlers = {
+export const EventHandlers = {
     eventReceive: function(info) {
         // =========================
         var event = info.event;

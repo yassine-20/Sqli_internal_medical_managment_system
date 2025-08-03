@@ -64,18 +64,3 @@ services:
             $baseDn: 'ou=users,dc=ldaplocal,dc=com'
 
     Symfony\Component\Ldap\LdapInterface: '@Symfony\Component\Ldap\Ldap'
-
-    # === hadi partie : Gestion des pièces jointes RH ===
-    # Handler pour AJOUT
-    App\Appointment\Command\Handler\CreateAppointmentAttachmentHandlerInterface:
-        alias: App\Appointment\Command\Handler\CreateAppointmentAttachmentCommandHandler
-
-    App\Appointment\Command\Handler\CreateAppointmentAttachmentCommandHandler:
-        arguments:
-            $uploadDir: '%kernel.project_dir%/public/uploads/appointments'
-
-    # Handler pour SUPPRESSION
-    App\Appointment\Command\Handler\DeleteAppointmentAttachmentHandlerInterface:
-        alias: App\Appointment\Command\Handler\DeleteAppointmentAttachmentCommandHandler
-
-    App\Appointment\Command\Handler\DeleteAppointmentAttachmentCommandHandler: ~
