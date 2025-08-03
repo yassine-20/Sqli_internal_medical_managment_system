@@ -15,7 +15,7 @@ parameters:
         - 'image/png'
         - 'image/gif'
         - 'image/webp'
-
+    app.attachments.base_path: '%env(resolve:DEFAULT_STORAGE_DIR)%'
     app.files.allowed_file_size: '2M'
     app.hr.recipients: '%env(csv:HR_RECIPIENTS)%'
     app.cache.ttl: 86400

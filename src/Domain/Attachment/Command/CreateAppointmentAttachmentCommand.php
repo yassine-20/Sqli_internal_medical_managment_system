@@ -2,7 +2,7 @@
 
 namespace App\Domain\Attachment\Command;
 
-use App\Domain\Attachment\Event\PreUpdateAppoinmentEvent;
+use App\Domain\Attachment\Event\PreUpdateAppoinmentAttachmentEvent;
 use App\Domain\Attachment\Factory\DefaultAppointmentAttachmentFactory;
 use App\DTO\AppointmentWithAttachment;
 use App\Entity\Appointment as AppointmentEntity;
@@ -36,7 +36,7 @@ final readonly class CreateAppointmentAttachmentCommand implements AttachmentCom
          *
          * @see src/Domain/Attachment/EventListener/PreUpdateAppoinementEventListener.php:25
          */
-        $event = new PreUpdateAppoinmentEvent($appointmentWithAttachment);
+        $event = new PreUpdateAppoinmentAttachmentEvent($appointmentWithAttachment);
         $this->dispatcher->dispatch(
             eventName: 'app.appointment.attachment_uploaded.handle',
             event: $event,

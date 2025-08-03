@@ -14,7 +14,7 @@ class DefaultAppointmentAttachmentFactory extends AbstractAppointmentAttachmentF
         $attachment = new AppointmentAttachment();
         $attachment->setLabel($input->title);
         $attachment->setFilename($input->file);
-        $attachment->setOriginalName('');
+        $attachment->setOriginalName($input->orignalName);
 
         return $attachment;
     }

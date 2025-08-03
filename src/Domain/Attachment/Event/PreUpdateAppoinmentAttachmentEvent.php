@@ -6,7 +6,7 @@ namespace App\Domain\Attachment\Event;
 
 use App\DTO\AppointmentWithAttachment;
 
-class PreUpdateAppoinmentEvent
+class PreUpdateAppoinmentAttachmentEvent
 {
     public function __construct(private AppointmentWithAttachment $object)
     {

@@ -144,14 +144,11 @@
                                         </form>
                                     </td>
                                     <td>
-                                        <form method="post"
-                                              action="{{ path('app.appointment.delete_attachment', {
-                                                  appointment: appointmentId,
-                                                  id: attachment.id
-                                              }) }}"
-                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette pièce jointe ?');">
-                                            <input type="hidden" name="_token"
-                                                   value="{{ csrf_token('delete_attachment_' ~ attachment.id) }}">
+                                        <form method="post" action="{{ path('app.appointment.delete_attachment', {
+                                           appointment: appointmentId,
+                                           attachment: attachment.id
+                                        }) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette pièce jointe ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_attachment_' ~ attachment.id) }}">
                                             <button class="btn btn-sm btn-danger shadow-sm" type="submit">
                                                 <i class="fas fa-trash-alt"></i> Supprimer
                                             </button>

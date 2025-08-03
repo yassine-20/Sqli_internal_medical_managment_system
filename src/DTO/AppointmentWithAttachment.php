@@ -10,6 +10,7 @@ class AppointmentWithAttachment
         public Appointment $appointment,
         public mixed $file = null,
         public ?string $title = null,
+        public ?string $orignalName = null,
     ) {
     }
 }

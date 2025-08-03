@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Appointment\Command\AddAppointmentCommand;
 use App\Appointment\Command\AppointmentCommandInterface;
 use App\Appointment\Command\DeleteAppointmentCommand;
 use App\Appointment\Command\EditAppointmentCommand;
@@ -13,16 +12,15 @@ use App\Appointment\Query\Collection\Handler\DefaultAppointmentsCollectionQueryH
 use App\Domain\Attachment\Command\CreateAppointmentAttachmentCommand;
 use App\Domain\Attachment\Command\DeleteAppointmentAttachmentCommand;
 use App\Domain\Attachment\Command\Handler\AppointmentAttachmentHandlerInterface;
-use App\Domain\Attachment\Command\Handler\DeleteAppointmentAttachmentHandlerInterface;
 use App\DTO\Appointment;
 use App\DTO\AppointmentWithAttachment;
 use App\Entity\Appointment as AppointmentEntity;
 use App\Entity\AppointmentAttachment;
 use App\Form\Type\AppointmentAttachmentType;
-use App\Form\Type\AppointmentType;
 use App\Form\Type\EditAppointmentType;
 use App\Resolver\AppointmentInputResolver;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -69,30 +67,12 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/add', name: 'add')]
-    public function addAppointment(
-        Request $request,
-        #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
-    ): Response {
-        $appointment = new Appointment();
-        $form = $this->createForm(AppointmentType::class, $appointment, [
-            'is_edit' => false, // mode création
-        ]);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $this->appointmentCommandHandler->handle($command, $appointment);
-            $this->addFlash('success', 'Appointment successfully added');
-
-            return $this->redirectToRoute('app.appointment.list');
-        }
-
-        return $this->render('hr/appointment/add_appointment.html.twig', [
-            'form' => $form->createView(),
-        ]);
-    }
-
-    #[Route('/{appointment}/edit', name: 'edit', requirements: ['appointment' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/{appointment}/edit',
+        name: 'edit',
+        requirements: ['appointment' => '\d+'],
+        methods: ['GET', 'POST'],
+    )]
     public function editAppointment(
         Request $request,
         #[ValueResolver(resolver: AppointmentInputResolver::class)] Appointment $appointment,
@@ -137,23 +117,30 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/{appointment}/attachment/{id}/delete', name: 'delete_attachment', requirements: ['appointment' => '\d+', 'id' => '\d+'], methods: ['POST'])]
+    #[Route(
+        path: '/{appointment}/attachment/{attachment}/delete',
+        name: 'delete_attachment',
+        methods: ['POST'],
+    )]
     public function deleteAttachment(
         Request $request,
-        int $appointment,
-        int $id,
-        DeleteAppointmentAttachmentHandlerInterface $deleteAttachmentHandler,
+        #[MapEntity(mapping: ['appointment' => 'id'])]
+        AppointmentEntity $appointment,
+        #[MapEntity(expr: 'repository.findOneBy({id: attachment, appointment: appointment})')]
+        AppointmentAttachment $attachment,
+        AppointmentAttachmentHandlerInterface $appointmentAttachmentHandler,
+        DeleteAppointmentAttachmentCommand $deleteAppointmentAttachmentCommand,
     ): Response {
-        if (!$this->isCsrfTokenValid('delete_attachment_'.$id, $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete_attachment_'.$attachment->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
 
-        ($deleteAttachmentHandler)(new DeleteAppointmentAttachmentCommand($id));
+        $appointmentAttachmentHandler->handle($deleteAppointmentAttachmentCommand, $attachment);
 
         $this->addFlash('success', 'Pièce jointe supprimée avec succès.');
 
         return $this->redirectToRoute('app.appointment.edit', [
-            'appointment' => $appointment,
+            'appointment' => $appointment->getId(),
         ]);
     }
 
