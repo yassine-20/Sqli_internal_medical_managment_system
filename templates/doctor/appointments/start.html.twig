@@ -1,0 +1,131 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Rapport Rendez-vous{% endblock %}
+
+{% block content %}
+<section class="content-header">
+    <div class="container-fluid">
+        <h1>
+            <i class="fas fa-notes-medical"></i>
+            Rapport pour le rendez-vous du {{ appointment.visitDate|date('d/m/Y H:i') }}
+        </h1>
+    </div>
+</section>
+
+<section class="content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Informations du rendez-vous</h3>
+        </div>
+        <div class="card-body">
+            <p><strong>Patient :</strong> {{ appointment.collaborator.fullName }}</p>
+            <p><strong>Médecin :</strong> {{ appointment.doctor.fullName }}</p>
+            <p><strong>Date et heure :</strong> {{ appointment.visitDate|date('d/m/Y H:i') }}</p>
+            <p><strong>Type de visite :</strong>
+                <span class="badge badge-info">{{ appointment.visitType }}</span>
+            </p>
+
+            <p><strong>Présence collaborateur :</strong>
+                {% if appointment.isPresent is same as(true) %}
+                    <span class="badge badge-success">Présent</span>
+                {% elseif appointment.isPresent is same as(false) %}
+                    <span class="badge badge-danger">Absent</span>
+                {% else %}
+                    <span class="badge badge-secondary">Non renseigné</span>
+                {% endif %}
+            </p>
+
+            {% if appointment.isPresent is not same as(false) %}
+                <form method="post" action="{{ path('doctor_appointment_mark_absent', { id: appointment.identifier }) }}" class="mt-3">
+                    <button type="submit" class="btn btn-warning" onclick="return confirm('Voulez-vous vraiment marquer le collaborateur comme absent ?')">
+                        <i class="fa fa-user-times"></i> Marquer comme absent
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if report and not is_edit_mode %}
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header">
+                <h3 class="card-title">Rapport existant</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Contenu :</strong></p>
+                <div class="p-3 bg-light border rounded">{{ report.content|raw }}</div>
+
+                {% if report.attachmentName %}
+                    <p class="mt-3">
+                        <strong>Nom de Pièce jointe :</strong> {{ report.attachmentName }}
+                    </p>
+                {% endif %}
+
+                {% if report.attachment %}
+                    <p class="mt-2">
+                        <strong>Fichier joint :</strong>
+                        <a href="{{ path('view_attachment', { filename: report.attachment }) }}"
+                           class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
+                            Voir le fichier joint
+                        </a>
+                    </p>
+                {% endif %}
+
+                <a href="{{ path('doctor_appointment_start', { id: appointment.identifier, edit: 1 }) }}"
+                   class="btn btn-warning mt-3">
+                    <i class="fa fa-edit"></i> Modifier le rapport
+                </a>
+
+                <form method="post" action="{{ path('doctor_appointment_finish', { id: appointment.identifier }) }}"
+                      class="d-inline-block ml-2 mt-3">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Terminer ce rendez-vous ?')">
+                        <i class="fa fa-check"></i> Terminer
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header">
+                <h3 class="card-title">{{ report ? 'Modifier le rapport' : 'Créer un nouveau rapport' }}</h3>
+            </div>
+            <div class="card-body">
+                {{ form_start(form) }}
+
+                <div class="form-group">
+                    {{ form_row(form.content) }}
+                </div>
+
+                <div class="form-group mt-3">
+                    {{ form_row(form.attachmentName) }}
+                </div>
+
+                <div class="form-group mt-3">
+                    {{ form_row(form.attachment) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    <i class="fa fa-save"></i> Enregistrer
+                </button>
+
+                {{ form_end(form) }}
+
+                {% if report %}
+                    <div class="d-flex align-items-center mt-3" style="gap: 10px;">
+                        <a href="{{ path('doctor_appointment_start', { id: appointment.identifier }) }}"
+                           class="btn btn-secondary" style="min-width: 150px;">
+                            Annuler la modification
+                        </a>
+
+                        <form method="post" action="{{ path('doctor_appointment_finish', { id: appointment.identifier }) }}"
+                              onsubmit="return confirm('Terminer ce rendez-vous ?')">
+                            <button type="submit" class="btn btn-danger" style="min-width: 150px;">
+                                <i class="fa fa-check"></i> Terminer
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -210,4 +210,11 @@ class Invitation
 
         return $this;
     }
+
+    public function getFuturScheduledTimeSlots(): Collection
+    {
+        return $this->timeSlots->filter(function (TimeSlot $timeSlot) {
+            return $timeSlot->getDay() > new \DateTime();
+        });
+    }
 }

@@ -4,4 +4,4 @@ flysystem:
         default.storage:
             adapter: 'local'
             options:
-                directory: '%env(resolve:DEFAULT_STORAGE_DIR)%'
+                directory: '%app.attachments.base_path%'

@@ -7,6 +7,8 @@ use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Mapper\FromVisitTypeEnumTransformer;
 use App\Repository\AppointmentRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 
@@ -40,8 +42,33 @@ class Appointment
     //    #[Map(if: false)]
     private ?bool $confirmed = false;
 
+    #[ORM\OneToOne(mappedBy: 'appointment', targetEntity: Report::class, cascade: ['persist', 'remove'])]
+    private ?Report $report = null;
+
+    #[ORM\Column(length: 20)]
+    private ?string $status = 'pending';
+
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $isPresent = true;
+
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?TimeSlot $timeSlot = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Map(target: 'modificationReason')]
+    private ?string $modificationReason = null;
+
+    public function getModificationReason(): ?string
+    {
+        return $this->modificationReason;
+    }
+
+    public function setModificationReason(?string $modificationReason): static
+    {
+        $this->modificationReason = $modificationReason;
+
+        return $this;
+    }
 
     public function getId(): ?int
     {
@@ -116,6 +143,79 @@ class Appointment
     public function setTimeSlot(?TimeSlot $timeSlot): static
     {
         $this->timeSlot = $timeSlot;
+
+        return $this;
+    }
+
+    public function getReport(): ?Report
+    {
+        return $this->report;
+    }
+
+    public function setReport(?Report $report): static
+    {
+        if (null !== $report && $report->getAppointment() !== $this) {
+            $report->setAppointment($this);
+        }
+
+        $this->report = $report;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getIsPresent(): ?bool
+    {
+        return $this->isPresent;
+    }
+
+    public function setIsPresent(?bool $isPresent): self
+    {
+        $this->isPresent = $isPresent;
+
+        return $this;
+    }
+    #[ORM\OneToMany(mappedBy: 'appointment', targetEntity: AppointmentAttachment::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $attachments;
+
+    public function __construct()
+    {
+        $this->attachments = new ArrayCollection();
+    }
+
+    public function getAttachments(): Collection
+    {
+        return $this->attachments;
+    }
+
+    public function addAttachment(AppointmentAttachment $attachment): static
+    {
+        if (!$this->attachments->contains($attachment)) {
+            $this->attachments[] = $attachment;
+            $attachment->setAppointment($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAttachment(AppointmentAttachment $attachment): static
+    {
+        if ($this->attachments->removeElement($attachment)) {
+            if ($attachment->getAppointment() === $this) {
+                $attachment->setAppointment(null);
+            }
+        }
 
         return $this;
     }

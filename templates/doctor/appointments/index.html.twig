@@ -1,0 +1,102 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Mes rendez-vous{% endblock %}
+
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <h1><i class="fa-regular fa-calendar-check"></i> Mes rendez-vous</h1>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Rendez-vous du jour</h3>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped projects">
+                    <thead>
+                    <tr>
+                        <th>Heure</th>
+                        <th>Patient</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for appointment in appointments_today %}
+                        <tr>
+                            <td>{{ appointment.visitDate|date('H:i') }}</td>
+                            <td>{{ appointment.collaborator.fullName }}</td>
+                            <td>
+                                <span class="badge badge-info">{{ appointment.visitType }}</span>
+                            </td>
+                            <td>
+                                {% if appointment.status == 'termine' %}
+                                    <span class="badge badge-success">Terminé</span>
+                                {% else %}
+                                    <span class="badge badge-warning">En attente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('doctor_appointment_start', { id: appointment.identifier }) }}"
+                                   class="btn btn-success btn-sm">
+                                    <i class="fa-solid fa-play"></i> Démarrer
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">Aucun rendez-vous aujourd’hui.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title">Rendez-vous de la semaine</h3>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped projects">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Patient</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for appointment in appointments_week %}
+                        <tr>
+                            <td>{{ appointment.visitDate|date('d/m/Y') }}</td>
+                            <td>{{ appointment.visitDate|date('H:i') }}</td>
+                            <td>{{ appointment.collaborator.fullName }}</td>
+                            <td>
+                                <span class="badge badge-secondary">{{ appointment.visitType }}</span>
+                            </td>
+                            <td>
+                                {% if appointment.status == 'terminé' %}
+                                    <span class="badge badge-success">Terminé</span>
+                                {% else %}
+                                    <span class="badge badge-warning">En attente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">Aucun rendez-vous cette semaine.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}
