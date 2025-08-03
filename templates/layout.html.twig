@@ -221,6 +221,17 @@
                         </li>
                         {% endif %}
 
+                        {% if is_granted('ROLE_DOCTOR') %}
+                            <li class="nav-item">
+                                <a href="{{ path('doctor_appointments_list') }}"
+                                   class="nav-link {{ app.request.get('_route') == 'doctor_appointments_list' ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-user-md"></i>
+                                    <p>Mes Appointments</p>
+                                </a>
+                            </li>
+                        {% endif %}
+
+
 
                     </ul>
                 </nav>
@@ -249,6 +260,7 @@
 
 {% block javascripts %}
     {{ parent() }}
+
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous">

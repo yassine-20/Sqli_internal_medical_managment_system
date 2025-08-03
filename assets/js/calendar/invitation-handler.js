@@ -1,5 +1,5 @@
 
-const InvitationHandler = {
+export const InvitationHandler = {
 
     saveTimeslots: function() {
         let events = window.calendar.getEvents();
