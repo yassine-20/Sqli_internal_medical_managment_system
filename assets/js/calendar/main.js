@@ -7,7 +7,7 @@ $(function () {
     var Draggable = FullCalendar.Draggable;
 
     let calendarEl = document.getElementById('calendar');
-    var containerEl = document.getElementById('external-events');
+    // var containerEl = document.getElementById('external-events');
 
     // Create calendar with config and handlers
     let calendarConfig = {
@@ -19,16 +19,16 @@ $(function () {
         dateClick: EventHandlers.dateClick,
     };
 
-    // Apply colors to external events
-    const events = containerEl.querySelectorAll('.fc-event');
-    events.forEach(event => {
-        const color = event.dataset.color;
-        if (color) {
-            event.style.backgroundColor = color;
-            event.style.borderColor = color;
-            event.style.color = 'white';
-        }
-    });
+    // // Apply colors to external events
+    // const events = containerEl.querySelectorAll('.fc-event');
+    // events.forEach(event => {
+    //     const color = event.dataset.color;
+    //     if (color) {
+    //         event.style.backgroundColor = color;
+    //         event.style.borderColor = color;
+    //         event.style.color = 'white';
+    //     }
+    // });
 
     // Make them draggable with color data (KEEP ONLY THIS ONE)
     new Draggable(containerEl, {
