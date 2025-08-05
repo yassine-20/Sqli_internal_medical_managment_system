@@ -54,7 +54,6 @@
                                     {% set docConfirmed = true %}
                                 {% endif %}
                             {% endfor %}
-
                             <td>
                                 <span class="badge {{ collabConfirmed ? 'badge-success' : 'badge-secondary' }}">
                                     Collab : {{ collabConfirmed ? 'Oui' : 'Non' }}
@@ -63,8 +62,6 @@
                                     Doc : {{ docConfirmed ? 'Oui' : 'Non' }}
                                 </span>
                             </td>
-
-
                             <td class="project-actions">
                                 {# Vérifie si l'invitation est modifiable : aucun des deux n'a confirmé + un créneau dans le futur #}
                                 {% set now = "now"|date %}
@@ -95,8 +92,6 @@
                                     <span class="badge badge-secondary"> Accès refusé</span>
                                 {% endif %}
                             </td>
-
-
                         </tr>
                     {% else %}
                         <tr>
