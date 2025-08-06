@@ -49,3 +49,23 @@
     background-color: var(--sqli-success-color);
     border-color: var(--sqli-success-color);
 }
+
+/* new buttons */
+.btn-danger {
+    color: #fff;
+    background-color: var(--sqli-red);
+    border-color: var(--sqli-red);
+    box-shadow: none;
+}
+
+.badge-danger {
+    color: #fff;
+    background-color: var(--sqli-red);
+}
+
+.btn-success {
+    color: #fff;
+    background-color: var(--sqli-light-green);
+    border-color: var(--sqli-light-green);
+    box-shadow: none;
+}
