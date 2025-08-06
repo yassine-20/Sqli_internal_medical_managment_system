@@ -65,7 +65,13 @@ class Invitation
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     #[Map(if: false)]
-    private ?\DateTimeImmutable $lastReminderSentAt = null; // When the last reminder was sent
+    private ?\DateTimeImmutable $lastReminderSentAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $confirmedByCollaborator = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $confirmedByDoctor = null; // When the last reminder was sent
 
     public function __construct()
     {
@@ -214,5 +220,29 @@ class Invitation
         return $this->timeSlots->filter(function (TimeSlot $timeSlot) {
             return $timeSlot->getDay() > new \DateTime();
         });
+    }
+
+    public function isConfirmedByCollaborator(): ?bool
+    {
+        return $this->confirmedByCollaborator;
+    }
+
+    public function setConfirmedByCollaborator(?bool $confirmedByCollaborator): static
+    {
+        $this->confirmedByCollaborator = $confirmedByCollaborator;
+
+        return $this;
+    }
+
+    public function isConfirmedByDoctor(): ?bool
+    {
+        return $this->confirmedByDoctor;
+    }
+
+    public function setConfirmedByDoctor(?bool $confirmedByDoctor): static
+    {
+        $this->confirmedByDoctor = $confirmedByDoctor;
+
+        return $this;
     }
 }
