@@ -1,0 +1,4 @@
+.badge-info {
+    color: var(--sqli-text-light-color);
+    background-color: var(--sqli-light-blue);
+}

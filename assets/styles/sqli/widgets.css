@@ -1,0 +1,12 @@
+.bg-info {
+    background-color: var(--sqli-light-blue) !important;
+}
+.bg-success {
+    background-color: var(--sqli-light-green) !important;
+}
+.bg-warning {
+    background-color: var(--sqli-orange) !important;
+}
+.bg-danger {
+    background-color: var(--sqli-red) !important;
+}
