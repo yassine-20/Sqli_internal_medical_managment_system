@@ -3,4 +3,9 @@
     --sqli-text-light-color: #FFFAF0;
     --sqli-error-color: rgb(166, 43, 43);
     --sqli-success-color: rgb(62, 121, 60);
+
+    --sqli-light-blue: #53C3E6;
+    --sqli-light-green: #40D47D;
+    --sqli-orange: #FDA843;
+    --sqli-red: #D92332;
 }

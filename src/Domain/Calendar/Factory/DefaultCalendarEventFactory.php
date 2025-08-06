@@ -19,8 +19,8 @@ class DefaultCalendarEventFactory extends AbstractCalendarEventFactory
             type: $parameters['appointment_filter']['visitType'],
             collaborator: $parameters['appointment_filter']['collaborator'],
             doctor: $parameters['appointment_filter']['doctor'],
-            to: (new \DateTime($parameters['end']))->setTime(0, 0, 0),
-            from: (new \DateTime($parameters['start']))->setTime(23, 59, 59),
+            to: (new \DateTime($parameters['end']))->setTime(23, 59, 59),
+            from: (new \DateTime($parameters['start']))->setTime(0, 0, 0),
         );
     }
 

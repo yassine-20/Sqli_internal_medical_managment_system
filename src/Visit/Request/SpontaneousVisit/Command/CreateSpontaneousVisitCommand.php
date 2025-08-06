@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Visit\Request\SpontaneousVisit\Command;
 
 use App\DTO\SpontaneousVisit;
@@ -7,20 +9,20 @@ use App\File\Uploader;
 use App\Mapper\SpontaneousVisitMapper;
 use Doctrine\ORM\EntityManagerInterface;
 
-class CreateSpontaneousVisitCommand implements VisitRequestCommandInterface
+final readonly class CreateSpontaneousVisitCommand implements VisitRequestCommandInterface
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly SpontaneousVisitMapper $mapper,
+        private EntityManagerInterface $em,
+        private SpontaneousVisitMapper $mapper,
         private Uploader $uploader,
     ) {
     }
 
-    public function execute(SpontaneousVisit $visitDto): void
+    public function execute(SpontaneousVisit $visit): void
     {
-        $entity = $this->mapper->mapDtoToEntity($visitDto);
+        $entity = $this->mapper->mapDtoToEntity($visit);
         $fileNames = [];
-        foreach ($visitDto->attachments ?? [] as $file) {
+        foreach ($visit->attachments ?? [] as $file) {
             $fileNames[] = $this->uploader->upload($file);
         }
         $entity->setAttachments($fileNames);
