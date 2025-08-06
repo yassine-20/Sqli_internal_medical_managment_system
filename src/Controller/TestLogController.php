@@ -12,6 +12,7 @@ class TestLogController
     public function __invoke(LoggerInterface $logger): Response
     {
         $logger->error('Test log rotation prod OK');
+
         return new Response('Log created in prod');
     }
 }

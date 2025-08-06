@@ -5,7 +5,6 @@ namespace App\Domain\Attachment\Command;
 use App\Domain\Attachment\Event\PreRemoveAttachmentEvent;
 use App\Entity\AppointmentAttachment;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class DeleteAppointmentAttachmentCommand implements AttachmentCommandInterface

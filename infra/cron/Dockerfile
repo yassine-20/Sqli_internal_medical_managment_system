@@ -13,7 +13,7 @@ RUN apt-get update && \
 
 RUN apt-get update && \
     apt-get install -y util-linux \
-    supervisor  \
+    supervisor \
     vim \
     procps
 
@@ -23,15 +23,15 @@ RUN mkdir -p /usr/src/php/ext/apcu && \
     docker-php-ext-install apcu
 
 COPY infra/cron/supervisord.conf /etc/supervisord.conf
-
 COPY infra/cron/supervisord-once.conf /etc/supervisor/conf.d/
 
 WORKDIR /var/www/html
 
 COPY infra/cron/crontab.txt /etc/cron.d/symfony-cron
+COPY infra/cron/archive_logs.sh /usr/local/bin/archive_logs.sh
 
-RUN chmod 644 /etc/cron.d/symfony-cron 
-
-RUN touch /var/log/cron.log
+RUN chmod 644 /etc/cron.d/symfony-cron && \
+    chmod +x /usr/local/bin/archive_logs.sh && \
+    touch /var/log/archive_cron.log /var/log/cron.log
 
 CMD ["supervisord", "-c", "/etc/supervisord.conf"]

@@ -6,4 +6,5 @@ PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
 * * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart reminder_day_3
 * * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart reminder_day_7
 * * * * * root /usr/bin/supervisorctl -s unix:///var/run/supervisor.sock restart RH_list
+0 0 * * * root /usr/local/bin/archive_logs.sh
 
