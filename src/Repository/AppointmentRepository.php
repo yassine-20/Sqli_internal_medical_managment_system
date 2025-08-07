@@ -24,7 +24,9 @@ class AppointmentRepository extends ServiceEntityRepository
     public function findAllOrderedByDate(): array
     {
         return $this->createQueryBuilder('a')
-            ->orderBy('a.visitDateTime', 'ASC')
+            ->leftJoin('a.timeSlot', 'ts')
+            ->orderBy('ts.day', 'ASC')
+            ->addOrderBy('ts.startTime', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -38,23 +40,6 @@ class AppointmentRepository extends ServiceEntityRepository
             ->orderBy('a.id', 'DESC')
             ->getQuery()
             ->getResult();
-    }
-
-    public function hasConflictOnDate(\DateTimeInterface $date, string $doctorCn, ?string $collaboratorCn = null): bool
-    {
-        $qb = $this->createQueryBuilder('a');
-
-        $qb->where('a.visitDate = :date')
-            ->andWhere('a.doctor = :doctor')
-            ->setParameter('date', $date)
-            ->setParameter('doctor', $doctorCn);
-
-        if ($collaboratorCn) {
-            $qb->orWhere('a.visitDate = :date AND a.collaboratorCn = :collaborator')
-                ->setParameter('collaborator', $collaboratorCn);
-        }
-
-        return (bool) $qb->getQuery()->getOneOrNullResult();
     }
 
     //    /**
@@ -79,25 +64,32 @@ class AppointmentRepository extends ServiceEntityRepository
      */
     public function findCurrentWeekAppointments(): array
     {
-        $startOfWeek = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
-        $endOfWeek = (new \DateTimeImmutable('sunday this week'))->setTime(23, 59, 59);
+        $start = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
+        $end = (new \DateTimeImmutable('sunday this week'))->setTime(23, 59, 59);
 
         return $this->createQueryBuilder('a')
-            ->where('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $startOfWeek)
-            ->setParameter('end', $endOfWeek)
-            ->orderBy('a.visitDate', 'ASC')
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day BETWEEN :start AND :end')
+            ->setParameter('start', $start->format('Y-m-d'))
+            ->setParameter('end', $end->format('Y-m-d'))
+            ->orderBy('ts.day', 'ASC')
+            ->addOrderBy('ts.startTime', 'ASC')
             ->getQuery()
             ->getResult();
     }
 
     public function findPastAppointmentsByCollaborator(string $userIdentifier): array
     {
+        $now = new \DateTimeImmutable();
+
         return $this->createQueryBuilder('a')
+            ->leftJoin('a.timeSlot', 'ts')
             ->where('a.collaboratorCn = :collaborator')
-            ->andWhere('a.visitDate < CURRENT_TIMESTAMP()')
-            ->orderBy('a.visitDate', 'DESC')
+            ->andWhere('ts.day < :today')
             ->setParameter('collaborator', $userIdentifier)
+            ->setParameter('today', $now->format('Y-m-d'))
+            ->orderBy('ts.day', 'DESC')
+            ->addOrderBy('ts.startTime', 'DESC')
             ->getQuery()
             ->getResult();
     }
@@ -107,14 +99,14 @@ class AppointmentRepository extends ServiceEntityRepository
      */
     public function findByDate(\DateTimeInterface $date): array
     {
-        $start = (clone $date instanceof \DateTime ? $date : new \DateTime($date->format('c')))
-            ->setTime(0, 0, 0);
-        $end = (clone $start)->setTime(23, 59, 59);
+        $start = (clone $date)->setTime(0, 0);
+        $end = (clone $date)->setTime(23, 59, 59);
 
         return $this->createQueryBuilder('a')
-            ->andWhere('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $start)
-            ->setParameter('end', $end)
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day BETWEEN :start AND :end')
+            ->setParameter('start', $start->format('Y-m-d'))
+            ->setParameter('end', $end->format('Y-m-d'))
             ->getQuery()
             ->getResult();
     }
@@ -125,12 +117,15 @@ class AppointmentRepository extends ServiceEntityRepository
     public function findByExactTimestamp(\DateTimeInterface $timestamp): array
     {
         $baseTime = \DateTimeImmutable::createFromInterface($timestamp);
-
-        $start = $baseTime->sub(new \DateInterval('PT5M'));
-        $end = $baseTime->add(new \DateInterval('PT5M'));
+        $date = $baseTime->format('Y-m-d');
+        $start = $baseTime->sub(new \DateInterval('PT5M'))->format('H:i:s');
+        $end = $baseTime->add(new \DateInterval('PT5M'))->format('H:i:s');
 
         return $this->createQueryBuilder('a')
-            ->andWhere('a.visitDate BETWEEN :start AND :end')
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day = :day')
+            ->andWhere('ts.startTime BETWEEN :start AND :end')
+            ->setParameter('day', $date)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
             ->getQuery()
@@ -141,15 +136,16 @@ class AppointmentRepository extends ServiceEntityRepository
     */
     public function findTodayAppointmentsCount(): int
     {
-        $today = new \DateTime('today');
-        $tomorrow = new \DateTime('tomorrow');
+        $today = new \DateTimeImmutable('today');
+        $tomorrow = new \DateTimeImmutable('tomorrow');
 
         return $this->createQueryBuilder('a')
             ->select('COUNT(a.id)')
-            ->where('a.visitDate >= :today')
-            ->andWhere('a.visitDate < :tomorrow')
-            ->setParameter('today', $today)
-            ->setParameter('tomorrow', $tomorrow)
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day >= :today')
+            ->andWhere('ts.day < :tomorrow')
+            ->setParameter('today', $today->format('Y-m-d'))
+            ->setParameter('tomorrow', $tomorrow->format('Y-m-d'))
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -159,15 +155,17 @@ class AppointmentRepository extends ServiceEntityRepository
      */
     public function findCurrentAppointment(): ?Appointment
     {
-        $now = new \DateTime();
-        $oneHourLater = (new \DateTime())->add(new \DateInterval('PT1H'));
+        $now = new \DateTimeImmutable();
+        $today = $now->format('Y-m-d');
+        $currentTime = $now->format('H:i:s');
 
         return $this->createQueryBuilder('a')
-            ->where('a.visitDate <= :now')
-            ->andWhere('a.visitDate >= :oneHourAgo')
-            ->setParameter('now', $oneHourLater)
-            ->setParameter('oneHourAgo', $now->sub(new \DateInterval('PT1H')))
-            ->orderBy('a.visitDate', 'DESC')
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day = :today')
+            ->andWhere(':now BETWEEN ts.startTime AND ts.endTime')
+            ->setParameter('today', $today)
+            ->setParameter('now', $currentTime)
+            ->orderBy('ts.startTime', 'ASC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -178,14 +176,16 @@ class AppointmentRepository extends ServiceEntityRepository
      */
     public function findUpcomingAppointmentsCount(): int
     {
-        $now = new \DateTime();
-        $nextWeek = (new \DateTime())->add(new \DateInterval('P7D'));
+        $now = new \DateTimeImmutable();
+        $today = $now->format('Y-m-d');
+        $nextWeek = $now->add(new \DateInterval('P7D'))->format('Y-m-d');
 
         return $this->createQueryBuilder('a')
             ->select('COUNT(a.id)')
-            ->where('a.visitDate > :now')
-            ->andWhere('a.visitDate <= :nextWeek')
-            ->setParameter('now', $now)
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day > :today')
+            ->andWhere('ts.day <= :nextWeek')
+            ->setParameter('today', $today)
             ->setParameter('nextWeek', $nextWeek)
             ->getQuery()
             ->getSingleScalarResult();
@@ -197,26 +197,27 @@ class AppointmentRepository extends ServiceEntityRepository
     public function findByDoctorAndDateRange(string $doctorCn, \DateTimeInterface $start, \DateTimeInterface $end): array
     {
         return $this->createQueryBuilder('a')
-        ->andWhere('a.doctor = :doctor')
-        ->andWhere('a.visitDate BETWEEN :start AND :end')
-        ->setParameter('doctor', $doctorCn)
-        ->setParameter('start', $start)
-        ->setParameter('end', $end)
-        ->orderBy('a.visitDate', 'ASC')
-        ->getQuery()
-        ->getResult();
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('a.doctor = :doctor')
+            ->andWhere('ts.day BETWEEN :start AND :end')
+            ->setParameter('doctor', $doctorCn)
+            ->setParameter('start', $start->format('Y-m-d'))
+            ->setParameter('end', $end->format('Y-m-d'))
+            ->orderBy('ts.day', 'ASC')
+            ->addOrderBy('ts.startTime', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function findByScheduledAt(\DateTimeInterface $date): array
     {
-        $start = (clone $date instanceof \DateTime ? $date : new \DateTime($date->format('c')))
-            ->setTime(0, 0, 0);
-        $end = (clone $start)->setTime(23, 59, 59);
+        $day = $date->format('Y-m-d');
 
         return $this->createQueryBuilder('a')
-            ->andWhere('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $start)
-            ->setParameter('end', $end)
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day = :day')
+            ->setParameter('day', $day)
+            ->orderBy('ts.startTime', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -224,11 +225,13 @@ class AppointmentRepository extends ServiceEntityRepository
     public function findConfirmedBetween(\DateTimeInterface $start, \DateTimeInterface $end): array
     {
         return $this->createQueryBuilder('a')
+            ->leftJoin('a.timeSlot', 'ts')
             ->andWhere('a.confirmed = true')
-            ->andWhere('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $start)
-            ->setParameter('end', $end)
-            ->orderBy('a.visitDate', 'ASC')
+            ->andWhere('ts.day BETWEEN :start AND :end')
+            ->setParameter('start', $start->format('Y-m-d'))
+            ->setParameter('end', $end->format('Y-m-d'))
+            ->orderBy('ts.day', 'ASC')
+            ->addOrderBy('ts.startTime', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -241,26 +244,54 @@ class AppointmentRepository extends ServiceEntityRepository
         ?string $type = null,
     ): array {
         $qb = $this->createQueryBuilder('a')
-            ->andWhere('a.visitDate BETWEEN :start AND :end')
-            ->setParameter('start', $start->format('y-m-d'))
-            ->setParameter('end', $end->format('y-m-d'));
+            ->leftJoin('a.timeSlot', 'ts')
+            ->where('ts.day BETWEEN :start AND :end')
+            ->setParameter('start', $start->format('Y-m-d'))
+            ->setParameter('end', $end->format('Y-m-d'));
 
-        if (false === empty($collaborator)) {
+        if (!empty($collaborator)) {
             $qb->andWhere('LOWER(a.collaboratorCn) = :collaborator')
-                ->setParameter('collaborator', \strtolower($collaborator));
+                ->setParameter('collaborator', strtolower($collaborator));
         }
 
-        if (false === empty($doctor)) {
+        if (!empty($doctor)) {
             $qb->andWhere('LOWER(a.doctor) = :doctor')
-                ->setParameter('doctor', \strtolower($doctor));
+                ->setParameter('doctor', strtolower($doctor));
         }
 
-        if (false === empty($type)) {
+        if (!empty($type)) {
             $qb->andWhere('a.visitType = :type')
                 ->setParameter('type', $type);
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb
+            ->orderBy('ts.day', 'ASC')
+            ->addOrderBy('ts.startTime', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function hasConflictOnTimeSlot(
+        int $timeSlotId,
+        ?string $doctorCn,
+        ?string $collaboratorCn,
+    ): bool {
+        $qb = $this->createQueryBuilder('a')
+            ->join('a.timeSlot', 't')
+            ->where('t.id = :timeSlotId')
+            ->setParameter('timeSlotId', $timeSlotId);
+
+        if ($doctorCn) {
+            $qb->andWhere('a.doctor = :doctor')
+                ->setParameter('doctor', $doctorCn);
+        }
+
+        if ($collaboratorCn) {
+            $qb->andWhere('a.collaboratorCn = :collaborator')
+                ->setParameter('collaborator', $collaboratorCn);
+        }
+
+        return (bool) $qb->getQuery()->getOneOrNullResult();
     }
 
     public function getConfirmedAppointments(): array

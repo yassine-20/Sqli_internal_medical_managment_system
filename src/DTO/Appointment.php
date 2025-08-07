@@ -41,4 +41,10 @@ class Appointment
 
     #[Assert\Type('string')]
     public ?string $modificationReason = null;
+
+    public ?int $timeSlotId = null;
+
+    public ?\DateTimeInterface $startTime = null;
+
+    public ?\DateTimeInterface $endTime = null;
 }
