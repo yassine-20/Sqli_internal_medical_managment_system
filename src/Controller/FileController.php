@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\AppointmentAttachment;
+use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -15,9 +17,19 @@ final class FileController extends AbstractController
     public function view(
         string $filename,
         #[Autowire(service: 'default.storage')] FilesystemOperator $storage,
+        EntityManagerInterface $em
     ): Response {
+        // Vérifie que le fichier est bien enregistré en base
+        $attachment = $em->getRepository(AppointmentAttachment::class)
+                         ->findOneBy(['filename' => $filename]);
+
+        if (!$attachment) {
+            throw $this->createNotFoundException('Fichier non reconnu.');
+        }
+
+        // Vérifie que le fichier est bien présent dans le stockage
         if (!$storage->fileExists($filename)) {
-            throw $this->createNotFoundException('Fichier non trouvé.');
+            throw $this->createNotFoundException('Fichier non trouvé sur le disque.');
         }
 
         $stream = $storage->readStream($filename);
@@ -34,6 +46,8 @@ final class FileController extends AbstractController
             'png' => 'image/png',
             'jpg', 'jpeg' => 'image/jpeg',
             'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             default => 'application/octet-stream',
         };
     }

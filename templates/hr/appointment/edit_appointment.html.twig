@@ -2,91 +2,93 @@
 
 {% block title %}Gestion RH - Modifier un rendez-vous{% endblock %}
 {% set appointment = form.vars.value %}
+
 {% block content %}
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">
-                        <i class="fa-regular fa-calendar-check"></i> Mettre à jour la visite médicale
-                    </h1>
-                </div>
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0 text-dark">
+                    <i class="fa-regular fa-calendar-check"></i> Mettre à jour la visite médicale
+                </h1>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <section class="content">
-        <div class="container-fluid">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="fa-solid fa-calendar-check"></i>
-                        Informations générales:
-                    </h3>
-                </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Collaborateur :</dt>
-                        <dd class="col-sm-8">{{ appointment.collaborator.displayName | upper }}</dd>
-                        <dt class="col-sm-4">Médecin :</dt>
-                        <dd class="col-sm-8">{{ appointment.doctor.displayName | upper }}</dd>
-                        <dt class="col-sm-4">Date de visite :</dt>
-                        <dd class="col-sm-8">{{ appointment.visitDate | date('d/m/Y') }}</dd>
-                        <dt class="col-sm-4">Type de visite :</dt>
-                        <dd class="col-sm-8">{{ appointment.visitType }}</dd>
-                    </dl>
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    Informations générales:
+                </h3>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Collaborateur :</dt>
+                    <dd class="col-sm-8">{{ appointment.collaborator.displayName | upper }}</dd>
+                    <dt class="col-sm-4">Médecin :</dt>
+                    <dd class="col-sm-8">{{ appointment.doctor.displayName | upper }}</dd>
+                    <dt class="col-sm-4">Date de visite :</dt>
+                    <dd class="col-sm-8">{{ appointment.visitDate | date('d/m/Y') }}</dd>
+                    <dt class="col-sm-4">Type de visite :</dt>
+                    <dd class="col-sm-8">{{ appointment.visitType }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        {{ form_start(form, {'attr': {'id': 'appointmentForm'}}) }}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-edit mr-2"></i> Modifier le rendez-vous
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    {{ form_label(form.modificationReason) }}
+                    {{ form_widget(form.modificationReason, {'attr': {'class': 'form-control'}}) }}
                 </div>
             </div>
-            {{ form_start(form, {'attr': {'id': 'appointmentForm'}}) }}
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="fas fa-edit mr-2"></i> Modifier le rendez-vous
-                    </h3>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        {{ form_label(form.modificationReason) }}
-                        {{ form_widget(form.modificationReason, {'attr': {'class': 'form-control'}}) }}
+            <div class="card-footer">
+                <button type="submit" class="btn text-white px-4 shadow-sm btn-success">
+                    <i class="fas fa-save mr-1"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+        {{ form_end(form) }}
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-paperclip mr-1"></i> Ajouter une pièce jointe
+                </h3>
+            </div>
+            {{ form_start(attachmentForm) }}
+            <div class="card-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        {{ form_row(attachmentForm.title, {attr: {class: 'form-control'}}) }}
                     </div>
-                </div>
-                <div class="card-footer">
-                    <button type="submit" class="btn text-white px-4 shadow-sm btn-success">
-                        <i class="fas fa-save mr-1"></i> Enregistrer
-                    </button>
+                    <div class="form-group col-md-6">
+                        {{ form_row(attachmentForm.file, {attr: {class: 'form-control-file'}}) }}
+                    </div>
                 </div>
             </div>
-            {{ form_end(form) }}
+            <div class="card-footer">
+                <button type="submit" class="btn text-white px-4 shadow-sm btn-success">
+                    <i class="fas fa-plus"></i> Ajouter
+                </button>
+            </div>
+            {{ form_end(attachmentForm) }}
 
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="fas fa-paperclip mr-1"></i> Ajouter une pièce jointe
-                    </h3>
-                </div>
-                {{ form_start(attachmentForm) }}
-                <div class="card-body">
-                    <div class="row">
-                        <div class="form-group col-md-6">
-                            {{ form_row(attachmentForm.title, {attr: {class: 'form-control'}}) }}
-                        </div>
-                        <div class="form-group col-md-6">
-                            {{ form_row(attachmentForm.file, {attr: {class: 'form-control-file'}}) }}
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <button type="submit" class="btn text-white px-4 shadow-sm btn-success">
-                        <i class="fas fa-plus"></i> Ajouter
-                    </button>
-                </div>
-                {{ form_end(attachmentForm) }}
-
-                {# Liste des pièces jointes existantes #}
-                {% if attachments is not empty %}
-                    <div class="p-3">
-                        <table class="table table-bordered table-hover text-center align-middle shadow-sm">
-                            <thead class="thead-light">
+            {# Liste des pièces jointes existantes #}
+            {% if attachments is not empty %}
+                <div class="p-3">
+                    <table class="table table-bordered table-hover text-center align-middle shadow-sm">
+                        <thead class="thead-light">
                             <tr>
                                 <th>Nom de la pièce jointe</th>
                                 <th>Nom du fichier</th>
@@ -95,8 +97,8 @@
                                 <th>Modifier</th>
                                 <th>Supprimer</th>
                             </tr>
-                            </thead>
-                            <tbody>
+                        </thead>
+                        <tbody>
                             {% for attachment in attachments %}
                                 {% set ext = attachment.originalName|split('.')|last|lower %}
                                 <tr>
@@ -114,7 +116,7 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{{ asset('uploads/appointments/' ~ attachment.filename) }}"
+                                        <a href="{{ path('view_attachment', { filename: attachment.filename }) }}"
                                            target="_blank"
                                            class="btn btn-sm text-white shadow-sm"
                                            style="background-color:#000080;border-color:#000080;">
@@ -138,10 +140,12 @@
                                         </form>
                                     </td>
                                     <td>
-                                        <form method="post" action="{{ path('app.appointment.delete_attachment', {
-                                           appointment: appointmentId,
-                                           attachment: attachment.id
-                                        }) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette pièce jointe ?');">
+                                        <form method="post"
+                                              action="{{ path('app.appointment.delete_attachment', {
+                                                  appointment: appointmentId,
+                                                  attachment: attachment.id
+                                              }) }}"
+                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette pièce jointe ?');">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_attachment_' ~ attachment.id) }}">
                                             <button class="btn btn-sm btn-danger shadow-sm" type="submit">
                                                 <i class="fas fa-trash-alt"></i> Supprimer
@@ -150,13 +154,13 @@
                                     </td>
                                 </tr>
                             {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% endif %}
-            </div>
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
         </div>
-    </section>
+    </div>
+</section>
 {% endblock %}
 
 {% block costum_javascripts %}
@@ -169,4 +173,4 @@
             }
         });
     </script>
-{% endblock costum_javascripts %}
+{% endblock %}
