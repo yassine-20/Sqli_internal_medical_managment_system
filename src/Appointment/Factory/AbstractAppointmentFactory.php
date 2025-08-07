@@ -12,7 +12,7 @@ use App\DTO\Appointment as AppointmentDTO;
 use App\Entity\TimeSlot;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-abstract class AbstractAppointementFactory
+abstract class AbstractAppointmentFactory
 {
     public function __construct(
         #[Autowire(service: AddAppointmentCommand::class)] private AppointmentCommandInterface $command,
@@ -20,11 +20,11 @@ abstract class AbstractAppointementFactory
     ) {
     }
 
-    abstract public function createAppoinmentFromTimeSlot(TimeSlot $timeSlot): AppointmentDTO;
+    abstract public function createAppointmentFromTimeSlot(TimeSlot $timeSlot): AppointmentDTO;
 
     public function save(TimeSlot $timeSlot): void
     {
-        $output = $this->createAppoinmentFromTimeSlot($timeSlot);
+        $output = $this->createAppointmentFromTimeSlot($timeSlot);
 
         $this->handler->handle($this->command, $output);
     }

@@ -12,11 +12,9 @@ class Invitation
     #[Map(if: false)]
     public ?string $confirmationUrl = null;
 
-    #[Map(if: false)]
-    public ?SelectedTimeSlot $selectedTimeSlot = null;
-
     public function __construct(
         #[Map(if: false)]
+        #[Map(source: 'id')]
         public ?int $identifier = null,
         #[Map(source: 'collaborator', transform: AppointmentToDtoMapper::class)]
         public User $collaborator,

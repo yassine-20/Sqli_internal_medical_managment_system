@@ -105,7 +105,7 @@ final class InvitationController extends AbstractController
     ): Response {
         $invitations = $handler->handle(new GetFullyPendingInvitationsQuery());
 
-        return $this->render('invitation/list.html.twig', [
+        return $this->render('invitation/partially_confirmed.list.html.twig', [
             'invitations' => $invitations,
         ]);
     }
@@ -117,7 +117,7 @@ final class InvitationController extends AbstractController
     ): Response {
         $invitations = $handler->handle(new GetConfirmedByCollaboratorOnlyQuery());
 
-        return $this->render('invitation/list.html.twig', [
+        return $this->render('invitation/partially_confirmed.list.html.twig', [
             'invitations' => $invitations,
         ]);
     }
@@ -127,6 +127,7 @@ final class InvitationController extends AbstractController
         #[Autowire(service: GetConfirmedByBothInvitationsQueryHandler::class)]
         InvitationCollectionQueryHandlerInterface $handler,
     ): Response {
+        // returns the appointments ** invitations ** confirmed by both collaborator and doctor.
         $invitations = $handler->handle(new GetConfirmedByBothInvitationsQuery());
 
         return $this->render('invitation/list.html.twig', [

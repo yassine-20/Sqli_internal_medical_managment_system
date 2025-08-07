@@ -262,4 +262,17 @@ class AppointmentRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    public function getConfirmedAppointments(): array
+    {
+        return $this->createQueryBuilder('a')
+            ->join('a.timeSlot', 'ts')
+            ->where('a.confirmedByDoctor = true')
+            ->andWhere('a.confirmedByCollaborator = true')
+            ->join('ts.invitation', 'i')
+            ->where('i.confirmedByDoctor = true')
+            ->andWhere('i.confirmedByCollaborator = true')
+            ->getQuery()
+            ->getResult();
+    }
 }
