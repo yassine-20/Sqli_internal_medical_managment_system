@@ -46,6 +46,10 @@
                                    href="{{ path('app.appointment.show', {appointment: invitation.identifier}) }}">
                                     <i class="fa-regular fa-eye"></i> Voir le rendez-vous
                                 </a>
+                                <a class="btn btn-outline-warning btn-sm d-inline-flex align-items-center justify-content-center px-3 py-2" title="Envoyer un rappel"
+                                   href="{{ path('app.invitation.reminder', {id: invitation.id}) }}">
+                                    <i class="fa-solid fa-bell"></i>
+                                </a>
                             </td>
                         </tr>
                     {% else %}
