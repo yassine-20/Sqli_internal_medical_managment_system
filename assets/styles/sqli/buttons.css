@@ -69,3 +69,12 @@
     border-color: var(--sqli-light-green);
     box-shadow: none;
 }
+
+.btn-outline-warning {
+    color: var(--sqli-orange);
+    border-color: var(--sqli-orange);
+}
+
+.btn-outline-warning:hover {
+    color: var(--sqli-text-light-color);
+}

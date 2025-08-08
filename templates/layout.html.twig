@@ -173,8 +173,8 @@
                         </li>
 
                         {# Appointments #}
-                        <li class="nav-item {{ app.request.get('_route') starts with 'appointment' or app.request.get('_route') starts with 'app_calendar' ? 'menu-open' : '' }}">
-                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'appointment' or app.request.get('_route') starts with 'app_calendar' ? 'active' : '' }}">
+                        <li class="nav-item {{ app.request.get('_route') starts with 'appointment' ? 'menu-open' : '' }}">
+                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'appointment' ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-calendar-check"></i>
                                 <p>
                                     Appointments
@@ -212,19 +212,19 @@
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
                                     <a href="{{ path('app.invitation.confirmed_by_collaborator') }}" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
+                                        <i class="fa-solid fa-chevron-right nav-icon"></i>
                                         <p>Validées par le collab</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="{{ path('app.invitation.pending') }}" class="nav-link">
-                                        <i class="far fa-circle nav-icon "></i>
+                                        <i class="fa-solid fa-chevron-right nav-icon"></i>
                                         <p>En attente de validation</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="{{ path('app.invitation.confirmed_by_both') }}" class="nav-link">
-                                        <i class="far fa-circle nav-icon"></i>
+                                        <i class="fa-solid fa-chevron-right nav-icon"></i>
                                         <p>Confirmées</p>
                                     </a>
                                 </li>
@@ -235,11 +235,7 @@
                         {# Calendar #}
                         <li class="nav-item">
                             <a href="{{ path('app_calendar') }}" class="nav-link {{ app.request.get('_route') == 'app_calendar' ? 'active' : '' }}">
-                                {% if app.request.get('_route') == 'app_calendar' %}
-                                    <i class="fa-solid fa-arrow-right  nav-icon"></i>
-                                {% else  %}
-                                    <i class="fa-regular fa-calendar nav-icon"></i>
-                                {% endif %}
+                                <i class="fa-regular fa-calendar nav-icon"></i>
                                 <p>Calendar</p>
                             </a>
                         </li>
