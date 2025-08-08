@@ -58,6 +58,10 @@
                                         <i class="fas fa-pencil-alt"></i>
                                     </a>
                                 {% endif %}
+                                <a class="btn btn-outline-warning btn-sm " title="Envoyer un rappel"
+                                   href="{{ path('app.invitation.reminder', {id: invitation.identifier}) }}">
+                                    <i class="fa-solid fa-bell"></i>
+                                </a>
                             </td>
                         </tr>
                     {% else %}
