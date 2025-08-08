@@ -17,7 +17,7 @@ class InvitationController extends AbstractController
         Request $request,
         CreateInvitationCommand $invitationCommand,
         InvitationCommandHandlerInterface $handler,
-        //       #[Autowire(CreateInvitationCommand::class)] InvitationCommadInterface $invitationCommand, TODO: replace with these
+        //       #[Autowire(CreateInvitationCommand::class)] InvitationCommandInterface $invitationCommand, TODO: replace with these
         //       #[Autowire(DefaultInvitationCommandHandler::class)] InvitationCommandHandlerInterface $handler,
         TimeSlotRepository $timeSlotRepository,
     ): JsonResponse {

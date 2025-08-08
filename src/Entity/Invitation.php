@@ -230,4 +230,12 @@ class Invitation
     {
         return true === $this->isConfirmedByCollaborator() && true === $this->isDoctorConfirmed();
     }
+
+    public function markAsFullyConfirmed(): static
+    {
+        $this->setConfirmedByDoctor(true)
+            ->setConfirmedByCollaborator(true);
+
+        return $this;
+    }
 }
