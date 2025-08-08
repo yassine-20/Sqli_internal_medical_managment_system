@@ -31,19 +31,23 @@
 		<title>Choisir votre créneau</title>
 	</head>
 	<body>
-		<div class="container">
-			<h2>Bonjour
-				{{ displayName }},</h2>
-			<p>
-				Veuillez copier le lien ci-dessous dans votre navigateur pour choisir votre créneau de rendez-vous :<br>
-			</p>
-			<pre>
-                {{ pick_time_url }}
-            </pre>
-			<p>
-				Ce lien est personnel et expirera prochainement. Merci de l’utiliser dès que possible.
-			</p>
+	<div class="container">
+		<h2>Bonjour {{ displayName }},</h2>
+		<p>
+			Veuillez copier le lien ci-dessous dans votre navigateur pour choisir votre créneau de rendez-vous :
 		</p>
 
-		{% include 'emails/partials/email_footer.html.twig' %}</body>
-</html></div></body></html>
+		<pre>
+			<a href="{{ pick_time_url }}" style="color:#1a73e8; text-decoration:underline;">
+					{{ pick_time_url }}
+			</a>
+		</pre>
+
+		<p>
+			Ce lien est personnel et expirera prochainement. Merci de l’utiliser dès que possible.
+		</p>
+
+		{% include 'emails/partials/email_footer.html.twig' %}
+	</div>
+	</body>
+</html>
