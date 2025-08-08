@@ -130,23 +130,17 @@ final class InvitationController extends AbstractController
     }
 
     #[Route('/{id}/send-reminder', name: 'reminder')]
-    /*    #[IsGranted('ROLE_HR')] */
+    #[IsGranted(attribute: 'CAN_EDIT_INVITATION', subject: 'invitation')]
     public function sendReminder(
         Invitation $invitation,
         Reminder $reminder,
         ObjectMapperInterface $mapper,
     ): Response {
-        if (!$invitation->isEditable()) {
-            $this->addFlash('error', 'Impossible d\'envoyer un rappel : invitation non modifiable.');
-
-            return $this->redirectToRoute('app.invitation.list');
-        }
-
         $invitationDto = $mapper->map($invitation);
         $reminder->remind($invitationDto);
 
         $this->addFlash('success', 'Rappel envoyé avec succès.');
 
-        return $this->redirectToRoute('app.invitation.list');
+        return $this->redirectToRoute('app.home');
     }
 }
