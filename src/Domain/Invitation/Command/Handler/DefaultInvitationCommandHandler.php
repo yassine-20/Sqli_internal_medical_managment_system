@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Invitation\Command\Handler;
 
-use App\Domain\Invitation\Command\InvitationCommadInterface;
+use App\Domain\Invitation\Command\InvitationCommandInterface;
 use App\Domain\Invitation\Event\InvitationCreatedEvent;
 use App\DTO\Invitation as InvitationDTO;
 use App\Entity\Invitation as InvitationEntity;
@@ -21,7 +21,7 @@ class DefaultInvitationCommandHandler implements InvitationCommandHandlerInterfa
     ) {
     }
 
-    public function handle(InvitationCommadInterface $command, InvitationEntity $invitation): void
+    public function handle(InvitationCommandInterface $command, InvitationEntity $invitation): void
     {
         $command->execute($invitation);
 
