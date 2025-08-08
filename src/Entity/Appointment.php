@@ -6,6 +6,8 @@ use App\DTO\Appointment as AppointmentDto;
 use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Mapper\FromVisitTypeEnumTransformer;
+use App\Mapper\Transform\EndTimeTransformer;
+use App\Mapper\Transform\StartTimeTransformer;
 use App\Repository\AppointmentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -34,12 +36,8 @@ class Appointment
     #[Map(target: 'visitType', transform: FromVisitTypeEnumTransformer::class)]
     private ?VisitType $visitType = null;
 
-    #[ORM\Column]
-    #[Map(target: 'visitDate')]
-    private ?\DateTime $visitDate = null;
-
     #[ORM\Column(type: 'boolean', options: ['default' => false], nullable: true)]
-    //    #[Map(if: false)]
+
     private ?bool $confirmed = false;
 
     #[ORM\OneToOne(mappedBy: 'appointment', targetEntity: Report::class, cascade: ['persist', 'remove'])]
@@ -51,7 +49,10 @@ class Appointment
     #[ORM\Column(type: 'boolean', nullable: true)]
     private ?bool $isPresent = true;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: TimeSlot::class)]
+    #[ORM\JoinColumn(name: 'time_slot_id', referencedColumnName: 'id')]
+    #[Map(target: 'startTime', transform: StartTimeTransformer::class)]
+    #[Map(target: 'endTime', transform: EndTimeTransformer::class)]
     private ?TimeSlot $timeSlot = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
@@ -99,6 +100,18 @@ class Appointment
         return $this;
     }
 
+    public function getTimeSlot(): ?TimeSlot
+    {
+        return $this->timeSlot;
+    }
+
+    public function setTimeSlot(?TimeSlot $timeSlot): self
+    {
+        $this->timeSlot = $timeSlot;
+
+        return $this;
+    }
+
     public function getVisitType(): ?VisitType
     {
         return $this->visitType;
@@ -111,18 +124,6 @@ class Appointment
         return $this;
     }
 
-    public function getVisitDate(): ?\DateTime
-    {
-        return $this->visitDate;
-    }
-
-    public function setVisitDate(\DateTime $visitDate): static
-    {
-        $this->visitDate = $visitDate;
-
-        return $this;
-    }
-
     public function isConfirmed(): bool
     {
         return $this->confirmed;
@@ -131,18 +132,6 @@ class Appointment
     public function setConfirmed(bool $confirmed): static
     {
         $this->confirmed = $confirmed;
-
-        return $this;
-    }
-
-    public function getTimeSlot(): ?TimeSlot
-    {
-        return $this->timeSlot;
-    }
-
-    public function setTimeSlot(?TimeSlot $timeSlot): static
-    {
-        $this->timeSlot = $timeSlot;
 
         return $this;
     }
