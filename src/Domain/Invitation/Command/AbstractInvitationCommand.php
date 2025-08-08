@@ -6,7 +6,7 @@ namespace App\Domain\Invitation\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 
-abstract class AbstractInvitationCommand implements InvitationCommadInterface
+abstract class AbstractInvitationCommand implements InvitationCommandInterface
 {
     public function __construct(protected EntityManagerInterface $entityManager)
     {

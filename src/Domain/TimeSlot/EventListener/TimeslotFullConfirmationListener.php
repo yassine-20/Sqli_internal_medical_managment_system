@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\TimeSlot\EventListener;
 
 use App\Appointment\Factory\DefaultFromInvitationToAppointmentFactory;
+use App\Domain\Invitation\Command\Handler\DefaultInvitationCommandHandler;
+use App\Domain\Invitation\Command\Handler\InvitationCommandHandlerInterface;
+use App\Domain\Invitation\Command\MarkAsConfirmedInvitationCommand;
 use App\Domain\TimeSlot\Event\TimeSlotFullyConfirmedEvent;
 use App\DTO\ConfirmedTimeSlot;
 use App\DTO\Invitation as InvitationDTO;
@@ -22,6 +25,9 @@ class TimeslotFullConfirmationListener
         #[Autowire(param: 'app.hr.recipients')] private array $destinations,
         private ObjectMapperInterface $objectMapper,
         private DefaultFromInvitationToAppointmentFactory $factory,
+        #[Autowire(service: DefaultInvitationCommandHandler::class)]
+        private InvitationCommandHandlerInterface $handler,
+        private MarkAsConfirmedInvitationCommand $command,
     ) {
     }
 
@@ -82,5 +88,16 @@ class TimeslotFullConfirmationListener
         $invitation = $event->getInvitation();
 
         $timeslotsToClear = $invitation->getTimeSlots()->filter(fn (TimeSlot $item) => !(true === $item->isConfirmedByDoctor() && true === $item->isConfirmedByCollaborator()));
+    }
+
+    #[AsEventListener(priority: 75, event: 'app.event.timeslot_full_confirmation')]
+    public function markInvitationAsFullyConfirmed(TimeSlotFullyConfirmedEvent $event): void
+    {
+        $timeslot = $event->getTimeSlot();
+
+        if (true === $timeslot->isConfirmedByCollaborator() && true === $timeslot->isConfirmedByDoctor()) {
+            $invitation = $event->getInvitation();
+            $this->handler->handle($this->command, $invitation);
+        }
     }
 }

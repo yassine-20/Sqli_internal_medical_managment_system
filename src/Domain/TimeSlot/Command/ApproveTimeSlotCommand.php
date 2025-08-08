@@ -11,7 +11,7 @@ use App\Entity\TimeSlot;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
-class ApproveTimeSlotCommand implements ConfirmTimeSlotCommandInterface
+final readonly class ApproveTimeSlotCommand implements ConfirmTimeSlotCommandInterface
 {
     public function __construct(
         private EventDispatcherInterface $eventDispatcher,
@@ -39,10 +39,10 @@ class ApproveTimeSlotCommand implements ConfirmTimeSlotCommandInterface
         );
 
         if ($timeSlot->isConfirmedByDoctor() && $timeSlot->isConfirmedByCollaborator()) {
-            // TODO: dispatch Event here to notify that the timeslot is cnfirmed by the doctor and the collaborator
-            $timeSlotFullyConfifmedEvent = new TimeSlotFullyConfirmedEvent($timeSlot);
+            // TODO: dispatch Event here to notify that the timeslot is confirmed by the doctor and the collaborator
+            $timeSlotFullyConfirmedEvent = new TimeSlotFullyConfirmedEvent($timeSlot);
             $this->eventDispatcher->dispatch(
-                $timeSlotFullyConfifmedEvent,
+                $timeSlotFullyConfirmedEvent,
                 'app.event.timeslot_full_confirmation'
             );
         }

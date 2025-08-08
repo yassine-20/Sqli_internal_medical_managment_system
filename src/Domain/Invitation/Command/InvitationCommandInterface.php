@@ -6,7 +6,7 @@ namespace App\Domain\Invitation\Command;
 
 use App\Entity\Invitation;
 
-interface InvitationCommadInterface
+interface InvitationCommandInterface
 {
     public function execute(Invitation $invitation): void;
 }
