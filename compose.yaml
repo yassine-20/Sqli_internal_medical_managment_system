@@ -28,7 +28,8 @@ services:
             - ./infra/php/config/php.ini:/usr/local/etc/php/php.ini
             - ./infra/php/xdebug/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
             - ./fixtures/ldap:/var/www/html/fixtures/ldap
-            - ./var/log:/var/log
+            - ./var/log:/var/log                           # Logs de la semaine dans le projet
+            - /c/logs_archive:/mnt/logs_archive             # ✅ Archives compressées hors projet (Windows)
         depends_on:
             - database
         networks:
@@ -110,8 +111,9 @@ services:
         volumes:
             - .:/var/www/html
             - ./data/cron/log/supervisord:/var/log/supervisor/
-            - socket:/var/run/:delegated # <--- CHANGE THIS LINE
+            - socket:/var/run/:delegated
             - ./data/cron/logs:/var/log
+            - /c/logs_archive:/mnt/logs_archive    # ✅ Pour que cron voie les archives hors projet
         networks:
             - internal_network
         depends_on:
