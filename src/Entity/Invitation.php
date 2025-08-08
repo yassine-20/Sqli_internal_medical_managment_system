@@ -65,7 +65,13 @@ class Invitation
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     #[Map(if: false)]
-    private ?\DateTimeImmutable $lastReminderSentAt = null; // When the last reminder was sent
+    private ?\DateTimeImmutable $lastReminderSentAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $confirmedByCollaborator = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $confirmedByDoctor = null; // When the last reminder was sent
 
     public function __construct()
     {
@@ -172,33 +178,6 @@ class Invitation
         return $this->doctorConfirmedAt;
     }
 
-    public function isEditable(): bool
-    {
-        $now = new \DateTimeImmutable();
-
-        $notConfirmed = null === $this->collaboratorConfirmedAt || null === $this->doctorConfirmedAt;
-
-        $timeSlots = $this->getTimeSlots();
-        $hasFutureTimeSlot = false;
-
-        foreach ($timeSlots as $slot) {
-            $slotDate = $slot->getDay();
-            $slotStartTime = $slot->getStartTime();
-
-            if ($slotDate instanceof \DateTimeInterface && $slotStartTime instanceof \DateTimeInterface) {
-                $dateTimeString = $slotDate->format('Y-m-d').' '.$slotStartTime->format('H:i:s');
-                $slotDateTime = new \DateTimeImmutable($dateTimeString);
-
-                if ($slotDateTime > $now) {
-                    $hasFutureTimeSlot = true;
-                    break;
-                }
-            }
-        }
-
-        return $notConfirmed && $hasFutureTimeSlot;
-    }
-
     public function getLastReminderSentAt(): ?\DateTimeImmutable
     {
         return $this->lastReminderSentAt;
@@ -216,5 +195,39 @@ class Invitation
         return $this->timeSlots->filter(function (TimeSlot $timeSlot) {
             return $timeSlot->getDay() > new \DateTime();
         });
+    }
+
+    public function isConfirmedByCollaborator(): ?bool
+    {
+        return $this->confirmedByCollaborator;
+    }
+
+    public function setConfirmedByCollaborator(?bool $confirmedByCollaborator): static
+    {
+        $this->confirmedByCollaborator = $confirmedByCollaborator;
+
+        return $this;
+    }
+
+    public function isConfirmedByDoctor(): ?bool
+    {
+        return $this->confirmedByDoctor;
+    }
+
+    public function setConfirmedByDoctor(?bool $confirmedByDoctor): static
+    {
+        $this->confirmedByDoctor = $confirmedByDoctor;
+
+        return $this;
+    }
+
+    public function isPending(): bool
+    {
+        return null === $this->isConfirmedByCollaborator() && null === $this->isConfirmedByDoctor();
+    }
+
+    public function isConfirmed(): bool
+    {
+        return true === $this->isConfirmedByCollaborator() && true === $this->isDoctorConfirmed();
     }
 }

@@ -14,7 +14,7 @@ use App\Profile\Query\GetUserProfileQuery;
 use App\Profile\Query\Handler\ProfileQueryHandlerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-class DefaultFromInvitationToAppointmentFactory extends AbstractAppointementFactory
+class DefaultFromInvitationToAppointmentFactory extends AbstractAppointmentFactory
 {
     public function __construct(
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
@@ -24,7 +24,7 @@ class DefaultFromInvitationToAppointmentFactory extends AbstractAppointementFact
         parent::__construct($command, $handler);
     }
 
-    public function createAppoinmentFromTimeSlot(TimeSlot $timeSlot): AppointmentDTO
+    public function createAppointmentFromTimeSlot(TimeSlot $timeSlot): AppointmentDTO
     {
         $outputObject = new AppointmentDTO();
 

@@ -7,7 +7,7 @@ namespace App\DTO;
 use App\Entity\TimeSlot as TimeSlotEntity;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 
-#[Map(source: TimeSlotEntity::class)]
+#[Map(source: TimeSlotEntity::class, if: [self::class, 'isOnline'])]
 class ConfirmedTimeSlot
 {
     #[Map(source: 'day')]
@@ -19,6 +19,6 @@ class ConfirmedTimeSlot
     #[Map(source: 'endTime')]
     public \DateTime $toTime;
 
-    #[Map(source: 'invitation')]
+    #[Map(if: false)]
     public Invitation $invitation;
 }

@@ -1,0 +1,73 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Gestion RH - Liste des invitations envoyées{% endblock %}
+
+{% block content %}
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1><i class="fa-regular fa-envelope"></i> Invitations envoyées</h1>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Historique des invitations</h3>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table table-striped projects mb-0">
+                    <thead>
+                    <tr>
+                        <th style="width: 20%">Collaborateur</th>
+                        <th style="width: 20%">Médecin</th>
+                        <th style="width: 15%">Confirmations</th>
+                        <th style="width: 20%">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for invitation in invitations %}
+                        <tr>
+                            <td>{{ invitation.collaborator.displayName }}</td>
+                            <td>{{ invitation.doctor.displayName }}</td>
+                            <td>
+                                {% if invitation.confirmedByCollaborator is same as(true) %}
+                                    {% if invitation.confirmedByDoctor is null %}
+                                        <i class="fa-solid fa-hourglass-start"></i>   En attente de validation du medecin <br/>
+                                    {% endif %}
+                                    {% if invitation.confirmedByDoctor is same as(false) %}
+                                        <i class="fa-solid fa-ban"></i> Le medecin a refuse l'invitation <br/>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if invitation.confirmedByCollaborator is null and  invitation.confirmedByDoctor is null %}
+                                    <i class="fa-solid fa-hourglass-start"></i> en attente de validation de
+                                    <strong>{{ invitation.collaborator.displayName }}</strong> et <strong>
+                                    {{ invitation.doctor.displayName }}
+                                </strong>
+                                {% endif %}
+                            </td>
+                            <td class="project-actions">
+                                {% if is_granted(object: invitation, role: 'CAN_EDIT_INVITATION') %}
+                                    <a class="btn btn-outline-primary btn-sm" title="Modifier l'invitation"
+                                       href="{{ path('app.invitation.edit', {id: invitation.identifier}) }}">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">Aucune invitation trouvée.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}

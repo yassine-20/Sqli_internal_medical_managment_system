@@ -199,6 +199,38 @@
                             </ul>
                         </li>
 
+                        {# invitation #}
+
+                        <li class="nav-item {{ app.request.get('_route') starts with 'app.invitation' ? 'menu-open' : '' }}">
+                            <a href="#" class="nav-link {{ app.request.get('_route') starts with 'app.invitation' ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-envelope-open-text"></i>
+                                <p>
+                                    Invitations
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ path('app.invitation.confirmed_by_collaborator') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Validées par le collab</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ path('app.invitation.pending') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon "></i>
+                                        <p>En attente de validation</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ path('app.invitation.confirmed_by_both') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Confirmées</p>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
 
                         {# Calendar #}
                         <li class="nav-item">
@@ -230,9 +262,6 @@
                                 </a>
                             </li>
                         {% endif %}
-
-
-
                     </ul>
                 </nav>
             </div>
