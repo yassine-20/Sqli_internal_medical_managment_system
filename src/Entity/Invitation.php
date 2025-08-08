@@ -178,31 +178,6 @@ class Invitation
         return $this->doctorConfirmedAt;
     }
 
-    public function isEditable(): bool
-    {
-        $now = new \DateTimeImmutable();
-
-        $noOneConfirmed = null === $this->collaboratorConfirmedAt && null === $this->doctorConfirmedAt;
-
-        $timeSlots = $this->getTimeSlots();
-        $hasFutureTimeSlot = false;
-
-        foreach ($timeSlots as $slot) {
-            $slotDate = $slot->getDay();
-            $slotStartTime = $slot->getStartTime();
-
-            $dateTimeString = $slotDate->format('Y-m-d').' '.$slotStartTime->format('H:i:s');
-            $slotDateTime = new \DateTimeImmutable($dateTimeString);
-
-            if ($slotDateTime > $now) {
-                $hasFutureTimeSlot = true;
-                break;
-            }
-        }
-
-        return $noOneConfirmed && $hasFutureTimeSlot;
-    }
-
     public function getLastReminderSentAt(): ?\DateTimeImmutable
     {
         return $this->lastReminderSentAt;
@@ -244,5 +219,15 @@ class Invitation
         $this->confirmedByDoctor = $confirmedByDoctor;
 
         return $this;
+    }
+
+    public function isPending(): bool
+    {
+        return null === $this->isConfirmedByCollaborator() && null === $this->isConfirmedByDoctor();
+    }
+
+    public function isConfirmed(): bool
+    {
+        return true === $this->isConfirmedByCollaborator() && true === $this->isDoctorConfirmed();
     }
 }

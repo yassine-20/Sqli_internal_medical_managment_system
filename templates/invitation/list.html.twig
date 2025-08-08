@@ -1,13 +1,13 @@
 {% extends 'layout.html.twig' %}
 
-{% block title %}Gestion RH - Liste des invitations envoyées{% endblock %}
+{% block title %}Gestion RH - Liste Visites confirmées {% endblock %}
 
 {% block content %}
     <section class="content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1><i class="fa-regular fa-envelope"></i> Invitations envoyées</h1>
+                    <h1><i class="fa-regular fa-envelope"></i> Liste Visites confirmées</h1>
                 </div>
             </div>
         </div>
@@ -42,50 +42,10 @@
                                 {{ invitation.confirmedTimeSlot.fromTime | date('H:i') }} - {{ invitation.confirmedTimeSlot.toTime | date('H:i') }}
                             </td>
                             <td class="project-actions">
-                                {# Vérifie si l'invitation est modifiable : aucun des deux n'a confirmé + un créneau dans le futur #}
-                                {#{% set now = "now"|date %}
-                                {% set notConfirmed = (invitation.collaboratorConfirmedAt is null and invitation.doctorConfirmedAt is null) %}
-                                {% set hasFutureSlot = false %}
-
-                                {% for slot in invitation.timeSlots %}
-                                    {% set slotDate = slot.day|date('Y-m-d') %}
-                                    {% set slotTime = slot.startTime|date('H:i:s') %}
-                                    {% set slotDateTime = (slotDate ~ ' ' ~ slotTime)|date('Y-m-d H:i:s')|date %}
-                                    {% if slotDateTime > now %}
-                                        {% set hasFutureSlot = true %}
-                                    {% endif %}
-                                {% endfor %}
-
-                                {% set modifiable = notConfirmed and hasFutureSlot %}
-
-                                {% if is_granted('ROLE_HR') %}
-                                {% if modifiable %}
-                                    <a class="btn btn-outline-primary btn-sm" title="Modifier l'invitation"
-                                       href="{{ path('app.invitation.edit', {id: invitation.id}) }}">
-                                        <i class="fas fa-pencil-alt"></i>
-                                    </a>
-                                {% else %}
-                                    <span class="badge badge-light"> Non modifiable</span>
-                                {% endif %}
-                                {% else %}
-                                    <span class="badge badge-secondary"> Accès refusé</span>
-                                {% endif %}#}
                                 <a class="btn btn-outline-primary btn-sm" title="voir les détails de la visite"
                                    href="{{ path('app.appointment.show', {appointment: invitation.identifier}) }}">
                                     <i class="fa-regular fa-eye"></i> Voir le rendez-vous
                                 </a>
-                                {#{% if is_granted('ROLE_HR') %}
-                                    {% if modifiable %}
-                                        <a class="btn btn-outline-primary btn-sm" title="Modifier l'invitation"
-                                           href="{{ path('app.invitation.edit', {id: invitation.id}) }}">
-                                            <i class="fas fa-pencil-alt"></i>
-                                        </a>
-                                    {% else %}
-                                        <span class="badge badge-light"> Non modifiable</span>
-                                    {% endif %}
-                                {% else %}
-                                    <span class="badge badge-secondary"> Accès refusé</span>
-                                {% endif %}#}
                             </td>
                         </tr>
                     {% else %}

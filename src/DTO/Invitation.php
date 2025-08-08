@@ -25,6 +25,18 @@ class Invitation
         #[Map(if: false)]
         public ?\DateTimeImmutable $doctorConfirmedAt = null,
         public ?\DateTimeImmutable $lastReminderSentAt = null,
+        public ?bool $confirmedByDoctor = null,
+        public ?bool $confirmedByCollaborator = null,
     ) {
+    }
+
+    public function isConfirmed(): bool
+    {
+        return true === $this->confirmedByCollaborator && true === $this->confirmedByDoctor;
+    }
+
+    public function isPending(): bool
+    {
+        return null === $this->confirmedByCollaborator && null === $this->confirmedByDoctor;
     }
 }

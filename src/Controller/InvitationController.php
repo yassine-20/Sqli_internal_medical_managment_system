@@ -18,7 +18,6 @@ use App\Invitation\Query\Collection\Handler\GetConfirmedByBothInvitationsQueryHa
 use App\Invitation\Query\Collection\Handler\GetConfirmedByCollaboratorOnlyQueryHandler;
 use App\Invitation\Query\Collection\Handler\GetFullyPendingInvitationsQueryHandler;
 use App\Invitation\Query\Collection\Handler\InvitationCollectionQueryHandlerInterface;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -69,19 +68,12 @@ final class InvitationController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'edit')]
-    #[IsGranted('ROLE_HR')]
+    #[IsGranted(subject: 'invitation', attribute: 'CAN_EDIT_INVITATION', message: 'Cette invitation ne peut etre modifiée')]
     public function edit(
         Invitation $invitation,
         Request $request,
-        EntityManagerInterface $entityManager,
         UpdateInvitationCommand $updateInvitationCommand,
     ): Response {
-        if (!$invitation->isEditable()) {
-            $this->addFlash('error', 'Cette invitation ne peut pas être modifiée.');
-
-            return $this->redirectToRoute('app.invitation.list');
-        }
-
         $form = $this->createForm(InvitationType::class, $invitation);
         $form->handleRequest($request);
 
