@@ -19,12 +19,20 @@ class SlotSelectionType extends AbstractType
             'multiple' => false,
             'label' => false,
             'choice_value' => 'id',
-            'choice_label' => fn (TimeSlot $choice) => \sprintf(
-                "Le %s du %s jusqu'au %s",
-                $choice->getDay()->format('d/m/Y'),
-                $choice->getStartTime()->format('H:i'),
-                $choice->getEndTime()->format('H:i'),
-            ),
+            'choice_label' => function (TimeSlot $choice) {
+                $tz = new \DateTimeZone('Europe/Paris');
+
+                $day = (clone $choice->getDay())->setTimezone($tz);
+                $start = (clone $choice->getStartTime())->setTimezone($tz);
+                $end = (clone $choice->getEndTime())->setTimezone($tz);
+
+                return sprintf(
+                    'Le %s de %s à %s',
+                    $day->format('d/m/Y'),
+                    $start->format('H:i'),
+                    $end->format('H:i'),
+                );
+            },
         ]);
     }
 

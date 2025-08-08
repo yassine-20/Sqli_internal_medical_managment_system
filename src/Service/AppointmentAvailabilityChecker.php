@@ -13,14 +13,25 @@ class AppointmentAvailabilityChecker
 
     public function isUnavailable(Appointment $appointment): bool
     {
-        $visitDate = $appointment->visitDate;
         $doctorCn = $appointment->doctor?->cn;
         $collaboratorCn = $appointment->collaborator?->cn;
 
-        if (!$doctorCn || !$visitDate) {
+        if ($appointment->timeSlotId) {
+            return $this->repository->hasConflictOnTimeSlot(
+                $appointment->timeSlotId,
+                $doctorCn,
+                $collaboratorCn
+            );
+        }
+
+        if (!$doctorCn || !$appointment->visitDate) {
             return true;
         }
 
-        return $this->repository->hasConflictOnDate($visitDate, $doctorCn, $collaboratorCn);
+        return $this->repository->hasConflictOnDate(
+            $appointment->visitDate,
+            $doctorCn,
+            $collaboratorCn
+        );
     }
 }

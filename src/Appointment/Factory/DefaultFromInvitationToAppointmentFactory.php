@@ -12,6 +12,7 @@ use App\DTO\Appointment as AppointmentDTO;
 use App\Entity\TimeSlot;
 use App\Profile\Query\GetUserProfileQuery;
 use App\Profile\Query\Handler\ProfileQueryHandlerInterface;
+use App\Service\Utils\Date\BuildDate;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class DefaultFromInvitationToAppointmentFactory extends AbstractAppointmentFactory
@@ -20,6 +21,7 @@ class DefaultFromInvitationToAppointmentFactory extends AbstractAppointmentFacto
         #[Autowire(service: AddAppointmentCommand::class)] AppointmentCommandInterface $command,
         #[Autowire(service: DefaultHandler::class)] AppointmentCommandHandlerInterface $handler,
         private ProfileQueryHandlerInterface $queryHandler,
+        private BuildDate $buildDate,
     ) {
         parent::__construct($command, $handler);
     }
@@ -32,17 +34,17 @@ class DefaultFromInvitationToAppointmentFactory extends AbstractAppointmentFacto
         $outputObject->doctor = $this->queryHandler->handle(new GetUserProfileQuery($timeSlot->getInvitation()->getDoctor()));
         $outputObject->visitType = 'annual'; // @TODO we need to automatically get the correct invitation type
 
-        // @TODO urgent : add link to timeslot one to one with timeslot
+        $outputObject->timeSlotId = $timeSlot->getId();
 
-        $date = \DateTime::createFromFormat(
-            'Y-m-d H:i',
-            \sprintf(
-                '%s %s',
-                $timeSlot->getDay()->format('Y-m-d'), $timeSlot->getStartTime()->format('H:i')
-            ),
+        $outputObject->startTime = $this->buildDate->buildDatetimeFrom(
+            $timeSlot->getDay(),
+            $timeSlot->getStartTime()
         );
 
-        $outputObject->visitDate = $date;
+        $outputObject->endTime = $this->buildDate->buildDatetimeFrom(
+            $timeSlot->getDay(),
+            $timeSlot->getEndTime()
+        );
 
         return $outputObject;
     }

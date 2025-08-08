@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const events = appointments.map(app => ({
         id: app.identifier,
         title: app.collaborator?.displayName ?? app.collaborator?.cn ?? "Inconnu",
-        start: app.visitDate,
+        start: app.startTime,
+        end: app.endTime,
         backgroundColor: (
             app.visitType === "Visite médicale périodique" ? "#28a745" :
                 app.visitType === "Visite de reprise" ? "#ffc107" :
