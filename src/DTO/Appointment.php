@@ -21,17 +21,12 @@ class Appointment
     #[Map(target: 'visitType', transform: ToVisiteTypeEnumTransformer::class)]
     public ?string $visitType = null;
 
-    #[Assert\NotNull(message: 'La date de visite est obligatoire.')]
     #[FutureDate]
     public ?\DateTimeInterface $visitDate = null;
 
     public string $identifier;
 
     public ?bool $confirmed = false;
-
-    public ?string $doctorDisplayName = null;
-
-    public ?string $collaboratorDisplayName = null;
 
     #[Map(target: 'status')]
     public ?string $status = 'pending';
@@ -47,4 +42,8 @@ class Appointment
     public ?\DateTimeInterface $startTime = null;
 
     public ?\DateTimeInterface $endTime = null;
+
+    public ?\DateTimeInterface $day = null;
+
+    public array $attachments = [];
 }

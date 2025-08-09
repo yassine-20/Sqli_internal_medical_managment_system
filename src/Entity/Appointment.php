@@ -6,8 +6,10 @@ use App\DTO\Appointment as AppointmentDto;
 use App\Enum\VisitType;
 use App\Mapper\AppointmentToDtoMapper;
 use App\Mapper\FromVisitTypeEnumTransformer;
+use App\Mapper\Transform\AttachmentToArrayTransformer;
 use App\Mapper\Transform\EndTimeTransformer;
 use App\Mapper\Transform\StartTimeTransformer;
+use App\Mapper\Transform\TimeSlotToDayTransformer;
 use App\Repository\AppointmentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -53,11 +55,16 @@ class Appointment
     #[ORM\JoinColumn(name: 'time_slot_id', referencedColumnName: 'id')]
     #[Map(target: 'startTime', transform: StartTimeTransformer::class)]
     #[Map(target: 'endTime', transform: EndTimeTransformer::class)]
+    #[Map(target: 'day', transform: TimeSlotToDayTransformer::class)]
     private ?TimeSlot $timeSlot = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
     #[Map(target: 'modificationReason')]
     private ?string $modificationReason = null;
+
+    #[ORM\OneToMany(mappedBy: 'appointment', targetEntity: AppointmentAttachment::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[Map(target: 'attachments', transform: AttachmentToArrayTransformer::class)]
+    private Collection $attachments;
 
     public function getModificationReason(): ?string
     {
@@ -175,8 +182,6 @@ class Appointment
 
         return $this;
     }
-    #[ORM\OneToMany(mappedBy: 'appointment', targetEntity: AppointmentAttachment::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private Collection $attachments;
 
     public function __construct()
     {

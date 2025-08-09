@@ -2,7 +2,7 @@
 
 namespace App\Form\Type;
 
-use App\DTO\Appointment;
+use App\DTO\Appointment as AppointmentDTO;
 use App\Enum\VisitType;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use Symfony\Component\Form\AbstractType;
@@ -20,12 +20,6 @@ class AppointmentType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('visitDate', DateTimeType::class, [
-            'widget' => 'single_text',
-            'label' => 'Date & Heure *',
-            'html5' => true,
-        ]);
-
         $builder->add('visitType', ChoiceType::class, [
             'choices' => VisitType::choices(),
             'label' => 'Type de visite *',
@@ -40,7 +34,7 @@ class AppointmentType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Appointment::class,
+            'data_class' => AppointmentDTO::class,
             'attr' => ['novalidate' => 'novalidate'],
         ]);
     }

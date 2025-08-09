@@ -30,7 +30,7 @@ class EditAppointmentCommand extends AbstractAppointmentCommand
             throw new NotFoundHttpException('Appointment not found');
         }
 
-        $this->mapper->map($appointment, $entity);
+        $entity->setModificationReason($appointment->modificationReason);
 
         $this->em->flush();
     }
