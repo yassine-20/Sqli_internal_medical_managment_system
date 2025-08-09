@@ -2,9 +2,11 @@
 
 namespace App\Entity;
 
+use App\Mapper\AppointmentToDtoMapper;
 use App\Repository\SpontaneousVisitRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\ObjectMapper\Attribute\Map;
 
 #[ORM\Entity(repositoryClass: SpontaneousVisitRepository::class)]
 class SpontaneousVisit
@@ -15,15 +17,18 @@ class SpontaneousVisit
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'reason')]
     private ?string $motif = null;
 
     #[ORM\Column(type: Types::JSON, nullable: false)]
     private array $attachments = [];
 
     #[ORM\Column]
+    #[Map(target: 'createdAt')]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'collaborator', transform: AppointmentToDtoMapper::class)]
     private ?string $collaboratorName = null;
 
     public function getId(): ?int

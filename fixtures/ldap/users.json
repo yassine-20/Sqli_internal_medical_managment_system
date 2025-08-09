@@ -26,7 +26,7 @@
                 "ikhadiri@sqli.com"
             ],
             "displayName": [
-                "Kakashi Hatake"
+                "Issam KHADIRI"
             ],
             "objectClass": [
                 "inetOrgPerson"
@@ -34,22 +34,22 @@
         }
     },
     {
-        "dn": "cn=iboukhari,ou=users,dc=ldaplocal,dc=com",
+        "dn": "cn=omakrane,ou=users,dc=ldaplocal,dc=com",
         "attributes": {
             "cn": [
-                "iboukhari"
+                "omakrane"
             ],
             "sn": [
-                "iboukhari"
+                "omakrane"
             ],
             "userPassword": [
                 "123456"
             ],
             "mail": [
-                "iboukhari@sqli.com"
+                "omakrane@sqli.com"
             ],
             "displayName": [
-                "Issam BOUKHARI"
+                "Ouafae MAKRANE"
             ],
             "objectClass": [
                 "inetOrgPerson"

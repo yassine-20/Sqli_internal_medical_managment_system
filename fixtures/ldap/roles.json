@@ -37,7 +37,8 @@
                 "groupOfNames"
             ],
             "member": [
-                "cn=iboukhari,ou=users,dc=ldaplocal,dc=com"
+                "cn=iboukhari,ou=users,dc=ldaplocal,dc=com",
+                "cn=omakrane,ou=users,dc=ldaplocal,dc=com",
             ]
         }
     },

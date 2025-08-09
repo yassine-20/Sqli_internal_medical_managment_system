@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Constraints\File;
 class SpontaneousVisitType extends AbstractType
 {
     public function __construct(
-        #[Autowire('%app.files.allowed_mimtypes%')]
+        #[Autowire('%app.files.allowed_mimetypes%')]
         private array $allowedMimeTypes,
         #[Autowire('%app.files.allowed_file_size%')]
         private string $allowedFileSize,
