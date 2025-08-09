@@ -53,17 +53,13 @@ class AppointmentController extends AbstractController
     }
 
     #[Route('/{appointment}/view', name: 'show', requirements: ['appointment' => '\d+'])]
-    public function show(int $appointment): Response
-    {
-        $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)->find($appointment);
-
-        if (!$appointmentEntity) {
-            throw $this->createNotFoundException('Rendez-vous introuvable.');
-        }
-
+    public function show(
+        #[ValueResolver(resolver: AppointmentInputResolver::class)]
+        Appointment $appointment,
+    ): Response {
         return $this->render('hr/appointment/show.html.twig', [
-            'appointment' => $appointmentEntity,
-            'attachments' => $appointmentEntity->getAttachments(),
+            'appointment' => $appointment,
+            'attachments' => [],
         ]);
     }
 
@@ -87,7 +83,6 @@ class AppointmentController extends AbstractController
         $appointmentEntity = $this->em->getRepository(AppointmentEntity::class)
             ->find($appointment->identifier);
 
-        // Formulaire d'ajout de pièce jointe
         $attachment = new AppointmentWithAttachment($appointment);
         $attachmentForm = $this->createForm(AppointmentAttachmentType::class, $attachment);
         $attachmentForm->handleRequest($request);
@@ -100,7 +95,6 @@ class AppointmentController extends AbstractController
             return $this->redirectToRoute('app.appointment.edit', ['appointment' => $appointment->identifier]);
         }
 
-        // Validation du formulaire principal
         if ($form->isSubmitted() && $form->isValid()) {
             $this->appointmentCommandHandler->handle($command, $appointment);
             $this->addFlash('success', 'Appointment successfully updated');

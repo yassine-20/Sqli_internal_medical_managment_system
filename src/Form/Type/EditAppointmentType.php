@@ -18,7 +18,6 @@ class EditAppointmentType extends AbstractType
     {
         $builder->remove('collaborator')
             ->remove('doctor')
-            ->remove('visitDate')
             ->remove('visitType')
             ->remove('appointmentType');
     }
