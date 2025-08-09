@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-class AppointmentInputResolver implements ValueResolverInterface
+final readonly class AppointmentInputResolver implements ValueResolverInterface
 {
     public function __construct(
         #[Autowire(service: DoctrineAppointmentGetItemQueryHandler::class)]
