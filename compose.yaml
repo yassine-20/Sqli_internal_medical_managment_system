@@ -29,6 +29,7 @@ services:
             - ./infra/php/xdebug/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
             - ./fixtures/ldap:/var/www/html/fixtures/ldap
             - ./var/log:/var/log
+            - ./var/storage/default:/var/www/html/var/storage/default
         depends_on:
             - database
         networks:

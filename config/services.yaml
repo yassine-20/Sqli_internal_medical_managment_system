@@ -7,7 +7,7 @@ parameters:
         - { group_name: 'DOCTOR', equivalent_roles: 'ROLE_DOCTOR' }
         - { group_name: 'HR', equivalent_roles: 'ROLE_HR' }
 
-    app.files.allowed_mimtypes:
+    app.files.allowed_mimetypes:
         - 'application/pdf'
         - 'application/msword'
         - 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'

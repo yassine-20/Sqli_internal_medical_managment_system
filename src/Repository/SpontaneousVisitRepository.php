@@ -16,28 +16,11 @@ class SpontaneousVisitRepository extends ServiceEntityRepository
         parent::__construct($registry, SpontaneousVisit::class);
     }
 
-    //    /**
-    //     * @return SpontaneousVisit[] Returns an array of SpontaneousVisit objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('s')
-    //            ->andWhere('s.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('s.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?SpontaneousVisit
-    //    {
-    //        return $this->createQueryBuilder('s')
-    //            ->andWhere('s.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function getSpontaneousVisits(): array
+    {
+        return $this->createQueryBuilder('sv')
+            ->orderBy('sv.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

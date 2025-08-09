@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 class AppointmentAttachmentType extends AbstractType
 {
     public function __construct(
-        #[Autowire(param: 'app.files.allowed_mimtypes')]
+        #[Autowire(param: 'app.files.allowed_mimetypes')]
         private array $allowedFileTypeMimes,
         #[Autowire(param: 'app.files.allowed_file_size')]
         private string $maxAllowedFileSize,
