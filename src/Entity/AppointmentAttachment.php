@@ -2,10 +2,13 @@
 
 namespace App\Entity;
 
+use App\DTO\Attachment as AttachmentDTO;
 use App\Repository\AppointmentAttachmentRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\ObjectMapper\Attribute\Map;
 
 #[ORM\Entity(repositoryClass: AppointmentAttachmentRepository::class)]
+#[Map(target: AttachmentDTO::class)]
 class AppointmentAttachment
 {
     #[ORM\Id]
@@ -14,15 +17,19 @@ class AppointmentAttachment
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'title')]
     private ?string $label = null; // nom de la pièce jointe (libellé visible)
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'filename')]
     private ?string $filename = null; // nom du fichier stocké
 
     #[ORM\Column(length: 255)]
+    #[Map(target: 'originalName')]
     private ?string $originalName = null; // nom original (pour téléchargement)
 
     #[ORM\Column]
+    #[Map(target: 'uploadedAt')]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(nullable: true)]
